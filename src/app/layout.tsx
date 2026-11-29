@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
-import { AnnouncementBar } from "@/components/AnnouncementBar";
+import { Bricolage_Grotesque, DM_Sans } from "next/font/google";
 import { Footer } from "@/components/Footer";
 import { MotionProvider } from "@/components/MotionPrimitives";
 import { Navbar } from "@/components/Navbar";
@@ -9,16 +8,16 @@ import { assetUrl } from "@/lib/assets";
 import { buildOrganizationJsonLd } from "@/lib/seo";
 import "./globals.css";
 
-const plusJakarta = Plus_Jakarta_Sans({
+const dmSans = DM_Sans({
   subsets: ["latin"],
-  variable: "--font-jakarta",
+  variable: "--font-dm-sans",
   display: "swap",
   weight: ["400", "500", "600", "700"],
 });
 
-const fraunces = Fraunces({
+const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
-  variable: "--font-fraunces",
+  variable: "--font-bricolage",
   display: "swap",
   weight: ["500", "600", "700"],
 });
@@ -26,7 +25,7 @@ const fraunces = Fraunces({
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.siteUrl),
   title: {
-    default: `${siteConfig.brand.name} — Creative 3D Creations & Beauty Essentials`,
+    default: `${siteConfig.brand.name} — 3D Creations & Beauty Essentials`,
     template: `%s | ${siteConfig.brand.name}`,
   },
   description: siteConfig.brand.shortDescription,
@@ -54,7 +53,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#FFF1F5",
+  themeColor: "#F8F5ED",
 };
 
 export default function RootLayout({
@@ -65,17 +64,16 @@ export default function RootLayout({
   const organizationJsonLd = buildOrganizationJsonLd();
 
   return (
-    <html lang="en" className={`${plusJakarta.variable} ${fraunces.variable}`}>
+    <html lang="en" className={`${dmSans.variable} ${bricolage.variable}`}>
       <body className="min-h-screen flex flex-col bg-[var(--bg-page)] text-[var(--ink)]">
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-[#923D62] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-[var(--ink)] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
         >
           Skip to main content
         </a>
 
         <MotionProvider>
-          <AnnouncementBar />
           <Navbar />
           <main id="main-content" className="flex-1">
             {children}

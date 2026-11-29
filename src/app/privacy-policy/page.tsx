@@ -10,20 +10,22 @@ export const metadata = buildPageMetadata({
 
 export default function PrivacyPolicyPage() {
   return (
-    <div className="bg-[var(--bg-page)] min-h-screen py-10 sm:py-14">
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 space-y-8">
+    <div className="bg-[var(--bg-page)] min-h-screen py-10 sm:py-16">
+      <div className="max-w-3xl mx-auto px-4 sm:px-8 space-y-10">
         <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Privacy Policy" }]} />
 
-        <article className="rounded-3xl bg-white border border-[var(--border-subtle)] p-7 sm:p-10 space-y-6 shadow-[var(--shadow-soft)]">
-          <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#252525]">
-            Privacy Policy
-          </h1>
-          <p className="text-sm text-[var(--ink-muted)]">
-            Last updated: November {siteConfig.copyrightYear}
-          </p>
+        <article className="space-y-8 border-t border-[var(--rule)] pt-8">
+          <header className="space-y-2 border-b border-[var(--rule)] pb-6">
+            <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[var(--ink)]">
+              Privacy Policy
+            </h1>
+            <p className="text-sm text-[var(--ink-muted)]">
+              Last updated: November {siteConfig.copyrightYear}
+            </p>
+          </header>
 
-          <section className="space-y-2 text-sm sm:text-base text-[#4E464A] leading-relaxed">
-            <h2 className="font-display text-xl font-semibold text-[#252525]">
+          <section className="space-y-2 text-sm sm:text-base text-[var(--ink-muted)] leading-relaxed">
+            <h2 className="font-display text-xl font-semibold text-[var(--ink)]">
               1. Catalogue-Only Storefront
             </h2>
             <p>
@@ -33,24 +35,24 @@ export default function PrivacyPolicyPage() {
             </p>
           </section>
 
-          <section className="space-y-2 text-sm sm:text-base text-[#4E464A] leading-relaxed">
-            <h2 className="font-display text-xl font-semibold text-[#252525]">
+          <section className="space-y-2 text-sm sm:text-base text-[var(--ink-muted)] leading-relaxed">
+            <h2 className="font-display text-xl font-semibold text-[var(--ink)]">
               2. External Marketplaces
             </h2>
             <p>
-              When you click a marketplace link (such as Amazon or Flipkart) or visit our
-              Instagram profile, you leave this site and are governed by that platform&apos;s
-              respective privacy policy and terms of service.
+              When you open an Amazon or Flipkart listing or visit our Instagram profile, you leave
+              this site and are governed by that platform&apos;s privacy policy and terms of
+              service.
             </p>
           </section>
 
-          <section className="space-y-2 text-sm sm:text-base text-[#4E464A] leading-relaxed">
-            <h2 className="font-display text-xl font-semibold text-[#252525]">
+          <section className="space-y-2 text-sm sm:text-base text-[var(--ink-muted)] leading-relaxed">
+            <h2 className="font-display text-xl font-semibold text-[var(--ink)]">
               3. Contact Enquiries
             </h2>
             <p>
-              If you submit an enquiry using an enabled contact channel, your name, email
-              address, optional phone number, and message are used solely to respond to your
+              If you submit an enquiry through an enabled contact channel, your name, email
+              address, optional phone number, and message are used solely to reply to your
               question.
             </p>
           </section>

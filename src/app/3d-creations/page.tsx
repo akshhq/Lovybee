@@ -1,4 +1,4 @@
-import { CollectionStorefront } from "@/components/CollectionStorefront";
+import { ThreeDCollectionView } from "@/components/ThreeDCollectionView";
 import { categoryConfigs } from "@/config/categories";
 import { buildPageMetadata } from "@/lib/seo";
 
@@ -12,5 +12,5 @@ export const metadata = buildPageMetadata({
 });
 
 export default function ThreeDCreationsPage() {
-  return <CollectionStorefront categorySlug="3d-creations" />;
+  return <ThreeDCollectionView />;
 }

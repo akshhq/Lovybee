@@ -4,17 +4,17 @@ export const siteConfig = {
     wordmark: "LovyBêe™",
     tagline: "Love Your Skin. Be Your Best.",
     shortDescription:
-      "Independent Indian brand crafting thoughtful 3D-printed creations, sculptural home lighting, and everyday beauty & lifestyle essentials.",
+      "Lovy Bee makes 3D-printed ambient lamps, controller stands, hydrocolloid acne patches, and carry-along beauty keychains—available to browse here and buy on Amazon and Flipkart.",
     logo: {
       src: "/images/brand/lovybee-logo.webp",
-      alt: "Lovy Bee official circular logo with butterfly emblem",
+      alt: "Lovy Bee official round logo",
     },
   },
   siteUrl: (process.env.NEXT_PUBLIC_SITE_URL || "https://lovybee.co.in").replace(/\/+$/, ""),
   announcementBar: {
-    enabled: true,
-    text: "Discover creative little things that make everyday life better.",
-    ctaLabel: "Explore Catalogue",
+    enabled: false,
+    text: "",
+    ctaLabel: "",
     ctaHref: "/shop/",
   },
   social: {

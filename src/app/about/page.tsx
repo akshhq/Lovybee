@@ -1,8 +1,7 @@
-import { ArrowRight, HeartHandshake, Layers, Sparkles } from "lucide-react";
-import { InstagramIcon } from "@/components/BrandIcons";
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
+import { InstagramIcon, LovyBeeWingMark } from "@/components/BrandIcons";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { FadeIn, HeroEntrance } from "@/components/MotionPrimitives";
 import { orderedCategories } from "@/config/categories";
 import { siteConfig } from "@/config/site";
 import { assetUrl } from "@/lib/assets";
@@ -11,188 +10,124 @@ import { buildPageMetadata } from "@/lib/seo";
 export const metadata = buildPageMetadata({
   title: "About Us",
   description:
-    "Discover the story behind Lovy Bee—bringing together sculptural 3D-printed creations and playful beauty & lifestyle essentials.",
+    "About Lovy Bee—an independent Indian brand producing 3D-printed lighting, desk accessories, hydrocolloid spot care, and beauty carry keychains.",
   path: "/about/",
 });
 
 export default function AboutPage() {
   return (
-    <div className="bg-[var(--bg-page)]">
-      {/* Editorial Story Hero */}
-      <section className="border-b border-[var(--border-subtle)] bg-gradient-to-b from-[#FFF1F5] to-[#FFF9F5] py-10 sm:py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+    <div className="bg-[var(--bg-page)] text-[var(--ink)]">
+      {/* Editorial Story Spread */}
+      <section className="border-b border-[var(--rule)] py-10 sm:py-16">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 space-y-10">
           <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "About Us" }]} />
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            <HeroEntrance className="lg:col-span-7 space-y-5">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#923D62]">
-                Our Story
-              </p>
-              <h1 className="font-display text-3xl sm:text-5xl font-semibold text-[#252525] leading-tight">
-                Thoughtful Little Objects for Everyday Joy
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+            <div className="lg:col-span-6 space-y-5">
+              <div className="text-[var(--accent)]">
+                <LovyBeeWingMark className="w-8 h-6" />
+              </div>
+              <h1 className="font-display text-3xl sm:text-5xl font-semibold tracking-[-0.025em] leading-[1.04] text-[var(--ink)]">
+                Small-batch 3D objects and carry-along beauty essentials.
               </h1>
-              <p className="text-base sm:text-lg text-[#4E464A] leading-relaxed">
-                Lovy Bee began with a simple belief: the everyday things on your desk, beside
-                your bed, and clipped to your favourite bag deserve to feel personal, expressive,
-                and genuinely useful.
+              <p className="text-base text-[var(--ink-muted)] leading-relaxed">
+                Lovy Bee brings two practical lines under one roof: sculpted 3D-printed lamps,
+                controller stands, and creator mounts on one hand, and 36-count hydrocolloid
+                acne patches and PETG lip balm keychains on the other.
               </p>
-              <p className="text-sm sm:text-base text-[#5E5459] leading-relaxed">
-                Instead of staying inside a single narrow box, we bring two creative worlds
-                together—tactile 3D-printed home lighting, gaming stands, and studio gear on one
-                side, and playful skincare and carry-along beauty accessories on the other.
+              <p className="text-sm sm:text-base text-[var(--ink-muted)] leading-relaxed">
+                Rather than running a complicated checkout here, this website lets you inspect
+                every colour option, silhouette, and pack size clearly before heading to Amazon or
+                Flipkart to complete your order.
               </p>
-            </HeroEntrance>
+            </div>
 
-            <HeroEntrance delay={0.1} className="lg:col-span-5 flex justify-center">
-              <div className="p-8 rounded-3xl bg-white border border-[#E89AB5]/35 shadow-[var(--shadow-card)] text-center space-y-4 max-w-sm w-full">
+            <div className="lg:col-span-6 grid grid-cols-2 gap-4 items-end">
+              <div className="aspect-[4/5] bg-[#D7CAB7] overflow-hidden">
                 <img
-                  src={assetUrl(siteConfig.brand.logo.src)}
-                  alt={siteConfig.brand.logo.alt}
-                  className="w-40 h-40 mx-auto rounded-full object-cover ring-4 ring-[#FFF1F5]"
+                  src={assetUrl("/images/products/3d-creations/lamps-lighting/botanical-leaf-lamp-03.webp")}
+                  alt="Botanical Leaf Translucent Table Lamp styled on a wooden desk"
+                  className="w-full h-full object-cover"
                 />
-                <div>
-                  <div className="font-display text-2xl font-semibold text-[#252525]">
-                    {siteConfig.brand.wordmark}
-                  </div>
-                  <p className="text-xs uppercase tracking-[0.16em] text-[#923D62] mt-1">
-                    {siteConfig.brand.tagline}
-                  </p>
-                </div>
               </div>
-            </HeroEntrance>
+              <div className="aspect-[4/5] bg-[#F3BCD0] overflow-hidden">
+                <img
+                  src={assetUrl("/images/products/beauty-lifestyle/acne-patches/acne-patches-invisible-box.webp")}
+                  alt="Lovy Bee Invisible Protection 36 Acne Patches front box"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Creative Philosophy */}
-      <section className="py-14 sm:py-20 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-          <FadeIn className="max-w-2xl space-y-2">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#923D62]">
-              Creative Philosophy
-            </p>
-            <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#252525]">
-              How We Approach Design &amp; Function
-            </h2>
-          </FadeIn>
+      {/* Two Collections Split */}
+      <section className="border-b border-[var(--rule)] py-14 sm:py-20">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 space-y-8">
+          <h2 className="font-display text-2xl sm:text-4xl font-semibold tracking-[-0.02em] text-[var(--ink)]">
+            Two collections, one catalogue.
+          </h2>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <FadeIn className="rounded-3xl bg-[#FFF9F5] border border-[var(--border-subtle)] p-7 space-y-3">
-              <div className="w-11 h-11 rounded-2xl bg-[#FFF1F5] text-[#923D62] flex items-center justify-center">
-                <Sparkles className="w-5 h-5" />
-              </div>
-              <h3 className="font-display text-xl font-semibold text-[#252525]">
-                Character in the Details
-              </h3>
-              <p className="text-sm text-[#5E5459] leading-relaxed">
-                From botanical leaf veining on a translucent lampshade to raised butterfly reliefs
-                on a pocket balm holder, small details turn functional items into keepsakes.
-              </p>
-            </FadeIn>
-
-            <FadeIn delay={0.07} className="rounded-3xl bg-[#FFF9F5] border border-[var(--border-subtle)] p-7 space-y-3">
-              <div className="w-11 h-11 rounded-2xl bg-[#E8DDF8] text-[#923D62] flex items-center justify-center">
-                <Layers className="w-5 h-5" />
-              </div>
-              <h3 className="font-display text-xl font-semibold text-[#252525]">
-                Built for Real Spaces
-              </h3>
-              <p className="text-sm text-[#5E5459] leading-relaxed">
-                Our 3D Creations respect desk ergonomics, warm lighting ambience, and console
-                setups—never cluttering the room, always earning their spot.
-              </p>
-            </FadeIn>
-
-            <FadeIn delay={0.14} className="rounded-3xl bg-[#FFF9F5] border border-[var(--border-subtle)] p-7 space-y-3">
-              <div className="w-11 h-11 rounded-2xl bg-[#FFF1F5] text-[#923D62] flex items-center justify-center">
-                <HeartHandshake className="w-5 h-5" />
-              </div>
-              <h3 className="font-display text-xl font-semibold text-[#252525]">
-                Simple, Transparent Shopping
-              </h3>
-              <p className="text-sm text-[#5E5459] leading-relaxed">
-                Explore the full range comfortably on our website, then check out through Amazon
-                or Flipkart with the marketplace reliability you already trust.
-              </p>
-            </FadeIn>
-          </div>
-        </div>
-      </section>
-
-      {/* Two Collections Visual Band */}
-      <section className="py-14 sm:py-20 bg-[#FFF9F5] border-y border-[var(--border-subtle)]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-          <FadeIn className="space-y-2">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#923D62]">
-              Our Collections
-            </p>
-            <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#252525]">
-              Explore Both Sides of Lovy Bee
-            </h2>
-          </FadeIn>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {orderedCategories.map((cat) => (
+          <div className="grid grid-cols-1 md:grid-cols-2 border border-[var(--rule)]">
+            {orderedCategories.map((cat, idx) => (
               <div
                 key={cat.slug}
-                className="rounded-3xl overflow-hidden bg-white border border-[var(--border-subtle)] shadow-[var(--shadow-soft)] flex flex-col"
+                className={`p-6 sm:p-10 flex flex-col justify-between gap-6 ${
+                  idx === 0
+                    ? "bg-[#FFF5F7] border-b md:border-b-0 md:border-r border-[var(--rule)]"
+                    : "bg-[#F4F0E7]"
+                }`}
               >
-                <div className="aspect-[16/10] overflow-hidden">
-                  <img
-                    src={assetUrl(cat.coverImage)}
-                    alt={cat.coverAlt}
-                    loading="lazy"
-                    className="w-full h-full object-cover"
-                  />
+                <div className="space-y-3">
+                  <h3 className="font-display text-2xl sm:text-3xl font-semibold text-[var(--ink)]">
+                    {cat.name}
+                  </h3>
+                  <p className="text-sm sm:text-base text-[var(--ink-muted)] leading-relaxed">
+                    {cat.editorialDescription}
+                  </p>
                 </div>
-                <div className="p-6 sm:p-8 space-y-4 flex-1 flex flex-col justify-between">
-                  <div className="space-y-2">
-                    <h3 className="font-display text-2xl font-semibold text-[#252525]">
-                      {cat.name}
-                    </h3>
-                    <p className="text-sm text-[#5E5459] leading-relaxed">
-                      {cat.editorialDescription}
-                    </p>
-                  </div>
-                  <Link
-                    href={cat.href}
-                    className="inline-flex items-center gap-2 text-sm font-semibold text-[#923D62] hover:underline underline-offset-4"
-                  >
-                    <span>Explore {cat.name}</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </Link>
-                </div>
+
+                <Link
+                  href={cat.href}
+                  className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--ink)] underline underline-offset-4 hover:text-[var(--accent)]"
+                >
+                  <span>Visit {cat.name}</span>
+                  <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
+                </Link>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Instagram CTA */}
-      <section className="py-14 sm:py-20 bg-[#FFF1F5]">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center space-y-5">
-          <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#252525]">
-            Follow Our Latest Drops on Instagram
-          </h2>
-          <p className="text-sm sm:text-base text-[#5E5459] max-w-xl mx-auto leading-relaxed">
-            See behind-the-scenes 3D prints, new colourways, and skincare reels directly on{" "}
-            {siteConfig.social.instagramHandle}.
-          </p>
-          <div className="flex flex-col sm:flex-row justify-center gap-3 pt-2">
+      {/* Instagram Footer Lead */}
+      <section className="py-14 sm:py-20 bg-[#F0E1A3]">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="space-y-2 max-w-xl">
+            <h2 className="font-display text-2xl sm:text-4xl font-semibold text-[#2B2426]">
+              Follow new releases on {siteConfig.social.instagramHandle}
+            </h2>
+            <p className="text-sm sm:text-base text-[#2B2426]/80">
+              See upcoming colourways, print finishes, and marketplace restocks directly on Instagram.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-3">
             <a
               href={siteConfig.social.instagramUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-[#923D62] text-white text-sm font-semibold hover:bg-[#7A3151] transition-colors"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-[#2B2426] text-white text-sm font-semibold hover:bg-[#C52E69] transition-colors"
             >
               <InstagramIcon className="w-4 h-4" />
-              <span>Follow {siteConfig.social.instagramHandle}</span>
+              <span>Follow on Instagram</span>
             </a>
             <Link
               href="/shop/"
-              className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-white text-[#252525] border border-[var(--border-subtle)] text-sm font-semibold hover:border-[#923D62]"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-[var(--lb-paper)] text-[#2B2426] text-sm font-semibold hover:bg-white transition-colors"
             >
-              <span>Browse Catalogue</span>
+              <span>Shop All</span>
             </Link>
           </div>
         </div>

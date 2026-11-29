@@ -59,13 +59,11 @@ export function ProductGallery({
   };
 
   return (
-    <div className="space-y-3.5">
-      {/* Main Image Frame */}
+    <div className="space-y-3">
+      {/* Main Image Stage */}
       <div
-        className={`relative aspect-square rounded-3xl overflow-hidden border ${
-          is3D
-            ? "bg-[#F5EFEA] border-[#252525]/10"
-            : "bg-[#FFF1F5] border-[#E89AB5]/30"
+        className={`relative aspect-square overflow-hidden ${
+          is3D ? "bg-[#EAE4D7]" : "rounded-xl bg-[#FCEBF1]"
         }`}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
@@ -75,10 +73,10 @@ export function ProductGallery({
             key={current.src}
             src={assetUrl(current.src)}
             alt={current.alt || productName}
-            initial={{ opacity: 0.35 }}
+            initial={{ opacity: 0.4 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0.35 }}
-            transition={{ duration: 0.2 }}
+            exit={{ opacity: 0.4 }}
+            transition={{ duration: 0.18 }}
             className="w-full h-full object-cover cursor-zoom-in"
             onClick={() => setLightboxOpen(true)}
           />
@@ -88,31 +86,31 @@ export function ProductGallery({
           type="button"
           onClick={() => setLightboxOpen(true)}
           aria-label="Open fullscreen image preview"
-          className="absolute bottom-3.5 right-3.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/90 backdrop-blur-sm text-xs font-semibold text-[#252525] shadow-sm hover:bg-white transition-colors"
+          className="absolute bottom-3.5 right-3.5 inline-flex items-center gap-1.5 px-3 py-1.5 bg-[var(--bg-surface)]/95 text-xs font-medium text-[var(--ink)] border border-[var(--rule)] hover:bg-[var(--bg-surface)] transition-colors cursor-pointer"
         >
-          <Expand className="w-3.5 h-3.5" />
+          <Expand className="w-3.5 h-3.5" strokeWidth={1.75} />
           <span>Zoom</span>
         </button>
 
         {images.length > 1 && (
-          <>
+          <div className="absolute bottom-3.5 left-3.5 flex items-center gap-1.5">
             <button
               type="button"
               onClick={goPrev}
               aria-label="Previous image"
-              className="absolute left-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-white/85 backdrop-blur-sm text-[#252525] shadow-sm hover:bg-white transition-colors"
+              className="p-2 bg-[var(--bg-surface)]/95 text-[var(--ink)] border border-[var(--rule)] hover:bg-[var(--bg-surface)] transition-colors cursor-pointer"
             >
-              <ChevronLeft className="w-4 h-4" />
+              <ChevronLeft className="w-4 h-4" strokeWidth={1.75} />
             </button>
             <button
               type="button"
               onClick={goNext}
               aria-label="Next image"
-              className="absolute right-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-white/85 backdrop-blur-sm text-[#252525] shadow-sm hover:bg-white transition-colors"
+              className="p-2 bg-[var(--bg-surface)]/95 text-[var(--ink)] border border-[var(--rule)] hover:bg-[var(--bg-surface)] transition-colors cursor-pointer"
             >
-              <ChevronRight className="w-4 h-4" />
+              <ChevronRight className="w-4 h-4" strokeWidth={1.75} />
             </button>
-          </>
+          </div>
         )}
       </div>
 
@@ -127,10 +125,12 @@ export function ProductGallery({
                 type="button"
                 onClick={() => onSelectIndex(index)}
                 aria-label={`View image ${index + 1}${img.label ? `: ${img.label}` : ""}`}
-                className={`relative shrink-0 w-18 h-18 sm:w-20 sm:h-20 rounded-2xl overflow-hidden border-2 transition-all ${
+                className={`relative shrink-0 w-16 h-16 sm:w-20 sm:h-20 overflow-hidden border-2 transition-opacity cursor-pointer ${
+                  is3D ? "" : "rounded-lg"
+                } ${
                   active
-                    ? "border-[var(--accent)] ring-2 ring-[var(--accent)]/20"
-                    : "border-transparent opacity-75 hover:opacity-100"
+                    ? "border-[var(--ink)] opacity-100"
+                    : "border-transparent opacity-65 hover:opacity-100"
                 }`}
               >
                 <img
@@ -151,16 +151,16 @@ export function ProductGallery({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 sm:p-8"
+            className="fixed inset-0 z-50 bg-[#1B1718]/90 flex items-center justify-center p-4 sm:p-8"
             onClick={() => setLightboxOpen(false)}
           >
             <button
               type="button"
               onClick={() => setLightboxOpen(false)}
               aria-label="Close fullscreen preview"
-              className="absolute top-4 right-4 p-2.5 rounded-full bg-white/15 text-white hover:bg-white/25 transition-colors"
+              className="absolute top-4 right-4 p-2.5 bg-white/15 text-white hover:bg-white/25 transition-colors cursor-pointer"
             >
-              <X className="w-5 h-5" />
+              <X className="w-5 h-5" strokeWidth={1.75} />
             </button>
 
             <div
@@ -170,7 +170,7 @@ export function ProductGallery({
               <img
                 src={assetUrl(current.src)}
                 alt={current.alt || productName}
-                className="max-h-[85vh] w-auto max-w-full rounded-2xl object-contain shadow-2xl"
+                className="max-h-[85vh] w-auto max-w-full object-contain"
               />
               {images.length > 1 && (
                 <>
@@ -178,17 +178,17 @@ export function ProductGallery({
                     type="button"
                     onClick={goPrev}
                     aria-label="Previous image"
-                    className="absolute left-2 sm:-left-12 top-1/2 -translate-y-1/2 p-2.5 rounded-full bg-white/20 text-white hover:bg-white/30 transition-colors"
+                    className="absolute left-2 sm:-left-12 top-1/2 -translate-y-1/2 p-2.5 bg-white/15 text-white hover:bg-white/25 transition-colors cursor-pointer"
                   >
-                    <ChevronLeft className="w-5 h-5" />
+                    <ChevronLeft className="w-5 h-5" strokeWidth={1.75} />
                   </button>
                   <button
                     type="button"
                     onClick={goNext}
                     aria-label="Next image"
-                    className="absolute right-2 sm:-right-12 top-1/2 -translate-y-1/2 p-2.5 rounded-full bg-white/20 text-white hover:bg-white/30 transition-colors"
+                    className="absolute right-2 sm:-right-12 top-1/2 -translate-y-1/2 p-2.5 bg-white/15 text-white hover:bg-white/25 transition-colors cursor-pointer"
                   >
-                    <ChevronRight className="w-5 h-5" />
+                    <ChevronRight className="w-5 h-5" strokeWidth={1.75} />
                   </button>
                 </>
               )}

@@ -1,4 +1,4 @@
-import { CollectionStorefront } from "@/components/CollectionStorefront";
+import { BeautyCollectionView } from "@/components/BeautyCollectionView";
 import { categoryConfigs } from "@/config/categories";
 import { buildPageMetadata } from "@/lib/seo";
 
@@ -12,5 +12,5 @@ export const metadata = buildPageMetadata({
 });
 
 export default function BeautyLifestylePage() {
-  return <CollectionStorefront categorySlug="beauty-lifestyle" />;
+  return <BeautyCollectionView />;
 }
