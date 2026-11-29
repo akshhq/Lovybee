@@ -1,0 +1,35 @@
+prompt.md
+
+# Dependencies
+/node_modules
+/.pnp
+.pnp.*
+
+# Next.js & static export outputs
+/.next/
+/out/
+/.vercel
+
+# Local test & build caches
+/.test-dist/
+/coverage/
+.eslintcache
+*.tsbuildinfo
+next-env.d.ts
+
+# Local environment files (never commit secrets)
+.env
+.env*.local
+
+# Logs & OS / editor artifacts
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+*.log
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
