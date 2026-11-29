@@ -9,11 +9,8 @@ export default function NotFound() {
           <Compass className="w-7 h-7" />
         </div>
         <div className="space-y-2">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#923D62]">
-            Page Not Found
-          </p>
           <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#252525]">
-            404 &mdash; Lost in the Hive
+            404 &mdash; Page Not Found
           </h1>
           <p className="text-sm sm:text-base text-[#5E5459] leading-relaxed">
             The page or product you&apos;re looking for may have moved or been updated. Explore

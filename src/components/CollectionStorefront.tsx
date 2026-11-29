@@ -12,7 +12,6 @@ export function CollectionStorefront({
   categorySlug: PrimaryCategorySlug;
 }) {
   const category = categoryConfigs[categorySlug];
-  const is3D = categorySlug === "3d-creations";
 
   return (
     <div data-theme={category.theme} className="bg-[var(--bg-page)] min-h-screen">
@@ -28,15 +27,6 @@ export function CollectionStorefront({
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             <HeroEntrance className="lg:col-span-7 space-y-4">
-              <span
-                className={`inline-block px-3.5 py-1 rounded-full text-xs font-semibold uppercase tracking-[0.14em] ${
-                  is3D
-                    ? "bg-[#252525] text-[#FFF9F5]"
-                    : "bg-[#E8DDF8] text-[#923D62]"
-                }`}
-              >
-                {category.eyebrow}
-              </span>
               <h1 className="font-display text-3xl sm:text-5xl font-semibold text-[#252525] leading-tight">
                 {category.name}
               </h1>
@@ -49,7 +39,7 @@ export function CollectionStorefront({
             </HeroEntrance>
 
             <HeroEntrance delay={0.08} className="lg:col-span-5">
-              <div className="aspect-[4/3] rounded-3xl overflow-hidden bg-white border border-[var(--border-subtle)] shadow-[var(--shadow-card)]">
+              <div className="aspect-[4/3] rounded-2xl overflow-hidden bg-white shadow-[var(--shadow-card)]">
                 <img
                   src={assetUrl(category.coverImage)}
                   alt={category.coverAlt}
@@ -59,12 +49,12 @@ export function CollectionStorefront({
             </HeroEntrance>
           </div>
 
-          {/* Collection Highlights */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {/* Hairline-divided Collection Highlights (no boxed card clutter) */}
+          <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[var(--border-subtle)] border-t border-[var(--border-subtle)] pt-6">
             {category.highlights.map((item) => (
               <div
                 key={item.title}
-                className="rounded-2xl bg-white/85 border border-[var(--border-subtle)] p-5 space-y-1.5"
+                className="py-3 md:py-0 md:px-6 first:md:pl-0 last:md:pr-0 space-y-1"
               >
                 <h2 className="font-display text-lg font-semibold text-[#252525]">
                   {item.title}
@@ -82,7 +72,7 @@ export function CollectionStorefront({
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
         <Suspense
           fallback={
-            <div className="h-64 rounded-3xl bg-white/70 animate-pulse border border-[var(--border-subtle)]" />
+            <div className="h-64 rounded-2xl bg-white/70 animate-pulse border border-[var(--border-subtle)]" />
           }
         >
           <CatalogExplorer lockedCategory={categorySlug} />

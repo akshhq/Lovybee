@@ -25,9 +25,6 @@ export default function ContactPage() {
         <div className="space-y-4">
           <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Contact" }]} />
           <div className="max-w-2xl space-y-2">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#923D62]">
-              Get In Touch
-            </p>
             <h1 className="font-display text-3xl sm:text-5xl font-semibold text-[#252525]">
               Contact Lovy Bee
             </h1>

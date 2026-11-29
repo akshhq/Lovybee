@@ -17,9 +17,6 @@ export default function ShopAllPage() {
         <div className="space-y-4">
           <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Shop All" }]} />
           <div className="max-w-2xl space-y-2">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#923D62]">
-              Complete Catalogue
-            </p>
             <h1 className="font-display text-3xl sm:text-5xl font-semibold text-[#252525]">
               Shop All Lovy Bee
             </h1>
@@ -36,7 +33,7 @@ export default function ShopAllPage() {
               {Array.from({ length: 8 }).map((_, idx) => (
                 <div
                   key={idx}
-                  className="aspect-[3/4] rounded-3xl bg-white/70 animate-pulse border border-[var(--border-subtle)]"
+                  className="aspect-[3/4] rounded-2xl bg-white/70 animate-pulse border border-[var(--border-subtle)]"
                 />
               ))}
             </div>

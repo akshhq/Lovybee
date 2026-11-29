@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Sparkles } from "lucide-react";
+import { Check } from "lucide-react";
 import { useState } from "react";
 import { categoryConfigs } from "@/config/categories";
 import { getSubcategoryName } from "@/lib/catalog";
@@ -55,7 +55,7 @@ export function ProductDetailView({
 
         {/* Primary Product Split */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-          <div className="lg:col-span-6">
+          <div className="lg:col-span-6 lg:sticky lg:top-24">
             <ProductGallery
               images={product.images}
               productName={product.name}
@@ -67,17 +67,14 @@ export function ProductDetailView({
 
           <div className="lg:col-span-6 space-y-6">
             <div className="space-y-3">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[var(--accent-soft)] text-[var(--accent)]">
+              <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[var(--ink-muted)]">
+                <span className="px-3 py-1 rounded-full font-semibold bg-[var(--accent-soft)] text-[var(--accent)]">
                   {category.name}
                 </span>
-                <span className="px-3 py-1 rounded-full text-xs font-medium bg-white border border-[var(--border-subtle)] text-[var(--ink-muted)]">
-                  {subcategoryName}
-                </span>
+                <span>{subcategoryName}</span>
                 {product.badge && (
-                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-[#923D62] text-white">
-                    <Sparkles className="w-3 h-3" />
-                    <span>{product.badge}</span>
+                  <span className="px-2.5 py-0.5 rounded-full font-semibold bg-[#923D62] text-white">
+                    {product.badge}
                   </span>
                 )}
               </div>
@@ -217,16 +214,9 @@ export function ProductDetailView({
         {/* Related Products */}
         {relatedProducts.length > 0 && (
           <section className="pt-8 border-t border-[var(--border-subtle)] space-y-6">
-            <div className="flex items-end justify-between gap-4">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent)]">
-                  More from {category.name}
-                </p>
-                <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#252525] mt-1">
-                  You Might Also Like
-                </h2>
-              </div>
-            </div>
+            <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#252525]">
+              More in {category.name}
+            </h2>
             <ProductGrid products={relatedProducts} />
           </section>
         )}

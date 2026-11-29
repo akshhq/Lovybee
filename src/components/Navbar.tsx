@@ -258,9 +258,6 @@ export function Navbar() {
               return (
                 <div className="max-w-7xl mx-auto px-8 py-7 grid grid-cols-12 gap-8 items-center">
                   <div className="col-span-4 space-y-2.5">
-                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#923D62]">
-                      {cat.eyebrow}
-                    </p>
                     <h3 className="font-display text-2xl font-semibold text-[#252525]">
                       {cat.name}
                     </h3>
