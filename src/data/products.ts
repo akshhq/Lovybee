@@ -12,9 +12,10 @@ export const products: Product[] = [
     slug: "botanical-leaf-translucent-table-lamp",
     category: "3d-creations",
     subcategory: "lamps-lighting",
-    shortDescription: "Fluted translucent shade with raised leaf veining on a carved olive base.",
+    shortDescription:
+      "Sculpted translucent shade embossed with layered botanical leaves atop an olive-toned textured pedestal.",
     detailedDescription:
-      "A warm glow for your desk or bedside. The Botanical Leaf Translucent Table Lamp pairs a pleated shade embossed with overlapping leaf ribs and an organic textured olive pedestal that anchors the silhouette without crowding small tables.",
+      "Designed to bring organic warmth to bedside tables, desks, and reading corners, the Botanical Leaf Translucent Table Lamp pairs a flared, fluted shade with delicate raised leaf veining. When illuminated, the translucent walls soften the bulb's glow into gentle ambient light while highlighting the natural depth of the botanical relief.",
     featuredImage: {
       src: "/images/products/3d-creations/lamps-lighting/botanical-leaf-lamp-02.webp",
       alt: "Botanical Leaf Translucent Table Lamp glowing warmly on a wooden table",
@@ -23,7 +24,7 @@ export const products: Product[] = [
       {
         src: "/images/products/3d-creations/lamps-lighting/botanical-leaf-lamp-02.webp",
         alt: "Botanical Leaf Translucent Table Lamp angled view with greenery",
-        label: "Side Angle",
+        label: "Warm Glow Angle",
       },
       {
         src: "/images/products/3d-creations/lamps-lighting/botanical-leaf-lamp-01.webp",
@@ -33,20 +34,22 @@ export const products: Product[] = [
       {
         src: "/images/products/3d-creations/lamps-lighting/botanical-leaf-lamp-03.webp",
         alt: "Botanical Leaf Translucent Table Lamp styled beside candles and plants",
-        label: "On Desk",
+        label: "Desk Styling",
       },
     ],
     keyFeatures: [
-      "Pleated translucent shade embossed with botanical leaf veining",
-      "Diffuses bulb light softly for bedside tables and desks",
-      "Textured olive-toned pedestal base",
+      "Flared pleated shade with embossed botanical leaf relief",
+      "Translucent light-diffusing upper body for soft evening ambience",
+      "Carved organic-texture olive green base",
+      "Suited for nightstands, shelves, and calm work desks",
     ],
-    usageInfo: "Use indoors on a flat dry surface with a low-heat warm LED bulb.",
+    usageInfo: "Place on a flat indoor surface away from moisture; pair with a low-heat warm LED bulb.",
+    badge: "Bestseller",
     featured: true,
     visible: true,
     dateAdded: "2026-11-01",
     lastUpdated: "2026-11-29",
-    keywords: ["lamp", "table lamp", "botanical", "leaf", "lighting", "3d printed"],
+    keywords: ["lamp", "table lamp", "botanical", "leaf", "ambient lighting", "3d printed"],
   },
   {
     id: "lb-3d-002",
@@ -54,31 +57,33 @@ export const products: Product[] = [
     slug: "mountain-peak-ambient-lamp",
     category: "3d-creations",
     subcategory: "lamps-lighting",
-    shortDescription: "Striated mountain-ridge shade resting on a clean circular plinth.",
+    shortDescription:
+      "Faceted alpine ridge lamp that turns warm interior light into a glowing miniature mountain silhouette.",
     detailedDescription:
-      "Vertical ridge lines catch warm interior light differently along each slope, turning a compact bedside or shelf corner into a glowing alpine silhouette.",
+      "Inspired by rugged Himalayan ridges, the Mountain Peak Ambient Lamp features deeply striated vertical slopes mounted on a clean circular base. Lit from within, thicker and thinner ridges naturally modulate brightness across every peak, creating a serene focal point for living rooms, consoles, and bedside tables.",
     featuredImage: {
       src: "/images/products/3d-creations/lamps-lighting/mountain-peak-lamp-02.webp",
-      alt: "Mountain Peak Ambient Lamp glowing in warm tones on a wooden table",
+      alt: "Mountain Peak Ambient Lamp glowing in warm sunset tones on a wooden table",
     },
     images: [
       {
         src: "/images/products/3d-creations/lamps-lighting/mountain-peak-lamp-02.webp",
         alt: "Mountain Peak Ambient Lamp warm interior styling",
-        label: "Warm Glow",
+        label: "Warm Ambience",
       },
       {
         src: "/images/products/3d-creations/lamps-lighting/mountain-peak-lamp-01.webp",
-        alt: "Mountain Peak Ambient Lamp close-up on circular base",
+        alt: "Mountain Peak Ambient Lamp close-up on marble-tone base",
         label: "Ridge Detail",
       },
     ],
     keyFeatures: [
-      "Multi-peak faceted silhouette with vertical surface striations",
-      "Graduated glow across thick and thin ridge walls",
-      "Compact round base suited for shelves and side tables",
+      "Multi-peak sculptural ridge silhouette with vertical striations",
+      "Natural light-and-shadow depth when illuminated",
+      "Compact circular plinth suited for shelves and side tables",
     ],
-    usageInfo: "Place on a flat indoor surface away from moisture.",
+    usageInfo: "Ideal as an evening mood lamp for bedrooms, lounges, and minimalist desks.",
+    badge: "Signature Décor",
     featured: true,
     visible: true,
     dateAdded: "2026-11-02",
@@ -91,9 +96,10 @@ export const products: Product[] = [
     slug: "spiral-swirl-3d-printed-lamp",
     category: "3d-creations",
     subcategory: "lamps-lighting",
-    shortDescription: "Helical ribbed table lamp in Translucent, Blue, or crisp matte White.",
+    shortDescription:
+      "Twisted ribbed 3D-printed table lamp available in Translucent, Blue, and White finishes.",
     detailedDescription:
-      "Continuous spiral ribs wrap around a rounded vessel shade for layered evening light. Pick Translucent for a soft amber glow, Blue for saturated room colour, or matte White for clean daytime contrast.",
+      "Designed to match every mood and space, the Spiral Swirl 3D-Printed Lamp wraps fine helical ribs around a softly curved vessel silhouette. Choose Translucent for a cozy warm glow, Blue for vibrant modern ambience, or crisp matte White for understated daytime elegance.",
     featuredImage: {
       src: "/images/products/3d-creations/lamps-lighting/spiral-swirl-lamp-01.webp",
       alt: "Spiral Swirl 3D-Printed Lamp illuminated on a wooden base",
@@ -107,7 +113,7 @@ export const products: Product[] = [
       {
         src: "/images/products/3d-creations/lamps-lighting/spiral-swirl-lamp-variants.webp",
         alt: "Spiral Swirl 3D-Printed Lamp shown in Translucent, Blue, and White",
-        label: "3 Colours",
+        label: "Colour Variants",
       },
     ],
     availableColours: ["Translucent", "Blue", "White"],
@@ -132,10 +138,11 @@ export const products: Product[] = [
       },
     ],
     keyFeatures: [
-      "Continuous twisted rib geometry for soft light diffusion",
-      "Offered in Translucent, Blue, and White finishes",
-      "Compact footprint for nightstands and study desks",
+      "Helical ribbed shade designed for layered light diffusion",
+      "Available in Translucent, Blue, and White colour options",
+      "Compact footprint suitable for bedside tables, shelves, and gifting",
     ],
+    badge: "3 Colours",
     featured: true,
     visible: true,
     dateAdded: "2026-11-03",
@@ -148,46 +155,48 @@ export const products: Product[] = [
     slug: "ps5-dual-controller-stand",
     category: "3d-creations",
     subcategory: "gaming-accessories",
-    shortDescription: "Two-tier vertical desk dock for two DualSense controllers.",
+    shortDescription:
+      "Vertical two-tier 3D-printed desk stand crafted in matching PS5 black-and-white contrast.",
     detailedDescription:
-      "Docks two PS5 controllers vertically so your desk stays open. Built with textured black side frames, clean white cradle plates, and inset PlayStation detailing.",
+      "Keep two DualSense controllers neatly docked without cluttering your gaming desk. Finished in crisp white inner plates with textured black edges, the PS5 Dual Controller Stand features subtle PS5 and PlayStation emblem accents and tiered cradles that keep both controllers upright and easy to grab.",
     featuredImage: {
-      src: "/images/products/3d-creations/gaming-accessories/ps5-dual-controller-stand-controllers-desk.webp",
-      alt: "PS5 Dual Controller Stand holding two controllers on a wooden desk",
+      src: "/images/products/3d-creations/gaming-accessories/ps5-dual-controller-stand-controllers-studio.webp",
+      alt: "PS5 Dual Controller Stand holding two PlayStation controllers",
     },
     images: [
       {
-        src: "/images/products/3d-creations/gaming-accessories/ps5-dual-controller-stand-controllers-desk.webp",
-        alt: "PS5 Dual Controller Stand holding two controllers on wood desk",
-        label: "Desk Setup",
-      },
-      {
         src: "/images/products/3d-creations/gaming-accessories/ps5-dual-controller-stand-controllers-studio.webp",
         alt: "PS5 Dual Controller Stand holding two controllers on white background",
-        label: "Dual Docked",
+        label: "Dual Docked View",
       },
       {
         src: "/images/products/3d-creations/gaming-accessories/ps5-dual-controller-stand-studio.webp",
         alt: "PS5 Dual Controller Stand empty clean studio cutout",
-        label: "Frame Profile",
+        label: "Stand Profile",
+      },
+      {
+        src: "/images/products/3d-creations/gaming-accessories/ps5-dual-controller-stand-controllers-desk.webp",
+        alt: "PS5 Dual Controller Stand with two controllers on wood gaming desk",
+        label: "Desk Setup",
       },
       {
         src: "/images/products/3d-creations/gaming-accessories/ps5-dual-controller-stand-angled.webp",
         alt: "PS5 Dual Controller Stand angled side view showing PS5 lettering",
-        label: "Side View",
+        label: "Side Detail",
       },
       {
         src: "/images/products/3d-creations/gaming-accessories/ps5-dual-controller-stand-empty.webp",
         alt: "PS5 Dual Controller Stand straight side view on wood desk",
-        label: "Empty Stand",
+        label: "Cradle Geometry",
       },
     ],
     availableColours: ["Black & White"],
     keyFeatures: [
-      "Vertical two-tier cradle holds two controllers at once",
-      "Textured matte black perimeter with smooth white inlay faces",
-      "Flat rectangular base sits steady on desks and TV consoles",
+      "Space-saving vertical stack holds two controllers at once",
+      "Two-tone textured black frame with clean white inlay panels",
+      "Stable flat base sized for desks, TV consoles, and media shelves",
     ],
+    badge: "Gamer Pick",
     featured: true,
     visible: true,
     dateAdded: "2026-11-04",
@@ -200,9 +209,10 @@ export const products: Product[] = [
     slug: "playstation-symbols-controller-stand",
     category: "3d-creations",
     subcategory: "gaming-accessories",
-    shortDescription: "Matte black desk cradle shaped around Square, Triangle, Cross, and Circle.",
+    shortDescription:
+      "Textured matte-black desk cradle sculpted from the iconic Square, Triangle, Cross, and Circle geometry.",
     detailedDescription:
-      "A compact single-controller stand sculpted from the four PlayStation symbols. The textured matte black finish blends cleanly onto dark monitor setups while the recessed top saddle keeps one controller balanced.",
+      "A clean, architectural perch for your main controller. The PlayStation Symbols Controller Stand stacks bold geometric cutouts—Square, Triangle, X, and Circle—into a single compact pedestal with a contoured top tray that cradles your gamepad neatly below your monitor.",
     featuredImage: {
       src: "/images/products/3d-creations/gaming-accessories/playstation-icons-controller-stand-controller.webp",
       alt: "PlayStation Symbols Controller Stand holding a black DualSense controller on a wood desk",
@@ -216,14 +226,14 @@ export const products: Product[] = [
       {
         src: "/images/products/3d-creations/gaming-accessories/playstation-icons-controller-stand-empty.webp",
         alt: "PlayStation Symbols Controller Stand empty front angle",
-        label: "Empty Base",
+        label: "Sculpted Base",
       },
     ],
     availableColours: ["Matte Black"],
     keyFeatures: [
-      "Sculpted Square, Triangle, X, and Circle geometric block",
-      "Recessed upper saddle supports one wireless controller",
-      "Matte textured surface reduces visible scuffs",
+      "Iconic four-symbol geometric block construction",
+      "Contoured upper saddle keeps controller balanced and display-ready",
+      "Fine matte textured finish resists fingerprints on dark desks",
     ],
     featured: false,
     visible: true,
@@ -237,9 +247,10 @@ export const products: Product[] = [
     slug: "matte-skull-controller-stand",
     category: "3d-creations",
     subcategory: "gaming-accessories",
-    shortDescription: "Faceted matte black skull bust built to rest a wireless controller.",
+    shortDescription:
+      "Low-poly matte black skull bust engineered to hold a wireless gaming controller at the ready.",
     detailedDescription:
-      "A low-poly faceted skull on a circular plinth whose brow cradles a PS5 or standard wireless controller directly beside your screen.",
+      "Built for bold desk setups, the Matte Skull Controller Stand combines angular low-poly sculpting with a circular weighted-style base and sculpted brow cradle that supports your controller upright right next to your console or monitor.",
     featuredImage: {
       src: "/images/products/3d-creations/gaming-accessories/skull-controller-stand.webp",
       alt: "Matte black low-poly skull stand holding a PS5 controller",
@@ -253,9 +264,9 @@ export const products: Product[] = [
     ],
     availableColours: ["Matte Black"],
     keyFeatures: [
-      "Faceted low-poly geometry in matte black",
-      "Wide circular base for steady desk balance",
-      "Supports standard modern wireless controllers",
+      "Low-poly faceted skull form in deep matte black",
+      "Wide circular plinth for steady balance on desks and shelves",
+      "Holds standard modern wireless controllers securely",
     ],
     featured: false,
     visible: true,
@@ -269,9 +280,10 @@ export const products: Product[] = [
     slug: "motorsport-m-series-wall-clock",
     category: "3d-creations",
     subcategory: "home-decor",
-    shortDescription: "Textured black coupe front silhouette wall clock with recessed ///M cutout.",
+    shortDescription:
+      "3D-printed textured black performance coupe silhouette wall clock with cutout M emblem.",
     detailedDescription:
-      "Built for car rooms, garages, and studio walls—a circular matte-textured wall clock featuring layered front-grille lines and a bold recessed ///M cutout.",
+      "Created for car enthusiasts, garages, and studio walls, this circular silhouette clock highlights an aggressive front coupe profile and bold recessed ///M cutout against a crisp matte-textured face with sweep clock hands.",
     featuredImage: {
       src: "/images/products/3d-creations/home-decor/motorsport-wall-clock-01.webp",
       alt: "Motorsport M-Series Silhouette Wall Clock front view",
@@ -290,9 +302,9 @@ export const products: Product[] = [
     ],
     availableColours: ["Textured Black"],
     keyFeatures: [
-      "Layered coupe front-end silhouette with cutout detailing",
-      "Recessed ///M lettering across lower dial",
-      "Matte textured black face with slim black clock hands",
+      "Detailed layered automotive front-end silhouette",
+      "Textured matte finish with crisp recessed ///M lettering",
+      "Statement timepiece for bedrooms, workspaces, and enthusiast rooms",
     ],
     featured: false,
     visible: true,
@@ -306,9 +318,10 @@ export const products: Product[] = [
     slug: "creator-mini-mic-flag-cube",
     category: "3d-creations",
     subcategory: "functional-accessories",
-    shortDescription: "Compact pink square mic flag moulded to hold wireless mini mics on handheld grips.",
+    shortDescription:
+      "Lightweight 3D-printed square mic flag engineered to fit wireless clip-on mini mics for interviews & reels.",
     detailedDescription:
-      "Built for street interviews, podcasts, and reels using clip-on wireless mini mics. The square pink housing includes an internal slot that secures your mic transmitter atop a handheld stick.",
+      "Stand out in every frame. Designed specifically for content creators, street interviewers, and podcasters using compact clip-on wireless microphones, this lightweight cube snaps cleanly around your mic capsule and attaches to a handheld grip for an instant broadcast-ready look.",
     featuredImage: {
       src: "/images/products/3d-creations/functional-accessories/mini-mic-flag-cube-lifestyle.webp",
       alt: "Content creator using pink Lovy Bee Mini Mic Flag Cube during an outdoor interview",
@@ -326,10 +339,11 @@ export const products: Product[] = [
       },
     ],
     keyFeatures: [
-      "Contoured internal pocket fits compact clip-on wireless mini mics",
-      "Lightweight square block for comfortable handheld recording",
-      "Clean flat faces frame clearly on camera",
+      "Precision internal channel made to fit compact wireless mini mics",
+      "Lightweight and compact for effortless handheld reels and interviews",
+      "Secure friction fit keeps your mic steady on the move",
     ],
+    badge: "Creator Pick",
     featured: true,
     visible: true,
     dateAdded: "2026-11-08",
@@ -342,9 +356,10 @@ export const products: Product[] = [
     slug: "hookah-hose-clip-holder",
     category: "3d-creations",
     subcategory: "functional-accessories",
-    shortDescription: "Dual-clamp stem holder that keeps a hookah hose parked upright beside the shaft.",
+    shortDescription:
+      "Snap-on dual-clip 3D-printed stem holder that keeps your hookah hose parked cleanly beside the shaft.",
     detailedDescription:
-      "Clips directly onto the metal stem with a locking red wedge while dual blue C-clamps hold the hose handle off tables between sessions.",
+      "No more resting hoses on tables or dropping mouthpieces. This snap-on 3D-printed clip grips the central stem with a locking red tab while dual front C-clamps hold the hose handle firmly at arm's reach.",
     featuredImage: {
       src: "/images/products/3d-creations/functional-accessories/hookah-hose-clip-holder.webp",
       alt: "Blue and red 3D-printed Hookah Hose Clip Holder mounted on a stainless stem",
@@ -358,9 +373,9 @@ export const products: Product[] = [
     ],
     availableColours: ["Blue & Red"],
     keyFeatures: [
-      "Twin front C-clips hold the hose shaft securely",
-      "Snap-on stem collar with red locking tab",
-      "Lightweight, washable 3D-printed body",
+      "Dual hose cradle keeps mouthpiece elevated and tidy",
+      "Snug stem clamp with contrasting locking wedge",
+      "Durable lightweight 3D-printed construction",
     ],
     featured: false,
     visible: true,
@@ -374,9 +389,10 @@ export const products: Product[] = [
     slug: "star-heart-hydrocolloid-acne-patches",
     category: "beauty-lifestyle",
     subcategory: "acne-patches",
-    shortDescription: "36 pink hydrocolloid spot covers in 10 mm Star and 12 mm Heart shapes.",
+    shortDescription:
+      "36 pink Star (10mm) and Heart (12mm) hydrocolloid spot covers designed to absorb impurities and protect skin.",
     detailedDescription:
-      "Each heart-window box carries 36 pink hydrocolloid spot covers—10 mm stars for smaller spots and 12 mm hearts for larger areas—that shield skin from dirt and picking while absorbing excess oil.",
+      "Turn spot care into a cute, gentle ritual. Each pack includes 36 hydrocolloid acne patches in two playful shapes—10mm Stars for smaller spots and 12mm Hearts for larger blemishes—designed to absorb excess oil and impurities, soothe visible redness, and shield skin from dirt and picking.",
     featuredImage: {
       src: "/images/products/beauty-lifestyle/acne-patches/acne-patches-star-heart-lifestyle.webp",
       alt: "Lovy Bee Star and Heart Acne Patches 36-pack with model wearing a pink star patch",
@@ -385,12 +401,12 @@ export const products: Product[] = [
       {
         src: "/images/products/beauty-lifestyle/acne-patches/acne-patches-star-heart-lifestyle.webp",
         alt: "Lovy Bee Star and Heart Acne Patches lifestyle creative",
-        label: "Pack & Wear",
+        label: "Overview",
       },
       {
         src: "/images/products/beauty-lifestyle/acne-patches/acne-patches-star-heart-benefits.webp",
-        alt: "Star and Heart Acne Patches highlights: absorbs impurities, soothes skin, shields from dirt",
-        label: "Highlights",
+        alt: "Star and Heart Acne Patches benefits: absorbs impurities, soothes skin, protects from dirt",
+        label: "Key Benefits",
       },
       {
         src: "/images/products/beauty-lifestyle/acne-patches/acne-patches-star-heart-shapes.webp",
@@ -399,20 +415,20 @@ export const products: Product[] = [
       },
       {
         src: "/images/products/beauty-lifestyle/acne-patches/acne-patches-star-heart-how-it-works.webp",
-        alt: "Diagram showing Lovy Bee hydrocolloid patch absorbing excess oil",
+        alt: "Diagram showing how Lovy Bee hydrocolloid patch draws out excess oil and impurities",
         label: "How It Works",
       },
       {
         src: "/images/products/beauty-lifestyle/acne-patches/acne-patches-star-heart-features.webp",
         alt: "Lovy Bee Star and Heart Acne Patches 36-patch pack details",
-        label: "Inside Box",
+        label: "Pack Details",
       },
     ],
     keyFeatures: [
-      "36 hydrocolloid patches per box (10 mm Star & 12 mm Heart)",
-      "Absorbs excess oil and surface impurities",
-      "Shields spots from external dirt and touching",
-      "Suitable for daytime or overnight wear",
+      "36 hydrocolloid patches per box in Star (10mm) & Heart (12mm)",
+      "Absorbs excess oil and pimple impurities gently",
+      "Protects spots from dirt, bacteria, and accidental touching",
+      "Suitable for day and night wear",
     ],
     specifications: [
       { label: "Patch Count", value: "36 Patches" },
@@ -420,7 +436,8 @@ export const products: Product[] = [
       { label: "Sizes", value: "10 mm (Star) & 12 mm (Heart)" },
       { label: "Type", value: "Hydrocolloid Spot Cover" },
     ],
-    usageInfo: "Apply onto clean, dry skin before creams or makeup; peel off gently after wear.",
+    usageInfo: "Apply onto clean, dry skin before skincare creams or makeup; peel off gently after use.",
+    badge: "36 Patches",
     featured: true,
     visible: true,
     dateAdded: "2026-11-10",
@@ -433,9 +450,10 @@ export const products: Product[] = [
     slug: "invisible-circle-hydrocolloid-acne-patches",
     category: "beauty-lifestyle",
     subcategory: "acne-patches",
-    shortDescription: "36 translucent round hydrocolloid spot covers in 10 mm and 12 mm diameters.",
+    shortDescription:
+      "Discreet translucent round hydrocolloid patches in 10mm and 12mm sizes for subtle day-and-night protection.",
     detailedDescription:
-      "Low-profile round patches sealed inside a travel pouch—36 translucent hydrocolloid spot covers in 10 mm and 12 mm sizes for quiet day or night wear.",
+      "For days when you want low-key coverage that blends quietly into your routine, Lovy Bee's Invisible Circle Acne Patches pack 36 ultra-clean round hydrocolloid spot covers in 10mm and 12mm diameters inside a sealed travel-friendly pouch.",
     featuredImage: {
       src: "/images/products/beauty-lifestyle/acne-patches/acne-patches-invisible-box.webp",
       alt: "Lovy Bee Invisible Protection 36 Acne Patches front box",
@@ -459,16 +477,18 @@ export const products: Product[] = [
     ],
     keyFeatures: [
       "36 translucent round patches per pack",
-      "Dual 10 mm and 12 mm sizes on a sealed sheet",
-      "Blends subtly for daytime outings or sleep",
+      "Dual sizing: 10 mm and 12 mm circles for targeted fit",
+      "Discreet invisible protection for daytime errands or overnight wear",
+      "Hygienic resealable inner sleeve inside heart-window box",
     ],
     specifications: [
       { label: "Patch Count", value: "36 Patches" },
-      { label: "Shape", value: "Round (Translucent)" },
+      { label: "Shape", value: "Round (Invisible)" },
       { label: "Sizes", value: "10 mm & 12 mm" },
       { label: "Type", value: "Hydrocolloid Spot Cover" },
     ],
-    usageInfo: "Wash and dry the area, press a patch lightly onto the spot, and leave on overnight or for several hours.",
+    usageInfo: "Cleanse and dry the area, press a patch gently over the spot, and leave on for several hours or overnight.",
+    badge: "Invisible Fit",
     featured: true,
     visible: true,
     dateAdded: "2026-11-11",
@@ -481,9 +501,10 @@ export const products: Product[] = [
     slug: "butterfly-lip-balm-eyeliner-holder-keychain",
     category: "beauty-lifestyle",
     subcategory: "lip-balm-eyeliner-holders",
-    shortDescription: "Keep your lip balm or eyeliner clipped to your keys or bag in embossed PETG.",
+    shortDescription:
+      "Embossed butterfly PETG keychain tube with flower charm and twist-to-open lock for lip balm or eyeliner.",
     detailedDescription:
-      "Moulded in odorless, reusable PETG plastic with raised butterfly motifs and a matching flower charm. A twist-to-open cap keeps slim lip balms or eyeliners enclosed cleanly on bags, pouches, or keys.",
+      "Carry beauty everywhere without digging to the bottom of your bag. Crafted from durable, non-toxic PETG plastic with raised butterfly embossing and a matching mini flower charm, this compact twist-lock cylinder keeps your go-to lip balm or eyeliner clipped securely to bags, totes, and keys.",
     featuredImage: {
       src: "/images/products/beauty-lifestyle/lip-balm-eyeliner-holders/butterfly-lip-balm-eyeliner-keychain.webp",
       alt: "Butterfly Lip Balm and Eyeliner Holder Keychain in Purple, Grass Green, and Baby Pink",
@@ -502,15 +523,17 @@ export const products: Product[] = [
       { id: "bf-pink", name: "Baby Pink", swatchHex: "#F9A8D4", imageIndex: 0 },
     ],
     keyFeatures: [
-      "Made from reusable, odorless PETG plastic",
-      "Twist-to-open cap secures lip balms and slim eyeliners",
-      "Includes metal lobster clasp and matching mini flower tag",
+      "Made with durable, odorless, non-toxic PETG plastic",
+      "Secure twist-to-open cap keeps lip balm or eyeliner safely enclosed",
+      "Includes metal lobster clasp and matching mini flower charm",
+      "Lightweight, easy to rinse clean, and ready for travel or gifting",
     ],
     specifications: [
       { label: "Material", value: "PETG Plastic & Metal Clasp" },
       { label: "Closure", value: "Twist-to-Open Lock" },
       { label: "Colours", value: "Purple, Grass Green, Baby Pink" },
     ],
+    badge: "New Arrival",
     featured: true,
     visible: true,
     dateAdded: "2026-11-12",
@@ -523,9 +546,10 @@ export const products: Product[] = [
     slug: "heart-lip-balm-eyeliner-holder-keychain",
     category: "beauty-lifestyle",
     subcategory: "lip-balm-eyeliner-holders",
-    shortDescription: "Heart-embossed PETG beauty tube with twist lock and Lovy Bee heart tag.",
+    shortDescription:
+      "Heart-embossed PETG beauty keychain tube featuring a signature Lovy Bee heart tag and twist lock.",
     detailedDescription:
-      "Built for daily totes and travel bags—a slim PETG holder covered in raised hearts with a twist-lock cap, metal clasp, and Lovy Bee heart tag in Purple, Red, or Baby Pink.",
+      "Small in size, big on charm. The Heart Lip Balm & Eyeliner Holder Keychain wraps your daily lip balm or eyeliner in embossed hearts, complete with a branded Lovy Bee heart charm and sturdy swivel clasp—built for totes, pouches, travel backpacks, and thoughtful gifts.",
     featuredImage: {
       src: "/images/products/beauty-lifestyle/lip-balm-eyeliner-holders/heart-lip-balm-eyeliner-keychain.webp",
       alt: "Heart Lip Balm and Eyeliner Holder Keychain in Purple, Red, and Baby Pink",
@@ -544,15 +568,17 @@ export const products: Product[] = [
       { id: "ht-pink", name: "Baby Pink", swatchHex: "#F9A8D4", imageIndex: 0 },
     ],
     keyFeatures: [
-      "Raised heart band pattern with matching Lovy Bee heart tag",
-      "Odorless PETG plastic rinses clean for reuse",
-      "Twist-lock cylinder fits standard lip balms and eyeliners",
+      "Embossed all-over heart pattern with Lovy Bee heart charm",
+      "Made with non-toxic, reusable PETG plastic",
+      "Secure twist-lock cap prevents accidental spills in bags",
+      "Fits everyday lip balms, eyeliners, and slim essentials",
     ],
     specifications: [
       { label: "Material", value: "PETG Plastic & Metal Clasp" },
       { label: "Closure", value: "Secure Twist Lock" },
       { label: "Colours", value: "Purple, Red, Baby Pink" },
     ],
+    badge: "Gift Pick",
     featured: false,
     visible: true,
     dateAdded: "2026-11-13",
@@ -565,9 +591,10 @@ export const products: Product[] = [
     slug: "butterfly-embossed-mini-storage-keychain-lavender",
     category: "beauty-lifestyle",
     subcategory: "keychains",
-    shortDescription: "Screw-top lavender pocket jar keychain with embossed butterflies.",
+    shortDescription:
+      "Pastel lavender screw-top mini stash jar keychain with delicate raised butterfly detailing.",
     detailedDescription:
-      "A compact threaded container sized for rings, stud earrings, pills, or hair ties—finished in matte pastel lavender with raised butterfly bands and a matching mini butterfly charm.",
+      "A tiny pocket organizer with charm to spare. This pastel lavender screw-top container keychain features sculpted butterflies wrapping both lid and base, plus a matching charm clip—ideal for rings, stud earrings, pills, hair ties, or small daily keepsakes.",
     featuredImage: {
       src: "/images/products/beauty-lifestyle/mini-storage-keychains/butterfly-mini-storage-keychain-lavender.webp",
       alt: "Pastel lavender Butterfly Embossed Mini Storage Keychain open showing screw threads",
@@ -581,9 +608,9 @@ export const products: Product[] = [
     ],
     availableColours: ["Pastel Lavender"],
     keyFeatures: [
-      "Threaded screw-top lid closes securely inside bags",
-      "Embossed butterflies around lid and container rim",
-      "Metal chain, clasp, and matching mini charm",
+      "Threaded screw-top lid keeps tiny items secure on the go",
+      "Raised butterfly relief around cap and jar rim",
+      "Attached metal chain, clasp, and matching mini charm",
     ],
     featured: false,
     visible: true,
@@ -597,9 +624,10 @@ export const products: Product[] = [
     slug: "heart-embossed-mini-storage-keychain-red",
     category: "beauty-lifestyle",
     subcategory: "keychains",
-    shortDescription: "Crimson red screw-lid mini container keychain with raised hearts.",
+    shortDescription:
+      "Vibrant crimson red screw-lid mini container keychain with raised heart motif and charm.",
     detailedDescription:
-      "Tuck small earrings, tablets, or spare pins into this crimson red screw-top keychain jar, decorated with raised hearts and an attached heart tag.",
+      "Bold red and delightfully compact, the Heart Embossed Mini Storage Keychain stashes small earrings, hair pins, or emergency essentials inside a threaded mini jar topped with a matching heart charm and sturdy keyring clasp.",
     featuredImage: {
       src: "/images/products/beauty-lifestyle/mini-storage-keychains/heart-mini-storage-keychain-red.webp",
       alt: "Crimson red Heart Embossed Mini Storage Keychain open",
@@ -613,9 +641,9 @@ export const products: Product[] = [
     ],
     availableColours: ["Crimson Red"],
     keyFeatures: [
-      "Deep-thread screw lid holds small items securely",
-      "Raised heart motif with dangling heart charm",
-      "Clips directly onto keys, totes, and zips",
+      "Secure screw-on lid for jewellery, tablets, or coins",
+      "Raised heart band pattern with dangling heart tag",
+      "Clips easily onto handbags, backpacks, and keys",
     ],
     featured: false,
     visible: true,
@@ -629,9 +657,10 @@ export const products: Product[] = [
     slug: "floral-embossed-mini-storage-keychain-pink",
     category: "beauty-lifestyle",
     subcategory: "keychains",
-    shortDescription: "Hot pink mini screw-top stash keychain with sculpted five-petal flowers.",
+    shortDescription:
+      "Bright hot-pink mini keepsake jar keychain decorated with five-petal flowers and flower charm.",
     detailedDescription:
-      "Finished in bright hot pink with raised blossoms and a dangling flower charm, this threaded mini container clips onto purses and keys to keep tiny everyday pieces from getting lost.",
+      "Playful floral embossing meets everyday utility. Finished in vibrant hot pink with a matching dangling flower charm, this screw-top mini container clips onto purses and keys so small essentials never get lost.",
     featuredImage: {
       src: "/images/products/beauty-lifestyle/mini-storage-keychains/floral-mini-storage-keychain-pink.webp",
       alt: "Hot pink Floral Embossed Mini Storage Keychain open",
@@ -645,9 +674,9 @@ export const products: Product[] = [
     ],
     availableColours: ["Hot Pink"],
     keyFeatures: [
-      "Sculpted flower band with matching flower charm",
-      "Threaded lid protects rings, pins, and small items",
-      "Lightweight metal keyring clasp",
+      "Sculpted five-petal floral relief with matching flower charm",
+      "Smooth threaded closure protects rings, pins, and small items",
+      "Lightweight keyring clasp for everyday bags",
     ],
     featured: false,
     visible: true,

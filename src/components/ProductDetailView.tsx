@@ -1,5 +1,6 @@
 "use client";
 
+import { Check, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { categoryConfigs } from "@/config/categories";
 import { getSubcategoryName } from "@/lib/catalog";
@@ -38,8 +39,8 @@ export function ProductDetailView({
   };
 
   return (
-    <div data-theme={category.theme} className="bg-[var(--bg-page)] text-[var(--ink)]">
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-8 sm:py-12 space-y-14 sm:space-y-20">
+    <div data-theme={category.theme} className="bg-[var(--bg-page)] transition-colors">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-12 sm:space-y-16">
         <Breadcrumbs
           items={[
             { label: "Home", href: "/" },
@@ -52,9 +53,9 @@ export function ProductDetailView({
           ]}
         />
 
-        {/* Editorial Two-Column Product Spread */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
-          <div className="lg:col-span-7 lg:sticky lg:top-24">
+        {/* Primary Product Split */}
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+          <div className="lg:col-span-6">
             <ProductGallery
               images={product.images}
               productName={product.name}
@@ -64,32 +65,43 @@ export function ProductDetailView({
             />
           </div>
 
-          <div className="lg:col-span-5 space-y-7">
-            <div className="space-y-3 border-b border-[var(--rule)] pb-6">
-              <div className="text-xs font-medium text-[var(--ink-muted)]">
-                {category.name} &mdash; {subcategoryName}
+          <div className="lg:col-span-6 space-y-6">
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[var(--accent-soft)] text-[var(--accent)]">
+                  {category.name}
+                </span>
+                <span className="px-3 py-1 rounded-full text-xs font-medium bg-white border border-[var(--border-subtle)] text-[var(--ink-muted)]">
+                  {subcategoryName}
+                </span>
+                {product.badge && (
+                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-[#923D62] text-white">
+                    <Sparkles className="w-3 h-3" />
+                    <span>{product.badge}</span>
+                  </span>
+                )}
               </div>
 
-              <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-[-0.02em] text-[var(--ink)] leading-[1.08]">
+              <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#252525] leading-tight">
                 {product.name}
               </h1>
 
-              <p className="text-base text-[var(--ink-muted)] leading-relaxed">
+              <p className="text-base sm:text-lg text-[#4B4347] leading-relaxed">
                 {product.shortDescription}
               </p>
 
               {product.optionalPrice && (
-                <p className="text-xl font-semibold text-[var(--ink)] tabular-nums pt-1">
+                <p className="text-xl font-semibold text-[#923D62]">
                   {product.optionalPrice}
                 </p>
               )}
             </div>
 
-            {/* Variant / Colour Selector */}
+            {/* Variants / Colours */}
             {product.variants && product.variants.length > 0 ? (
-              <div className="space-y-3 border-b border-[var(--rule)] pb-6">
-                <div className="text-sm font-semibold text-[var(--ink)]">
-                  Colour / Option:{" "}
+              <div className="space-y-2.5 pt-1">
+                <div className="text-sm font-semibold text-[#252525]">
+                  Available Option:{" "}
                   <span className="font-normal text-[var(--ink-muted)]">
                     {selectedVariant?.name}
                   </span>
@@ -102,15 +114,14 @@ export function ProductDetailView({
                         key={variant.id}
                         type="button"
                         onClick={() => handleVariantChange(variant.id, variant.imageIndex)}
-                        className={`inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-medium border transition-colors cursor-pointer ${
-                          active
-                            ? "border-[var(--ink)] bg-[var(--bg-surface)] text-[var(--ink)]"
-                            : "border-[var(--rule)] bg-transparent text-[var(--ink-muted)] hover:border-[var(--ink)]"
-                        }`}
+                        className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-medium border transition-all ${active
+                          ? "border-[var(--accent)] bg-white text-[var(--ink)] shadow-sm ring-2 ring-[var(--accent)]/15"
+                          : "border-[var(--border-subtle)] bg-white/70 text-[var(--ink-muted)] hover:bg-white"
+                          }`}
                       >
                         {variant.swatchHex && (
                           <span
-                            className="w-3.5 h-3.5 rounded-full border border-black/20 shrink-0"
+                            className="w-3.5 h-3.5 rounded-full border border-black/15 shrink-0"
                             style={{ backgroundColor: variant.swatchHex }}
                             aria-hidden="true"
                           />
@@ -124,15 +135,15 @@ export function ProductDetailView({
             ) : (
               product.availableColours &&
               product.availableColours.length > 0 && (
-                <div className="text-sm text-[var(--ink-muted)] border-b border-[var(--rule)] pb-5">
-                  <span className="font-semibold text-[var(--ink)]">Colour: </span>
+                <div className="text-sm text-[var(--ink-muted)]">
+                  <span className="font-semibold text-[var(--ink)]">Available Colour: </span>
                   {product.availableColours.join(", ")}
                 </div>
               )
             )}
 
-            {/* Marketplace Redirects */}
-            <div className="border-b border-[var(--rule)] pb-6">
+            {/* Marketplace Redirect Buttons */}
+            <div className="p-5 sm:p-6 rounded-3xl bg-white border border-[var(--border-subtle)] shadow-[var(--shadow-soft)]">
               <MarketplaceButtons
                 productName={product.name}
                 amazonUrl={activeAmazonUrl}
@@ -140,25 +151,31 @@ export function ProductDetailView({
               />
             </div>
 
-            {/* Product Details */}
-            <div className="space-y-3">
-              <h2 className="font-display text-lg font-semibold text-[var(--ink)]">
-                Overview
+            {/* Detailed Description */}
+            <div className="space-y-2.5">
+              <h2 className="font-display text-xl font-semibold text-[#252525]">
+                About This Product
               </h2>
-              <p className="text-sm sm:text-base text-[var(--ink-muted)] leading-relaxed">
+              <p className="text-sm sm:text-base text-[#4B4347] leading-relaxed">
                 {product.detailedDescription}
               </p>
             </div>
 
-            {/* Features */}
-            <div className="space-y-3 border-t border-[var(--rule)] pt-5">
-              <h2 className="font-display text-lg font-semibold text-[var(--ink)]">
-                Details
+            {/* Key Features */}
+            <div className="space-y-3">
+              <h2 className="font-display text-xl font-semibold text-[#252525]">
+                Key Highlights
               </h2>
-              <ul className="space-y-2 list-disc list-inside text-sm text-[var(--ink-muted)]">
+              <ul className="space-y-2">
                 {product.keyFeatures.map((feature) => (
-                  <li key={feature} className="leading-relaxed">
-                    <span className="text-[var(--ink)]">{feature}</span>
+                  <li
+                    key={feature}
+                    className="flex items-start gap-2.5 text-sm sm:text-base text-[#3A3437]"
+                  >
+                    <span className="mt-0.5 p-1 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] shrink-0">
+                      <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                    </span>
+                    <span>{feature}</span>
                   </li>
                 ))}
               </ul>
@@ -166,48 +183,50 @@ export function ProductDetailView({
 
             {/* Specifications (only when verified & supplied) */}
             {product.specifications && product.specifications.length > 0 && (
-              <div className="space-y-3 border-t border-[var(--rule)] pt-5">
-                <h2 className="font-display text-lg font-semibold text-[var(--ink)]">
+              <div className="space-y-3">
+                <h2 className="font-display text-xl font-semibold text-[#252525]">
                   Specifications
                 </h2>
-                <dl className="divide-y divide-[var(--rule)] border-y border-[var(--rule)]">
+                <dl className="rounded-2xl bg-white border border-[var(--border-subtle)] divide-y divide-[var(--border-subtle)]">
                   {product.specifications.map((spec) => (
                     <div
                       key={spec.label}
-                      className="flex items-center justify-between gap-4 py-2.5 text-sm"
+                      className="flex items-center justify-between gap-4 px-4 py-3 text-sm"
                     >
-                      <dt className="text-[var(--ink-muted)]">{spec.label}</dt>
-                      <dd className="font-medium text-[var(--ink)] text-right">{spec.value}</dd>
+                      <dt className="font-medium text-[var(--ink-muted)]">{spec.label}</dt>
+                      <dd className="font-semibold text-[#252525] text-right">{spec.value}</dd>
                     </div>
                   ))}
                 </dl>
               </div>
             )}
 
-            {/* Usage & Care */}
+            {/* Usage Information */}
             {product.usageInfo && (
-              <details className="border-t border-[var(--rule)] pt-4" open>
-                <summary className="font-display text-base font-semibold text-[var(--ink)] cursor-pointer select-none">
-                  Usage &amp; Care
-                </summary>
-                <p className="mt-2 text-sm text-[var(--ink-muted)] leading-relaxed">
+              <div className="rounded-2xl bg-[var(--bg-soft)] border border-[var(--border-subtle)] p-4 sm:p-5 space-y-1">
+                <h2 className="text-sm font-semibold text-[#252525]">Usage &amp; Care</h2>
+                <p className="text-sm text-[var(--ink-muted)] leading-relaxed">
                   {product.usageInfo}
                 </p>
-              </details>
+              </div>
             )}
           </div>
         </section>
 
         {/* Related Products */}
         {relatedProducts.length > 0 && (
-          <section className="pt-10 border-t border-[var(--rule)] space-y-8">
-            <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[var(--ink)]">
-              More in {category.name}
-            </h2>
-            <ProductGrid
-              products={relatedProducts}
-              tone={is3D ? "3d" : "beauty"}
-            />
+          <section className="pt-8 border-t border-[var(--border-subtle)] space-y-6">
+            <div className="flex items-end justify-between gap-4">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent)]">
+                  More from {category.name}
+                </p>
+                <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#252525] mt-1">
+                  You Might Also Like
+                </h2>
+              </div>
+            </div>
+            <ProductGrid products={relatedProducts} />
           </section>
         )}
       </div>

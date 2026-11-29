@@ -1,385 +1,396 @@
-import { ArrowRight } from "lucide-react";
+import {
+  ArrowRight,
+  CheckCircle2,
+  Compass,
+  Layers,
+  Palette,
+  ShoppingBag,
+} from "lucide-react";
 import Link from "next/link";
-import { InstagramIcon, LovyBeeWingMark } from "@/components/BrandIcons";
-import { ProductCard } from "@/components/ProductCard";
+import { InstagramIcon } from "@/components/BrandIcons";
+import { FeaturedShowcase } from "@/components/FeaturedShowcase";
+import { HeroCarousel } from "@/components/HeroCarousel";
+import { FadeIn } from "@/components/MotionPrimitives";
+import { orderedCategories } from "@/config/categories";
 import { siteConfig } from "@/config/site";
 import { assetUrl } from "@/lib/assets";
-import { getProductBySlug } from "@/lib/catalog";
+import { getVisibleProducts } from "@/lib/catalog";
 import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata = buildPageMetadata({
-  title: "Lovy Bee — The Lovy Bee Edit",
+  title: "Lovy Bee — Little Things. Lovely Living.",
   description: siteConfig.brand.shortDescription,
   path: "/",
 });
 
-const editSlugs = [
-  "mountain-peak-ambient-lamp",
-  "star-heart-hydrocolloid-acne-patches",
-  "spiral-swirl-3d-printed-lamp",
-  "butterfly-lip-balm-eyeliner-holder-keychain",
-  "playstation-symbols-controller-stand",
-  "butterfly-embossed-mini-storage-keychain-lavender",
+const categoryStrip = [
+  {
+    label: "Lamps & Lighting",
+    href: "/shop/?category=3d-creations&subcategory=lamps-lighting",
+    image: "/images/products/3d-creations/lamps-lighting/botanical-leaf-lamp-02.webp",
+    alt: "3D-printed table lamps",
+    tone: "bg-[#F8F0E5]",
+  },
+  {
+    label: "Acne Patches",
+    href: "/shop/?category=beauty-lifestyle&subcategory=acne-patches",
+    image: "/images/products/beauty-lifestyle/acne-patches/acne-patches-star-heart-lifestyle.webp",
+    alt: "Hydrocolloid acne patches",
+    tone: "bg-[#FFEBF2]",
+  },
+  {
+    label: "Gaming Stands",
+    href: "/shop/?category=3d-creations&subcategory=gaming-accessories",
+    image: "/images/products/3d-creations/gaming-accessories/ps5-dual-controller-stand-controllers-studio.webp",
+    alt: "PS5 controller desk stands",
+    tone: "bg-[#EEF1F5]",
+  },
+  {
+    label: "Lip Balm Holders",
+    href: "/shop/?category=beauty-lifestyle&subcategory=lip-balm-eyeliner-holders",
+    image: "/images/products/beauty-lifestyle/lip-balm-eyeliner-holders/butterfly-lip-balm-eyeliner-keychain.webp",
+    alt: "Butterfly lip balm and eyeliner holder keychains",
+    tone: "bg-[#F3ECFD]",
+  },
+  {
+    label: "Mini Jars",
+    href: "/shop/?category=beauty-lifestyle&subcategory=keychains",
+    image: "/images/products/beauty-lifestyle/mini-storage-keychains/butterfly-mini-storage-keychain-lavender.webp",
+    alt: "Embossed mini storage keychains",
+    tone: "bg-[#FDF0F6]",
+  },
+  {
+    label: "Home Décor",
+    href: "/shop/?category=3d-creations&subcategory=home-decor",
+    image: "/images/products/3d-creations/home-decor/motorsport-wall-clock-01.webp",
+    alt: "3D-printed wall clock decor",
+    tone: "bg-[#F3EFEA]",
+  },
+  {
+    label: "Creator & Utility",
+    href: "/shop/?category=3d-creations&subcategory=functional-accessories",
+    image: "/images/products/3d-creations/functional-accessories/mini-mic-flag-cube-lifestyle.webp",
+    alt: "Creator mini mic flag cube",
+    tone: "bg-[#F6EEF2]",
+  },
 ];
 
-const instagramTiles = [
+const whyLovyBeePillars = [
   {
-    src: "/images/products/beauty-lifestyle/acne-patches/acne-patches-invisible-box.webp",
-    alt: "Lovy Bee Invisible Protection 36 Hydrocolloid Acne Patches box",
-    href: "/products/invisible-circle-hydrocolloid-acne-patches/",
+    icon: Palette,
+    title: "Creative & Thoughtful Designs",
+    description: "Sculpted textures and expressive details crafted for everyday joy.",
   },
   {
-    src: "/images/products/beauty-lifestyle/mini-storage-keychains/floral-mini-storage-keychain-pink.webp",
-    alt: "Hot pink Floral Embossed Mini Storage Keychain",
-    href: "/products/floral-embossed-mini-storage-keychain-pink/",
+    icon: Layers,
+    title: "Unique Product Collections",
+    description: "3D-printed lighting & desk pieces alongside beauty essentials.",
   },
   {
-    src: "/images/products/3d-creations/functional-accessories/mini-mic-flag-cube-lifestyle.webp",
-    alt: "Lovy Bee Mini Mic Flag Cube used during an outdoor interview",
-    href: "/products/creator-mini-mic-flag-cube/",
+    icon: CheckCircle2,
+    title: "Everyday Functionality",
+    description: "Sized and built for real desks, nightstands, and bags.",
   },
   {
-    src: "/images/products/3d-creations/lamps-lighting/botanical-leaf-lamp-03.webp",
-    alt: "Botanical Leaf Translucent Table Lamp styled on desk",
+    icon: ShoppingBag,
+    title: "Convenient Marketplace Shopping",
+    description: "Browse here and buy directly on Amazon or Flipkart.",
+  },
+];
+
+const instagramGallery = [
+  {
+    src: "/images/products/beauty-lifestyle/acne-patches/acne-patches-star-heart-lifestyle.webp",
+    alt: "Lovy Bee Star & Heart Hydrocolloid Acne Patches",
+    href: "/products/star-heart-hydrocolloid-acne-patches/",
+  },
+  {
+    src: "/images/products/3d-creations/lamps-lighting/botanical-leaf-lamp-02.webp",
+    alt: "Botanical Leaf Translucent Table Lamp",
     href: "/products/botanical-leaf-translucent-table-lamp/",
   },
   {
-    src: "/images/products/beauty-lifestyle/mini-storage-keychains/heart-mini-storage-keychain-red.webp",
-    alt: "Crimson red Heart Embossed Mini Storage Keychain",
-    href: "/products/heart-embossed-mini-storage-keychain-red/",
+    src: "/images/products/beauty-lifestyle/lip-balm-eyeliner-holders/heart-lip-balm-eyeliner-keychain.webp",
+    alt: "Heart Lip Balm and Eyeliner Holder Keychain",
+    href: "/products/heart-lip-balm-eyeliner-holder-keychain/",
+  },
+  {
+    src: "/images/products/3d-creations/gaming-accessories/ps5-dual-controller-stand-controllers-desk.webp",
+    alt: "PS5 Dual Controller Stand on gaming desk",
+    href: "/products/ps5-dual-controller-stand/",
+  },
+  {
+    src: "/images/products/3d-creations/lamps-lighting/mountain-peak-lamp-02.webp",
+    alt: "Mountain Peak Ambient Lamp warm glow",
+    href: "/products/mountain-peak-ambient-lamp/",
+  },
+  {
+    src: "/images/products/3d-creations/functional-accessories/mini-mic-flag-cube-lifestyle.webp",
+    alt: "Creator Mini Mic Flag Cube in use",
+    href: "/products/creator-mini-mic-flag-cube/",
   },
 ];
 
 export default function HomePage() {
-  const latestEdit = editSlugs
-    .map((slug) => getProductBySlug(slug))
-    .filter((p): p is NonNullable<typeof p> => Boolean(p));
+  const allProducts = getVisibleProducts();
 
   return (
-    <div className="bg-[var(--lb-paper)] text-[var(--lb-ink)]">
-      {/* 1. Static Editorial Campaign Hero — "Objects of everyday affection." */}
-      <section className="border-b border-[var(--rule)]">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 pt-10 sm:pt-14 pb-8 sm:pb-12">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-            <div className="space-y-3 max-w-3xl">
-              <div className="flex items-center gap-3 text-[var(--lb-berry)]">
-                <LovyBeeWingMark className="w-7 h-5" />
-                <span className="font-display text-sm font-medium text-[var(--lb-ink-muted)]">
-                  The Lovy Bee Edit
-                </span>
-              </div>
-              <h1 className="font-display text-[2.65rem] sm:text-6xl lg:text-[4.5rem] font-semibold tracking-[-0.03em] leading-[0.98] text-[var(--lb-ink)]">
-                Objects of everyday affection.
-              </h1>
-            </div>
+    <div className="bg-white">
+      {/* 1. Aqualogica-Style Campaign Hero Carousel */}
+      <HeroCarousel />
 
-            <p className="text-sm sm:text-base text-[var(--lb-ink-muted)] leading-relaxed max-w-sm">
-              Two worlds under one roof: carry-along spot care and beauty keychains beside
-              small-batch 3D-printed lighting and desk objects.
-            </p>
-          </div>
-        </div>
-
-        {/* Two Interconnected Collection Entrances Integrated Directly Into Hero */}
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 pb-10 sm:pb-16">
-          <div className="grid grid-cols-1 md:grid-cols-2 border border-[var(--rule)]">
-            {/* Left World: For you — Beauty & Lifestyle */}
-            <Link
-              href="/beauty-lifestyle/"
-              className="group relative flex flex-col justify-between bg-[#F3BCD0] p-6 sm:p-10 border-b md:border-b-0 md:border-r border-[var(--rule)] overflow-hidden"
-            >
-              <div className="aspect-square w-full overflow-hidden bg-[#FFF5F7] mb-7">
-                <img
-                  src={assetUrl(
-                    "/images/products/beauty-lifestyle/acne-patches/acne-patches-invisible-in-hand.webp"
-                  )}
-                  alt="Lovy Bee Invisible Protection Hydrocolloid Acne Patches pouch held in hand"
-                  className="w-full h-full object-cover transition-transform duration-700 ease-[var(--ease-editorial)] group-hover:scale-[1.03]"
-                />
-              </div>
-
-              <div className="flex items-end justify-between gap-4">
-                <div className="space-y-1">
-                  <p className="text-xs font-medium text-[#2B2426]/75">For you</p>
-                  <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-[#2B2426]">
-                    Beauty &amp; Lifestyle
-                  </h2>
-                  <p className="text-xs sm:text-sm text-[#2B2426]/80">
-                    Hydrocolloid spot patches &amp; PETG carry keychains
-                  </p>
+      {/* 2. Thin Brand Promise / USP Strip directly beneath Hero */}
+      <section className="bg-white border-b border-[#252525]/8 py-5">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+            {whyLovyBeePillars.map((pillar) => {
+              const Icon = pillar.icon;
+              return (
+                <div key={pillar.title} className="flex items-start gap-3">
+                  <div className="p-2 rounded-xl bg-[#FFF1F5] text-[#923D62] shrink-0">
+                    <Icon className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                  </div>
+                  <div>
+                    <h2 className="font-sans text-xs sm:text-sm font-semibold text-[#252525] leading-snug">
+                      {pillar.title}
+                    </h2>
+                    <p className="text-[11px] sm:text-xs text-[#5E5459] mt-0.5 leading-snug hidden sm:block">
+                      {pillar.description}
+                    </p>
+                  </div>
                 </div>
-
-                <span className="inline-flex items-center justify-center w-10 h-10 bg-[#2B2426] text-white shrink-0 transition-transform duration-300 group-hover:translate-x-1">
-                  <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
-                </span>
-              </div>
-            </Link>
-
-            {/* Right World: For your space — 3D Creations */}
-            <Link
-              href="/3d-creations/"
-              className="group relative flex flex-col justify-between bg-[#D7CAB7] p-6 sm:p-10 overflow-hidden"
-            >
-              <div className="aspect-square w-full overflow-hidden bg-[#F4F0E7] mb-7">
-                <img
-                  src={assetUrl(
-                    "/images/products/3d-creations/lamps-lighting/botanical-leaf-lamp-02.webp"
-                  )}
-                  alt="Botanical Leaf Translucent 3D-printed table lamp glowing warmly"
-                  className="w-full h-full object-cover transition-transform duration-700 ease-[var(--ease-editorial)] group-hover:scale-[1.03]"
-                />
-              </div>
-
-              <div className="flex items-end justify-between gap-4">
-                <div className="space-y-1">
-                  <p className="text-xs font-medium text-[#292923]/75">For your space</p>
-                  <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-[#292923]">
-                    3D Creations
-                  </h2>
-                  <p className="text-xs sm:text-sm text-[#292923]/80">
-                    Sculpted table lamps, controller docks &amp; wall clocks
-                  </p>
-                </div>
-
-                <span className="inline-flex items-center justify-center w-10 h-10 bg-[#292923] text-[#F4F0E7] shrink-0 transition-transform duration-300 group-hover:translate-x-1">
-                  <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
-                </span>
-              </div>
-            </Link>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* 2. Featured Product Edit — "The latest edit." */}
-      <section className="py-16 sm:py-24 border-b border-[var(--rule)]">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 space-y-10 sm:space-y-12">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[var(--rule)] pb-5">
-            <h2 className="font-display text-3xl sm:text-5xl font-semibold tracking-[-0.02em] text-[var(--lb-ink)]">
-              The latest edit.
-            </h2>
-            <Link
-              href="/shop/"
-              className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--lb-ink)] underline underline-offset-4 hover:text-[var(--lb-berry)] transition-colors"
-            >
-              <span>Browse full catalogue</span>
-              <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
-            </Link>
-          </div>
+      {/* 3. Quick Category Navigator (Aqualogica circular/squircle concern strip) */}
+      <section className="py-10 sm:py-12 bg-[#FFF9F5]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+          <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#252525] text-center">
+            Explore by Category
+          </h2>
 
-          <div className="grid grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-10 sm:gap-x-8 sm:gap-y-14">
-            {latestEdit.map((product) => (
-              <ProductCard key={product.id} product={product} />
+          <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-7 gap-3 sm:gap-5">
+            {categoryStrip.map((item) => (
+              <Link
+                key={item.label}
+                href={item.href}
+                className="group flex flex-col items-center text-center gap-2.5"
+              >
+                <div
+                  className={`w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden ${item.tone} border-2 border-white shadow-sm transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:ring-2 group-hover:ring-[#E89AB5]`}
+                >
+                  <img
+                    src={assetUrl(item.image)}
+                    alt={item.alt}
+                    loading="lazy"
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                </div>
+                <span className="text-xs sm:text-[13px] font-medium text-[#252525] group-hover:text-[#923D62] transition-colors leading-tight">
+                  {item.label}
+                </span>
+              </Link>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 3. Beauty & Lifestyle Editorial Feature (Solid Blush & Lilac Blocks) */}
-      <section className="bg-[#FFF5F7] border-b border-[var(--rule)]">
-        <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12">
-          <div className="lg:col-span-5 p-6 sm:p-12 lg:p-16 flex flex-col justify-between gap-8 bg-[#F5B8D0]">
-            <div className="space-y-4">
-              <span className="text-xs font-semibold text-[#2B2426]/75">
-                Beauty &amp; Lifestyle
-              </span>
-              <h2 className="font-display text-3xl sm:text-5xl font-semibold tracking-[-0.025em] leading-[1.04] text-[#2B2426]">
-                Keep your lip balm clipped to your keys or bag.
-              </h2>
-              <p className="text-sm sm:text-base text-[#2B2426]/85 leading-relaxed max-w-md">
-                Twist-lock PETG lip balm &amp; eyeliner keychains alongside 36-pack hydrocolloid
-                Star &amp; Heart and Invisible Circle spot covers.
-              </p>
-            </div>
+      {/* 4. Colour-Coded Collection Ranges (3D Creations vs Beauty & Lifestyle) */}
+      <section className="py-12 sm:py-16 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <FadeIn className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#252525]">
+              Shop by Collection
+            </h2>
+            <p className="text-sm text-[#5E5459] max-w-md">
+              Colour-coded ranges bridging tactile 3D creations and everyday beauty essentials.
+            </p>
+          </FadeIn>
 
-            <div className="space-y-4">
-              <div className="flex flex-wrap gap-3">
-                <Link
-                  href="/beauty-lifestyle/"
-                  className="inline-flex items-center gap-2 px-6 py-3 bg-[#C52E69] text-white text-sm font-semibold hover:bg-[#A62256] transition-colors"
-                >
-                  <span>Explore Beauty &amp; Lifestyle</span>
-                  <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
-                </Link>
-                <Link
-                  href="/shop/?category=beauty-lifestyle&subcategory=acne-patches"
-                  className="inline-flex items-center px-5 py-3 bg-[#FFF5F7] text-[#2B2426] text-sm font-semibold hover:bg-white transition-colors"
-                >
-                  <span>Acne Patches</span>
-                </Link>
-              </div>
-            </div>
-          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+            {orderedCategories.map((cat, idx) => {
+              const is3D = cat.slug === "3d-creations";
+              return (
+                <FadeIn key={cat.slug} delay={idx * 0.06}>
+                  <Link
+                    href={cat.href}
+                    className={`group flex flex-col sm:flex-row items-stretch rounded-3xl overflow-hidden border transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[var(--shadow-card)] ${is3D
+                        ? "bg-[#F5EFEA] border-[#252525]/10"
+                        : "bg-[#FFEBF2] border-[#E89AB5]/45"
+                      }`}
+                  >
+                    <div className="sm:w-5/12 aspect-[4/3] sm:aspect-auto overflow-hidden">
+                      <img
+                        src={assetUrl(cat.coverImage)}
+                        alt={cat.coverAlt}
+                        loading="lazy"
+                        className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
+                      />
+                    </div>
+                    <div className="sm:w-7/12 p-6 sm:p-8 flex flex-col justify-between gap-6">
+                      <div className="space-y-2.5">
+                        <h3 className="font-display text-2xl sm:text-3xl font-semibold text-[#252525]">
+                          {cat.name}
+                        </h3>
+                        <p className="text-sm text-[#4E464A] leading-relaxed">
+                          {cat.shortDescription}
+                        </p>
+                      </div>
 
-          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2">
-            <Link
-              href="/products/heart-lip-balm-eyeliner-holder-keychain/"
-              className="group relative aspect-square overflow-hidden border-b sm:border-b-0 sm:border-r border-[var(--rule)]"
-            >
-              <img
-                src={assetUrl(
-                  "/images/products/beauty-lifestyle/lip-balm-eyeliner-holders/heart-lip-balm-eyeliner-keychain.webp"
-                )}
-                alt="Heart Lip Balm and Eyeliner Holder Keychain in Purple, Red, and Baby Pink"
-                loading="lazy"
-                className="w-full h-full object-cover transition-transform duration-500 ease-[var(--ease-editorial)] group-hover:scale-[1.02]"
-              />
-            </Link>
-            <Link
-              href="/products/star-heart-hydrocolloid-acne-patches/"
-              className="group relative aspect-square overflow-hidden bg-[#DAD0F2]"
-            >
-              <img
-                src={assetUrl(
-                  "/images/products/beauty-lifestyle/acne-patches/acne-patches-star-heart-shapes.webp"
-                )}
-                alt="Close-up of 10mm Star and 12mm Heart hydrocolloid acne patches"
-                loading="lazy"
-                className="w-full h-full object-cover transition-transform duration-500 ease-[var(--ease-editorial)] group-hover:scale-[1.02]"
-              />
-            </Link>
+                      <div
+                        className={`inline-flex items-center gap-2 text-sm font-semibold ${is3D ? "text-[#252525]" : "text-[#923D62]"
+                          }`}
+                      >
+                        <span>Explore Collection</span>
+                        <ArrowRight
+                          className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1"
+                          strokeWidth={1.75}
+                        />
+                      </div>
+                    </div>
+                  </Link>
+                </FadeIn>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* 4. 3D Creations Editorial Feature (Distinct Architectural Composition) */}
-      <section className="bg-[#F4F0E7] border-b border-[var(--rule)]">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-16 sm:py-24 space-y-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
-            <div className="lg:col-span-7">
-              <h2 className="font-display text-3xl sm:text-5xl font-semibold tracking-[-0.025em] leading-[1.04] text-[#292923]">
-                A warm glow for your desk or bedside.
-              </h2>
+      {/* 5. Featured Products with Interactive Tabs */}
+      <section
+        id="featured-products"
+        className="py-14 sm:py-18 bg-[#FFF9F5] border-y border-[#252525]/8"
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <FeaturedShowcase allProducts={allProducts} totalCount={allProducts.length} />
+        </div>
+      </section>
+
+      {/* 6. Brand Introduction */}
+      <section className="py-14 sm:py-20 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center">
+          <FadeIn className="lg:col-span-6 grid grid-cols-2 gap-3.5 sm:gap-4">
+            <div className="aspect-[4/5] rounded-2xl overflow-hidden bg-[#F8F0E5]">
+              <img
+                src={assetUrl("/images/products/3d-creations/lamps-lighting/mountain-peak-lamp-02.webp")}
+                alt="Mountain Peak Ambient Lamp on wooden table"
+                loading="lazy"
+                className="w-full h-full object-cover"
+              />
             </div>
-            <div className="lg:col-span-5 flex flex-col sm:flex-row lg:flex-col items-start gap-4">
-              <p className="text-sm sm:text-base text-[#58574E] leading-relaxed">
-                Ribbed translucent lamps, vertical PS5 controller docks, and matte-textured wall
-                pieces designed around physical form and surface grain.
-              </p>
+            <div className="aspect-[4/5] rounded-2xl overflow-hidden bg-[#FFEBF2] mt-6 sm:mt-8">
+              <img
+                src={assetUrl("/images/products/beauty-lifestyle/acne-patches/acne-patches-invisible-in-hand.webp")}
+                alt="Lovy Bee Invisible Hydrocolloid Acne Patches"
+                loading="lazy"
+                className="w-full h-full object-cover"
+              />
+            </div>
+          </FadeIn>
+
+          <FadeIn delay={0.08} className="lg:col-span-6 space-y-5">
+            <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#252525] leading-snug">
+              Creativity Meets Everyday Living
+            </h2>
+            <p className="text-base sm:text-lg text-[#4E464A] leading-relaxed">
+              At Lovy Bee, creativity meets everyday living. From uniquely crafted 3D creations
+              to charming beauty essentials, we bring together products that celebrate
+              individuality, functionality and thoughtful design.
+            </p>
+            <div className="pt-1">
               <Link
-                href="/3d-creations/"
-                className="inline-flex items-center gap-2 px-6 py-3 bg-[#292923] text-[#F4F0E7] text-sm font-semibold hover:bg-[#414037] transition-colors"
+                href="/about/"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#252525] text-white text-sm font-semibold hover:bg-[#923D62] transition-colors"
               >
-                <span>Open 3D Creations</span>
+                <span>Know More</span>
                 <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
               </Link>
             </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch">
-            <Link
-              href="/products/spiral-swirl-3d-printed-lamp/"
-              className="md:col-span-7 aspect-[16/10] overflow-hidden bg-[#D7CAB7] group"
-            >
-              <img
-                src={assetUrl(
-                  "/images/products/3d-creations/lamps-lighting/spiral-swirl-lamp-variants.webp"
-                )}
-                alt="Spiral Swirl 3D-Printed Lamp in Translucent, Blue, and White"
-                loading="lazy"
-                className="w-full h-full object-cover transition-transform duration-700 ease-[var(--ease-editorial)] group-hover:scale-[1.02]"
-              />
-            </Link>
-
-            <div className="md:col-span-5 grid grid-cols-2 md:grid-cols-1 gap-5">
-              <Link
-                href="/products/ps5-dual-controller-stand/"
-                className="aspect-[4/3] md:aspect-[16/9] overflow-hidden bg-[#D7CAB7] group"
-              >
-                <img
-                  src={assetUrl(
-                    "/images/products/3d-creations/gaming-accessories/ps5-dual-controller-stand-controllers-desk.webp"
-                  )}
-                  alt="PS5 Dual Controller Stand on a wooden gaming desk"
-                  loading="lazy"
-                  className="w-full h-full object-cover transition-transform duration-700 ease-[var(--ease-editorial)] group-hover:scale-[1.02]"
-                />
-              </Link>
-
-              <Link
-                href="/products/motorsport-m-series-wall-clock/"
-                className="aspect-[4/3] md:aspect-[16/9] overflow-hidden bg-[#292923] group"
-              >
-                <img
-                  src={assetUrl(
-                    "/images/products/3d-creations/home-decor/motorsport-wall-clock-02.webp"
-                  )}
-                  alt="Motorsport M-Series Silhouette Wall Clock surface texture"
-                  loading="lazy"
-                  className="w-full h-full object-cover transition-transform duration-700 ease-[var(--ease-editorial)] group-hover:scale-[1.02]"
-                />
-              </Link>
-            </div>
-          </div>
+          </FadeIn>
         </div>
       </section>
 
-      {/* 5. Short Brand Note + Curated Instagram Strip + Concise Marketplace Notice */}
-      <section className="bg-[var(--lb-paper)] py-16 sm:py-24">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 space-y-12">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start border-b border-[var(--rule)] pb-10">
-            <div className="lg:col-span-6 space-y-3">
-              <h2 className="font-display text-2xl sm:text-4xl font-semibold tracking-[-0.02em] text-[var(--lb-ink)]">
-                About Lovy Bee
+      {/* 7. Shop on Your Favourite Marketplace */}
+      <section className="py-14 sm:py-20 bg-[#252525] text-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <FadeIn className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-7 space-y-4">
+              <h2 className="font-display text-3xl sm:text-4xl font-semibold leading-tight">
+                Discover Here. Shop Where You Love.
               </h2>
-              <p className="text-sm sm:text-base text-[var(--lb-ink-muted)] leading-relaxed max-w-xl">
-                Lovy Bee is an independent Indian brand producing small-batch 3D-printed lighting
-                and desk accessories alongside hydrocolloid spot care and carry-on beauty holders.
+              <p className="text-sm sm:text-base text-white/80 leading-relaxed max-w-2xl">
+                Explore every Lovy Bee creation in detail right here—colour options, lifestyle
+                views, and highlights—then jump straight to the matching product listing on Amazon
+                or Flipkart, depending on product availability.
               </p>
-              <Link
-                href="/about/"
-                className="inline-block pt-1 text-sm font-semibold text-[var(--lb-ink)] underline underline-offset-4 hover:text-[var(--lb-berry)]"
-              >
-                Read more about us
-              </Link>
-            </div>
-
-            <div className="lg:col-span-6 lg:border-l lg:border-[var(--rule)] lg:pl-10 space-y-3">
-              <h3 className="font-display text-xl sm:text-2xl font-semibold text-[var(--lb-ink)]">
-                Buying via Amazon &amp; Flipkart
-              </h3>
-              <p className="text-sm text-[var(--lb-ink-muted)] leading-relaxed">
-                This site is Lovy Bee&apos;s official product catalogue. Each item links straight
-                to its verified Amazon or Flipkart page as listings go live—never a cart or middle
-                checkout.
-              </p>
-              <p className="text-xs text-[var(--lb-ink-muted)]">
+              <p className="text-xs text-white/60">
                 {siteConfig.marketplaces.disclaimer}
               </p>
             </div>
-          </div>
 
-          <div className="space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-              <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-[var(--lb-ink)]">
-                From {siteConfig.social.instagramHandle}
+            <div className="lg:col-span-5 grid grid-cols-2 gap-4">
+              <div className="rounded-2xl bg-white/6 border border-white/15 p-6 space-y-2">
+                <Compass className="w-5 h-5 text-[#FFB84D]" strokeWidth={1.5} />
+                <div className="font-display text-2xl font-semibold">Amazon</div>
+                <p className="text-xs text-white/70">
+                  Direct product redirects on listed items.
+                </p>
+              </div>
+
+              <div className="rounded-2xl bg-white/6 border border-white/15 p-6 space-y-2">
+                <ShoppingBag className="w-5 h-5 text-[#7CB0FF]" strokeWidth={1.5} />
+                <div className="font-display text-2xl font-semibold">Flipkart</div>
+                <p className="text-xs text-white/70">
+                  Direct product redirects on listed items.
+                </p>
+              </div>
+            </div>
+          </FadeIn>
+        </div>
+      </section>
+
+      {/* 8. Instagram Showcase */}
+      <section className="py-14 sm:py-20 bg-[#FFF1F5]/75">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <FadeIn className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div className="space-y-1.5">
+              <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[#252525]">
+                A Little More Lovy Bee
               </h2>
-              <a
-                href={siteConfig.social.instagramUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--lb-ink)] underline underline-offset-4 hover:text-[var(--lb-berry)]"
-              >
-                <InstagramIcon className="w-4 h-4" />
-                <span>Follow on Instagram</span>
-              </a>
+              <p className="text-sm text-[#5E5459]">
+                New drops, print finishes, and daily routines on {siteConfig.social.instagramHandle}
+              </p>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 sm:gap-5">
-              {instagramTiles.map((tile) => (
-                <Link
-                  key={tile.src}
-                  href={tile.href}
-                  className="group aspect-square overflow-hidden bg-[var(--lb-cream)]"
-                >
-                  <img
-                    src={assetUrl(tile.src)}
-                    alt={tile.alt}
-                    loading="lazy"
-                    className="w-full h-full object-cover transition-transform duration-500 ease-[var(--ease-editorial)] group-hover:scale-[1.03]"
-                  />
-                </Link>
-              ))}
-            </div>
+            <a
+              href={siteConfig.social.instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#923D62] text-white text-sm font-semibold hover:bg-[#7A3151] transition-colors shrink-0"
+            >
+              <InstagramIcon className="w-4 h-4" />
+              <span>Follow Us on Instagram</span>
+            </a>
+          </FadeIn>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
+            {instagramGallery.map((tile) => (
+              <Link
+                key={tile.src}
+                href={tile.href}
+                className="group aspect-square rounded-2xl overflow-hidden bg-white shadow-sm"
+              >
+                <img
+                  src={assetUrl(tile.src)}
+                  alt={tile.alt}
+                  loading="lazy"
+                  className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
+                />
+              </Link>
+            ))}
           </div>
         </div>
       </section>
