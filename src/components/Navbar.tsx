@@ -87,9 +87,9 @@ export function Navbar() {
 
   return (
     <header
-      className={`sticky top-0 z-40 transition-all duration-300 ${scrolled
-          ? "bg-white/90 backdrop-blur-md border-b border-[var(--border-subtle)] shadow-[0_8px_24px_-18px_rgba(37,37,37,0.25)]"
-          : "bg-[#FFF9F5]/95 backdrop-blur-sm border-b border-[var(--border-subtle)]"
+      className={`sticky top-0 z-40 transition-all duration-300 bg-white ${scrolled
+          ? "border-b border-[#252525]/12 shadow-[0_8px_24px_-18px_rgba(37,37,37,0.22)]"
+          : "border-b border-[#252525]/8"
         }`}
       onMouseLeave={() => setActiveMenu(null)}
     >
@@ -169,14 +169,25 @@ export function Navbar() {
             })}
           </nav>
 
-          {/* Utility Icons (Search & Instagram only — no cart/account) */}
+          {/* Utility Icons (Inline search pill on xl + Search icon & Instagram — no cart/account) */}
           <div className="flex items-center gap-1.5 sm:gap-2">
             <button
               type="button"
               onClick={() => setSearchOpen((prev) => !prev)}
               aria-label="Search products"
               aria-expanded={searchOpen}
-              className="p-2.5 rounded-full text-[#252525] hover:text-[#923D62] hover:bg-[#FFF1F5] transition-colors"
+              className="hidden xl:inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#FFF9F5] border border-[#252525]/12 text-xs text-[#6D5F66] hover:border-[#923D62] hover:text-[#252525] transition-colors cursor-pointer"
+            >
+              <Search className="w-3.5 h-3.5 text-[#923D62]" />
+              <span>Search products...</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setSearchOpen((prev) => !prev)}
+              aria-label="Search products"
+              aria-expanded={searchOpen}
+              className="xl:hidden p-2.5 rounded-full text-[#252525] hover:text-[#923D62] hover:bg-[#FFF1F5] transition-colors cursor-pointer"
             >
               <Search className="w-5 h-5" />
             </button>
