@@ -87,11 +87,10 @@ export function Navbar() {
 
   return (
     <header
-      className={`sticky top-0 z-40 transition-all duration-300 ${
-        scrolled
+      className={`sticky top-0 z-40 transition-all duration-300 ${scrolled
           ? "bg-white/90 backdrop-blur-md border-b border-[var(--border-subtle)] shadow-[0_8px_24px_-18px_rgba(37,37,37,0.25)]"
           : "bg-[#FFF9F5]/95 backdrop-blur-sm border-b border-[var(--border-subtle)]"
-      }`}
+        }`}
       onMouseLeave={() => setActiveMenu(null)}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -139,17 +138,15 @@ export function Navbar() {
                     <Link
                       href={item.href}
                       onFocus={() => setActiveMenu(catKey)}
-                      className={`inline-flex items-center gap-1 px-3.5 py-2 rounded-full text-sm font-medium transition-colors ${
-                        isActive || open
+                      className={`inline-flex items-center gap-1 px-3.5 py-2 rounded-full text-sm font-medium transition-colors ${isActive || open
                           ? "text-[#923D62] bg-[#FFF1F5]"
                           : "text-[#252525] hover:text-[#923D62] hover:bg-[#FFF1F5]/60"
-                      }`}
+                        }`}
                     >
                       <span>{item.label}</span>
                       <ChevronDown
-                        className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                          open ? "rotate-180" : ""
-                        }`}
+                        className={`w-3.5 h-3.5 transition-transform duration-200 ${open ? "rotate-180" : ""
+                          }`}
                       />
                     </Link>
                   </div>
@@ -161,11 +158,10 @@ export function Navbar() {
                   key={item.href}
                   href={item.href}
                   onMouseEnter={() => setActiveMenu(null)}
-                  className={`px-3.5 py-2 rounded-full text-sm font-medium transition-colors ${
-                    isActive
+                  className={`px-3.5 py-2 rounded-full text-sm font-medium transition-colors ${isActive
                       ? "text-[#923D62] bg-[#FFF1F5]"
                       : "text-[#252525] hover:text-[#923D62] hover:bg-[#FFF1F5]/60"
-                  }`}
+                    }`}
                 >
                   {item.label}
                 </Link>
@@ -258,6 +254,9 @@ export function Navbar() {
               return (
                 <div className="max-w-7xl mx-auto px-8 py-7 grid grid-cols-12 gap-8 items-center">
                   <div className="col-span-4 space-y-2.5">
+                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#923D62]">
+                      {cat.eyebrow}
+                    </p>
                     <h3 className="font-display text-2xl font-semibold text-[#252525]">
                       {cat.name}
                     </h3>
