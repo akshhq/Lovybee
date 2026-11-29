@@ -5,6 +5,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { FadeIn, HeroEntrance } from "@/components/MotionPrimitives";
 import { orderedCategories } from "@/config/categories";
 import { siteConfig } from "@/config/site";
+import { assetUrl } from "@/lib/assets";
 import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata = buildPageMetadata({
@@ -45,7 +46,7 @@ export default function AboutPage() {
             <HeroEntrance delay={0.1} className="lg:col-span-5 flex justify-center">
               <div className="p-8 rounded-3xl bg-white border border-[#E89AB5]/35 shadow-[var(--shadow-card)] text-center space-y-4 max-w-sm w-full">
                 <img
-                  src={siteConfig.brand.logo.src}
+                  src={assetUrl(siteConfig.brand.logo.src)}
                   alt={siteConfig.brand.logo.alt}
                   className="w-40 h-40 mx-auto rounded-full object-cover ring-4 ring-[#FFF1F5]"
                 />
@@ -138,7 +139,7 @@ export default function AboutPage() {
               >
                 <div className="aspect-[16/10] overflow-hidden">
                   <img
-                    src={cat.coverImage}
+                    src={assetUrl(cat.coverImage)}
                     alt={cat.coverAlt}
                     loading="lazy"
                     className="w-full h-full object-cover"

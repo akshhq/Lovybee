@@ -12,6 +12,7 @@ import { FadeIn, HeroEntrance } from "@/components/MotionPrimitives";
 import { ProductGrid } from "@/components/ProductGrid";
 import { orderedCategories } from "@/config/categories";
 import { siteConfig } from "@/config/site";
+import { assetUrl } from "@/lib/assets";
 import { getFeaturedProducts, getVisibleProducts } from "@/lib/catalog";
 import { buildPageMetadata } from "@/lib/seo";
 
@@ -147,7 +148,7 @@ export default function HomePage() {
                   className="col-span-7 relative aspect-[4/5] rounded-3xl overflow-hidden bg-[#F5EFEA] border border-white shadow-[var(--shadow-card)] group"
                 >
                   <img
-                    src="/images/products/3d-creations/lamps-lighting/botanical-leaf-lamp-02.webp"
+                    src={assetUrl("/images/products/3d-creations/lamps-lighting/botanical-leaf-lamp-02.webp")}
                     alt="Lovy Bee Botanical Leaf Translucent Table Lamp"
                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
@@ -162,7 +163,7 @@ export default function HomePage() {
                     className="relative flex-1 min-h-[140px] rounded-3xl overflow-hidden bg-[#FFF1F5] border border-white shadow-[var(--shadow-card)] group"
                   >
                     <img
-                      src="/images/products/beauty-lifestyle/acne-patches/acne-patches-star-heart-lifestyle.webp"
+                      src={assetUrl("/images/products/beauty-lifestyle/acne-patches/acne-patches-star-heart-lifestyle.webp")}
                       alt="Lovy Bee Star and Heart Acne Patches"
                       className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
@@ -176,7 +177,7 @@ export default function HomePage() {
                     className="relative flex-1 min-h-[140px] rounded-3xl overflow-hidden bg-[#F3ECE4] border border-white shadow-[var(--shadow-card)] group"
                   >
                     <img
-                      src="/images/products/3d-creations/gaming-accessories/ps5-dual-controller-stand-controllers-studio.webp"
+                      src={assetUrl("/images/products/3d-creations/gaming-accessories/ps5-dual-controller-stand-controllers-studio.webp")}
                       alt="Lovy Bee PS5 Dual Controller Stand"
                       className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
@@ -218,7 +219,7 @@ export default function HomePage() {
                   >
                     <div className="sm:w-5/12 aspect-[4/3] sm:aspect-auto overflow-hidden">
                       <img
-                        src={cat.coverImage}
+                        src={assetUrl(cat.coverImage)}
                         alt={cat.coverAlt}
                         loading="lazy"
                         className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -288,7 +289,7 @@ export default function HomePage() {
           <FadeIn className="rounded-3xl bg-gradient-to-br from-[#FFF1F5] via-[#FFF9F5] to-[#E8DDF8]/50 border border-[#E89AB5]/35 p-7 sm:p-12 lg:p-14 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-4 flex justify-center">
               <img
-                src={siteConfig.brand.logo.src}
+                src={assetUrl(siteConfig.brand.logo.src)}
                 alt={siteConfig.brand.logo.alt}
                 loading="lazy"
                 className="w-44 h-44 sm:w-56 sm:h-56 rounded-full object-cover shadow-[var(--shadow-card)] ring-4 ring-white"
@@ -439,7 +440,7 @@ export default function HomePage() {
                 className="group relative aspect-square rounded-2xl overflow-hidden bg-white border border-[#E89AB5]/30 shadow-sm"
               >
                 <img
-                  src={tile.src}
+                  src={assetUrl(tile.src)}
                   alt={tile.alt}
                   loading="lazy"
                   className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"

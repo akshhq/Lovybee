@@ -61,6 +61,7 @@ Visit `http://localhost:3000`.
 ├── .github/
 │   └── workflows/
 │       ├── ci.yml                 # Build, lint, typecheck, test & out/ verification on PR/push
+│       ├── deploy-github-pages.yml # Temporary hosting via GitHub Pages (Source: GitHub Actions)
 │       └── deploy-hostinger.yml   # Automated FTPS deployment of out/ to Hostinger
 ├── docs/
 │   └── superpowers/               # Design specification and implementation plan
@@ -219,12 +220,29 @@ npx serve out
 
 ---
 
-## 10. Automated GitHub-to-Hostinger Deployment
+## 10. Temporary GitHub Pages Hosting (Source: GitHub Actions)
 
-This repository includes two GitHub Actions workflows:
+You can preview and share the site temporarily on GitHub Pages (`https://akshhq.github.io/Lovybee/`) with zero extra configuration:
+
+1. Push your code to the `main` branch on GitHub.
+2. In your GitHub repository, open **Settings → Pages**.
+3. Under **Build and deployment → Source**, select **GitHub Actions**.
+4. The workflow `.github/workflows/deploy-github-pages.yml` automatically:
+   - Sets `NEXT_PUBLIC_BASE_PATH` and `NEXT_PUBLIC_SITE_URL` from your GitHub Pages URL (handling `/Lovybee/` subpaths cleanly for routes, `_next` bundles, and images).
+   - Creates `out/.nojekyll` so `_next/` static assets load properly.
+   - Uploads `out/` and publishes it to GitHub Pages.
+
+> **Note:** Until you configure Hostinger FTP secrets below, `.github/workflows/deploy-hostinger.yml` safely skips the Hostinger upload step instead of failing on pushes to `main`.
+
+---
+
+## 11. Automated GitHub-to-Hostinger Deployment
+
+This repository includes three GitHub Actions workflows:
 
 - **`.github/workflows/ci.yml`** — Runs `typecheck`, `lint`, `test`, `build`, and artifact checks on pushes and pull requests.
-- **`.github/workflows/deploy-hostinger.yml`** — Validates, builds `out/`, and deploys to Hostinger via FTPS on every push to `main` (or manual `workflow_dispatch`).
+- **`.github/workflows/deploy-github-pages.yml`** — Publishes `out/` to GitHub Pages on pushes to `main` (or manual `workflow_dispatch`).
+- **`.github/workflows/deploy-hostinger.yml`** — Validates, builds `out/`, and deploys to Hostinger via FTPS on pushes to `main` once Hostinger FTP secrets are added.
 
 ### Required GitHub Configuration
 
@@ -243,7 +261,7 @@ In your GitHub repository, go to **Settings → Secrets and variables → Action
 
 ---
 
-## 11. Custom Domain Configuration
+## 12. Custom Domain Configuration
 
 - **Hostinger:** Link your domain in **hPanel → Domains**, enable SSL and **Force HTTPS** under **Security → SSL**, and ensure `NEXT_PUBLIC_SITE_URL` matches your canonical `https://` domain so `sitemap.xml`, `robots.txt`, and Open Graph tags match production.
 - **Vercel:** Add your domain in **Project Settings → Domains** and configure the DNS `A` / `CNAME` records provided by Vercel.

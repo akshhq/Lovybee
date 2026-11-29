@@ -3,6 +3,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { CatalogExplorer } from "@/components/CatalogExplorer";
 import { HeroEntrance } from "@/components/MotionPrimitives";
 import { categoryConfigs } from "@/config/categories";
+import { assetUrl } from "@/lib/assets";
 import type { PrimaryCategorySlug } from "@/types/catalog";
 
 export function CollectionStorefront({
@@ -50,7 +51,7 @@ export function CollectionStorefront({
             <HeroEntrance delay={0.08} className="lg:col-span-5">
               <div className="aspect-[4/3] rounded-3xl overflow-hidden bg-white border border-[var(--border-subtle)] shadow-[var(--shadow-card)]">
                 <img
-                  src={category.coverImage}
+                  src={assetUrl(category.coverImage)}
                   alt={category.coverAlt}
                   className="w-full h-full object-cover"
                 />

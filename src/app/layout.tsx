@@ -5,6 +5,7 @@ import { Footer } from "@/components/Footer";
 import { MotionProvider } from "@/components/MotionPrimitives";
 import { Navbar } from "@/components/Navbar";
 import { siteConfig } from "@/config/site";
+import { assetUrl } from "@/lib/assets";
 import { buildOrganizationJsonLd } from "@/lib/seo";
 import "./globals.css";
 
@@ -30,8 +31,8 @@ export const metadata: Metadata = {
   },
   description: siteConfig.brand.shortDescription,
   icons: {
-    icon: "/favicon.png",
-    apple: "/apple-touch-icon.png",
+    icon: assetUrl("/favicon.png"),
+    apple: assetUrl("/apple-touch-icon.png"),
   },
   openGraph: {
     type: "website",

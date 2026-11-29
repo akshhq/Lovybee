@@ -17,31 +17,53 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Check Hostinger FTP configuration
+        id: ftp_check
+        env:
+          FTP_SERVER: ${{ secrets.HOSTINGER_FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.HOSTINGER_FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.HOSTINGER_FTP_PASSWORD }}
+        run: |
+          if [ -n "$FTP_SERVER" ] && [ -n "$FTP_USERNAME" ] && [ -n "$FTP_PASSWORD" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "Hostinger FTP secrets are not configured yet; skipping Hostinger deploy."
+          fi
+
       - name: Setup Node.js
+        if: steps.ftp_check.outputs.configured == 'true'
         uses: actions/setup-node@v4
         with:
           node-version: "22"
           cache: "npm"
 
       - name: Install dependencies
+        if: steps.ftp_check.outputs.configured == 'true'
         run: npm ci
 
       - name: TypeScript typecheck
+        if: steps.ftp_check.outputs.configured == 'true'
         run: npm run typecheck
 
       - name: ESLint check
+        if: steps.ftp_check.outputs.configured == 'true'
         run: npm run lint
 
       - name: Run catalog unit tests
+        if: steps.ftp_check.outputs.configured == 'true'
         run: npm test
 
       - name: Generate static export
+        if: steps.ftp_check.outputs.configured == 'true'
         env:
+          NEXT_PUBLIC_BASE_PATH: ""
           NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL || 'https://lovybee.co.in' }}
           NEXT_PUBLIC_CONTACT_FORM_ENDPOINT: ${{ vars.NEXT_PUBLIC_CONTACT_FORM_ENDPOINT || '' }}
         run: npm run build
 
       - name: Deploy out/ to Hostinger via FTPS
+        if: steps.ftp_check.outputs.configured == 'true'
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.HOSTINGER_FTP_SERVER }}

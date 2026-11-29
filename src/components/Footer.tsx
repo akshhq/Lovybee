@@ -3,6 +3,7 @@ import { InstagramIcon } from "./BrandIcons";
 import Link from "next/link";
 import { footerCollectionLinks, footerQuickLinks } from "@/config/navigation";
 import { siteConfig } from "@/config/site";
+import { assetUrl } from "@/lib/assets";
 
 export function Footer() {
   return (
@@ -13,7 +14,7 @@ export function Footer() {
           <div className="lg:col-span-4 space-y-4">
             <Link href="/" className="inline-flex items-center gap-3">
               <img
-                src={siteConfig.brand.logo.src}
+                src={assetUrl(siteConfig.brand.logo.src)}
                 alt={siteConfig.brand.logo.alt}
                 width={48}
                 height={48}

@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from "react";
 import { categoryConfigs } from "@/config/categories";
 import { primaryNavigation } from "@/config/navigation";
 import { siteConfig } from "@/config/site";
+import { assetUrl } from "@/lib/assets";
 
 export function Navbar() {
   const pathname = usePathname();
@@ -102,7 +103,7 @@ export function Navbar() {
             aria-label={`${siteConfig.brand.name} Home`}
           >
             <img
-              src={siteConfig.brand.logo.src}
+              src={assetUrl(siteConfig.brand.logo.src)}
               alt={siteConfig.brand.logo.alt}
               width={44}
               height={44}
@@ -297,7 +298,7 @@ export function Navbar() {
                       className="block relative aspect-[4/3] rounded-2xl overflow-hidden bg-[#F5EFEA] group"
                     >
                       <img
-                        src={cat.coverImage}
+                        src={assetUrl(cat.coverImage)}
                         alt={cat.coverAlt}
                         className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                       />

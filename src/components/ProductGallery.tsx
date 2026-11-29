@@ -3,6 +3,7 @@
 import { ChevronLeft, ChevronRight, Expand, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { assetUrl } from "@/lib/assets";
 import type { ProductImage } from "@/types/catalog";
 
 interface ProductGalleryProps {
@@ -72,7 +73,7 @@ export function ProductGallery({
         <AnimatePresence mode="wait">
           <motion.img
             key={current.src}
-            src={current.src}
+            src={assetUrl(current.src)}
             alt={current.alt || productName}
             initial={{ opacity: 0.35 }}
             animate={{ opacity: 1 }}
@@ -133,7 +134,7 @@ export function ProductGallery({
                 }`}
               >
                 <img
-                  src={img.src}
+                  src={assetUrl(img.src)}
                   alt={img.alt}
                   className="w-full h-full object-cover"
                 />
@@ -167,7 +168,7 @@ export function ProductGallery({
               onClick={(e) => e.stopPropagation()}
             >
               <img
-                src={current.src}
+                src={assetUrl(current.src)}
                 alt={current.alt || productName}
                 className="max-h-[85vh] w-auto max-w-full rounded-2xl object-contain shadow-2xl"
               />

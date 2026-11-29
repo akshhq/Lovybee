@@ -1,6 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { categoryConfigs } from "@/config/categories";
+import { assetUrl } from "@/lib/assets";
 import { getSubcategoryName, hasMarketplaceUrl } from "@/lib/catalog";
 import type { Product } from "@/types/catalog";
 
@@ -26,7 +27,7 @@ export function ProductCard({ product }: { product: Product }) {
         }`}
       >
         <img
-          src={product.featuredImage.src}
+          src={assetUrl(product.featuredImage.src)}
           alt={product.featuredImage.alt}
           loading="lazy"
           className={`w-full h-full object-cover transition-all duration-500 ${
@@ -37,7 +38,7 @@ export function ProductCard({ product }: { product: Product }) {
         />
         {secondaryImage && (
           <img
-            src={secondaryImage.src}
+            src={assetUrl(secondaryImage.src)}
             alt={secondaryImage.alt}
             loading="lazy"
             aria-hidden="true"
