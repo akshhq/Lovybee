@@ -5,53 +5,39 @@ export const categoryConfigs: Record<PrimaryCategorySlug, CategoryConfig> = {
     slug: "3d-creations",
     name: "3D Creations",
     theme: "3d",
-    eyebrow: "Architectural Craft & Utility",
-    headline: "Sculptural light, desk character & tactile utility.",
+    eyebrow: "Shelf 01",
+    headline: "Lamps, controller stands and desk pieces.",
     shortDescription:
-      "Explore uniquely designed 3D-printed products, home décor, creative accessories, lighting and functional everyday objects.",
+      "3D-printed table lamps, PlayStation controller stands, a wall clock and a few small tools.",
     editorialDescription:
-      "From translucent ribbed table lamps that cast warm architectural shadows to precision-printed gaming stands and creator accessories, each piece is designed for texture, poise, and everyday usefulness.",
-    coverImage: "/images/products/3d-creations/lamps-lighting/botanical-leaf-lamp-02.webp",
-    coverAlt: "Lovy Bee Botanical Leaf translucent 3D-printed table lamp on warm wood surface",
+      "Three table lamps with relief or ribbed shades that show their pattern when lit, three controller stands, a motorsport wall clock, a mic flag for creators and a clip for a hookah hose.",
+    coverImage: "/images/products/3d-creations/lamps-lighting/mountain-peak-lamp-02.webp",
+    coverAlt: "Mountain Peak lamp glowing on a wooden table",
     href: "/3d-creations/",
-    highlights: [
-      {
-        title: "Tactile Layer Craft",
-        detail: "Organic ribs, faceted silhouettes, and matte finishes that embrace 3D-printed texture.",
-      },
-      {
-        title: "Warm Ambient Light",
-        detail: "Translucent shades engineered to soften and diffuse glow across living spaces.",
-      },
-      {
-        title: "Built for Desks & Consoles",
-        detail: "Purpose-shaped stands, wall décor, and creator accessories sized for daily setups.",
-      },
-    ],
     subcategories: [
       {
         slug: "lamps-lighting",
         name: "Lamps & Lighting",
         category: "3d-creations",
-        description: "Sculptural translucent and warm ambient 3D-printed table lamps.",
+        description: "Translucent table lamps with leaf, mountain and spiral textures.",
       },
       {
         slug: "gaming-accessories",
         name: "Gaming Accessories",
         category: "3d-creations",
-        description: "Dedicated PS5 and PlayStation controller desk stands.",
+        description: "Desk stands for PS5 and other PlayStation controllers.",
       },
       {
         slug: "home-decor",
         name: "Home Décor",
         category: "3d-creations",
-        description: "Statement wall clocks and modern room accents.",
+        description: "A motorsport silhouette wall clock.",
       },
       {
         slug: "functional-accessories",
         name: "Functional Accessories",
         category: "3d-creations",
-        description: "Creator mic flags, clips, and practical custom prints.",
+        description: "A mic flag for creators and a hose clip for hookahs.",
       },
     ],
   },
@@ -59,47 +45,34 @@ export const categoryConfigs: Record<PrimaryCategorySlug, CategoryConfig> = {
     slug: "beauty-lifestyle",
     name: "Beauty & Lifestyle",
     theme: "beauty",
-    eyebrow: "Skin Care & Carry Essentials",
-    headline: "Playful care & beauty staples made to travel with you.",
+    eyebrow: "Shelf 02",
+    headline: "Acne patches, and small things for your bag.",
     shortDescription:
-      "Discover charming beauty accessories, cosmetic essentials and thoughtfully designed everyday products.",
+      "Hydrocolloid acne patches, plus keychain holders for lip balm, eyeliner and small items.",
     editorialDescription:
-      "Gentle hydrocolloid spot care paired with clever carry-along keychain holders and mini keepsake jars—designed to keep your routine effortless, expressive, and always within reach.",
-    coverImage: "/images/products/beauty-lifestyle/acne-patches/acne-patches-star-heart-lifestyle.webp",
-    coverAlt: "Lovy Bee Star and Heart Hydrocolloid Acne Patches",
+      "Two acne patch packs with 36 patches each in 10 mm and 12 mm sizes, twist-lock keychain tubes for lip balm or eyeliner, and mini screw-top jars that clip onto a bag.",
+    coverImage:
+      "/images/products/beauty-lifestyle/mini-storage-keychains/butterfly-mini-storage-keychain-lavender.webp",
+    coverAlt: "Lavender butterfly mini storage jar keychain with its lid open",
     href: "/beauty-lifestyle/",
-    highlights: [
-      {
-        title: "Gentle Hydrocolloid Care",
-        detail: "36-patch packs in dual 10mm and 12mm sizes for clean, targeted spot protection.",
-      },
-      {
-        title: "Carry Beauty Everywhere",
-        detail: "Durable PETG lip balm, eyeliner, and mini storage keychains with twist-lock lids.",
-      },
-      {
-        title: "Gift-Ready Charm",
-        detail: "Expressive shapes, pastel hues, and signature Lovy Bee heart and butterfly motifs.",
-      },
-    ],
     subcategories: [
       {
         slug: "acne-patches",
         name: "Acne & Pimple Patches",
         category: "beauty-lifestyle",
-        description: "Hydrocolloid spot covers in fun Star & Heart and Invisible Circle editions.",
+        description: "36-patch packs: Star & Heart, or Invisible Circle.",
       },
       {
         slug: "lip-balm-eyeliner-holders",
         name: "Lip Balm & Eyeliner Holders",
         category: "beauty-lifestyle",
-        description: "Twist-lock PETG keychain sleeves for lip balms and eyeliners.",
+        description: "Twist-lock PETG tubes on a keychain.",
       },
       {
         slug: "keychains",
         name: "Keychains",
         category: "beauty-lifestyle",
-        description: "Embossed mini storage container keychains for tiny daily essentials.",
+        description: "Embossed screw-top mini jars in Lavender, Hot Pink & Crimson Red.",
       },
     ],
   },

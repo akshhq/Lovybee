@@ -134,3 +134,79 @@ export function hasMarketplaceUrl(product: Product): {
     any: hasAmazon || hasFlipkart,
   };
 }
+
+/** Stable catalogue number (1-based) used on plates, the index and spec sheets. */
+export function getProductNumber(product: Product): string {
+  const index = getVisibleProducts().findIndex((item) => item.id === product.id);
+  return String(index + 1).padStart(2, "0");
+}
+
+export function countByCategory(category: PrimaryCategorySlug): number {
+  return getVisibleProducts().filter((p) => p.category === category).length;
+}
+
+export function countBySubcategory(subcategory: SubcategorySlug): number {
+  return getVisibleProducts().filter((p) => p.subcategory === subcategory).length;
+}
+
+/** Colour names to show for a product, from variants first and then availableColours. */
+export function getColourNames(product: Product): string[] {
+  if (product.variants && product.variants.length > 0) {
+    return product.variants.map((v) => v.name);
+  }
+  return product.availableColours ?? [];
+}
+
+/** One short line of fact for lists: colours, or the pack size for patches. */
+export function getProductMeta(product: Product): string {
+  const colours = getColourNames(product);
+  if (colours.length > 0) return colours.join(" · ");
+  return product.specifications?.find((spec) => spec.label === "Patch Count")?.value ?? "";
+}
+
+export interface TypeCount {
+  slug: SubcategorySlug;
+  name: string;
+  category: PrimaryCategorySlug;
+  count: number;
+}
+
+export interface SwatchGroup {
+  product: Product;
+  swatches: { name: string; hex: string }[];
+}
+
+/** Numbers shown on the home page, all derived from the catalogue. */
+export function getCatalogStats() {
+  const visible = getVisibleProducts();
+  const typeCounts: TypeCount[] = orderedCategories
+    .flatMap((cat) =>
+      cat.subcategories.map((sub) => ({
+        slug: sub.slug,
+        name: sub.name,
+        category: cat.slug,
+        count: visible.filter((p) => p.subcategory === sub.slug).length,
+      }))
+    )
+    .filter((t) => t.count > 0);
+
+  return {
+    pieces: visible.length,
+    shelves: orderedCategories.length,
+    types: typeCounts.length,
+    colourOptions: visible.reduce((n, p) => n + getColourNames(p).length, 0),
+    typeCounts,
+  };
+}
+
+/** Products whose colours have a real swatch value in the catalogue. */
+export function getSwatchGroups(): SwatchGroup[] {
+  return getVisibleProducts()
+    .filter((p) => p.variants?.some((v) => v.swatchHex))
+    .map((product) => ({
+      product,
+      swatches: (product.variants ?? [])
+        .filter((v) => v.swatchHex)
+        .map((v) => ({ name: v.name, hex: v.swatchHex as string })),
+    }));
+}

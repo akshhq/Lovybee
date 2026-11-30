@@ -4,19 +4,13 @@ export const siteConfig = {
     wordmark: "LovyBêe™",
     tagline: "Love Your Skin. Be Your Best.",
     shortDescription:
-      "Independent Indian brand crafting thoughtful 3D-printed creations, sculptural home lighting, and everyday beauty & lifestyle essentials.",
+      "Independent Indian brand. 3D-printed lamps, controller stands and desk pieces, plus acne patches and keychains for your bag.",
     logo: {
       src: "/images/brand/lovybee-logo.webp",
       alt: "Lovy Bee official circular logo with butterfly emblem",
     },
   },
   siteUrl: (process.env.NEXT_PUBLIC_SITE_URL || "https://lovybee.co.in").replace(/\/+$/, ""),
-  announcementBar: {
-    enabled: true,
-    text: "Discover creative little things that make everyday life better.",
-    ctaLabel: "Explore Catalogue",
-    ctaHref: "/shop/",
-  },
   social: {
     instagramHandle: "@lovybee.co.in",
     instagramUrl: "https://www.instagram.com/lovybee.co.in/",
@@ -25,9 +19,9 @@ export const siteConfig = {
     amazonStoreUrl: "", // Optional: add official Lovy Bee Amazon storefront URL when live
     flipkartStoreUrl: "", // Optional: add official Lovy Bee Flipkart storefront URL when live
     disclaimer:
-      "Prices, availability, delivery and returns are subject to the respective marketplace.",
+      "Price, stock, delivery and returns are handled by the marketplace.",
     orderEnquiryNote:
-      "For order status, shipping, replacements, or returns on purchases made via Amazon or Flipkart, please contact the respective marketplace support directly.",
+      "Orders placed on Amazon or Flipkart are handled by that marketplace. For order status, shipping, replacements or returns, use their support.",
   },
   contact: {
     email: "", // Optional: e.g. "hello@lovybee.co.in"

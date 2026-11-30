@@ -1,5 +1,4 @@
-import { ExternalLink, ShoppingBag } from "lucide-react";
-import { InstagramIcon } from "./BrandIcons";
+import { ArrowUpRight } from "@/components/BrandIcons";
 import { siteConfig } from "@/config/site";
 
 interface MarketplaceButtonsProps {
@@ -17,20 +16,21 @@ export function MarketplaceButtons({
   const hasFlipkart = Boolean(flipkartUrl);
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       {hasAmazon || hasFlipkart ? (
-        <div className="flex flex-col sm:flex-row gap-3">
+        <div className="flex flex-col gap-3 sm:flex-row">
           {hasAmazon && (
             <a
               href={amazonUrl}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={`Buy ${productName} on Amazon (opens in new tab)`}
-              className="flex-1 inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-full bg-[#252525] text-white text-sm font-semibold hover:bg-[#111111] transition-all shadow-sm active:scale-[0.99]"
+              aria-label={`Buy ${productName} on Amazon (opens in a new tab)`}
+              className="btn group flex-1"
             >
-              <ShoppingBag className="w-4 h-4 text-[#FF9900]" aria-hidden="true" />
               <span>Buy on Amazon</span>
-              <ExternalLink className="w-3.5 h-3.5 opacity-75" aria-hidden="true" />
+              <span className="btn-disc" aria-hidden="true">
+                <ArrowUpRight className="h-4 w-4" strokeWidth={1.35} />
+              </span>
             </a>
           )}
           {hasFlipkart && (
@@ -38,39 +38,37 @@ export function MarketplaceButtons({
               href={flipkartUrl}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={`Buy ${productName} on Flipkart (opens in new tab)`}
-              className="flex-1 inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-full bg-[#2874F0] text-white text-sm font-semibold hover:bg-[#1E60CC] transition-all shadow-sm active:scale-[0.99]"
+              aria-label={`Buy ${productName} on Flipkart (opens in a new tab)`}
+              className="btn btn-line group flex-1"
             >
-              <ShoppingBag className="w-4 h-4 text-[#FFE500]" aria-hidden="true" />
               <span>Buy on Flipkart</span>
-              <ExternalLink className="w-3.5 h-3.5 opacity-75" aria-hidden="true" />
+              <span className="btn-disc" aria-hidden="true">
+                <ArrowUpRight className="h-4 w-4" strokeWidth={1.35} />
+              </span>
             </a>
           )}
         </div>
       ) : (
-        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-soft)] p-4 sm:p-5 space-y-2.5">
-          <p className="text-sm font-semibold text-[var(--ink)]">
-            Marketplace links are being updated
-          </p>
-          <p className="text-xs sm:text-sm text-[var(--ink-muted)] leading-relaxed">
-            Direct Amazon and Flipkart listing links for this product will appear here as soon as
-            they are linked. Reach out on Instagram for current availability.
+        <div className="space-y-4">
+          <p className="text-[0.95rem] leading-relaxed text-ink-soft">
+            Amazon and Flipkart storefront listings for this piece are being prepared. Message us on
+            Instagram for current stock updates.
           </p>
           <a
             href={siteConfig.social.instagramUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[var(--accent)] text-[var(--accent-contrast)] text-xs font-semibold hover:opacity-90 transition-opacity"
+            className="btn btn-blush group"
           >
-            <InstagramIcon className="w-3.5 h-3.5" />
-            <span>Enquire on {siteConfig.social.instagramHandle}</span>
+            <span>Ask {siteConfig.social.instagramHandle}</span>
+            <span className="btn-disc" aria-hidden="true">
+              <ArrowUpRight className="h-4 w-4" strokeWidth={1.35} />
+            </span>
           </a>
         </div>
       )}
 
-      <p className="text-xs text-[var(--ink-muted)] leading-relaxed">
-        {siteConfig.marketplaces.disclaimer}
-      </p>
+      <p className="label text-[0.7rem] text-ink-soft">{siteConfig.marketplaces.disclaimer}</p>
     </div>
   );
 }

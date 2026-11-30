@@ -1,4 +1,3 @@
-import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 
 export interface BreadcrumbItem {
@@ -8,22 +7,19 @@ export interface BreadcrumbItem {
 
 export function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
   return (
-    <nav aria-label="Breadcrumb" className="text-xs sm:text-sm text-[var(--ink-muted)]">
-      <ol className="flex flex-wrap items-center gap-1.5">
+    <nav aria-label="Breadcrumb">
+      <ol className="label flex flex-wrap items-center gap-x-2 gap-y-1 opacity-80">
         {items.map((item, idx) => {
           const isLast = idx === items.length - 1;
           return (
-            <li key={`${item.label}-${idx}`} className="inline-flex items-center gap-1.5">
-              {idx > 0 && <ChevronRight className="w-3.5 h-3.5 opacity-60" aria-hidden="true" />}
+            <li key={`${item.label}-${idx}`} className="flex min-w-0 items-center gap-2">
+              {idx > 0 && <span aria-hidden="true">/</span>}
               {item.href && !isLast ? (
-                <Link
-                  href={item.href}
-                  className="hover:text-[var(--accent)] transition-colors"
-                >
+                <Link href={item.href} className="underline decoration-1 underline-offset-4 hover:opacity-70">
                   {item.label}
                 </Link>
               ) : (
-                <span className="font-medium text-[var(--ink)]" aria-current="page">
+                <span aria-current="page" className="break-words font-medium">
                   {item.label}
                 </span>
               )}

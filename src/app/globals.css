@@ -1,102 +1,394 @@
 @import "tailwindcss";
 
-:root {
-  /* Core Brand Palette — Paper, Ink, Blush, Honey */
-  --lb-paper: #f8f5ed;
-  --lb-cream: #efeae0;
-  --lb-ink: #2b2426;
-  --lb-ink-muted: #615559;
-  --lb-blush: #f3bcd0;
-  --lb-honey: #f0e1a3;
-  --lb-berry: #c52e69;
-  --lb-white: #ffffff;
+/*
+  Lovy Bee — Editorial Luxury & Tactile Layers Design System
+  Warm cream canvas (#FDFBF7), deep espresso ink (#17110F), ambient amber (#E59B28 / #FFB23E),
+  and signature berry blush (#BD2760 / #FBE8EF), framed via concentric Double-Bezel enclosures.
+*/
 
-  /* Semantic Surface & Action Tokens (Global Default) */
-  --bg-page: var(--lb-paper);
-  --bg-surface: var(--lb-white);
-  --bg-subtle: var(--lb-cream);
-  --bg-accent-block: var(--lb-blush);
-  --bg-honey-block: var(--lb-honey);
-  --ink: var(--lb-ink);
-  --ink-muted: var(--lb-ink-muted);
-  --accent: var(--lb-berry);
-  --accent-hover: #a62256;
-  --accent-ink: #ffffff;
-  --rule: rgba(43, 36, 38, 0.14);
-  --rule-strong: rgba(43, 36, 38, 0.28);
+@theme {
+  --color-paper: #fdfbf7;
+  --color-paper-deep: #f4efe6;
+  --color-ink: #17110f;
+  --color-ink-soft: #5e524b;
+  --color-glow: #ffb23e;
+  --color-blush: #f7dce6;
+  --color-berry: #bd2760;
+  --color-lilac: #e4dcf7;
 
-  /* Motion Timing */
-  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --font-display: "Young Serif", Georgia, "Times New Roman", serif;
+  --font-sans: "Hanken Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  --ease-agency: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-[data-theme="beauty"] {
-  --bg-page: #fff5f7;
-  --bg-surface: #ffffff;
-  --bg-subtle: #dad0f2;
-  --bg-accent-block: #f5b8d0;
-  --ink: #2b2426;
-  --ink-muted: #5d4f55;
-  --accent: #c52e69;
-  --accent-hover: #a62256;
-  --accent-ink: #ffffff;
-  --rule: rgba(43, 36, 38, 0.14);
-  --rule-strong: rgba(197, 46, 105, 0.35);
-}
-
-[data-theme="3d"] {
-  --bg-page: #f4f0e7;
-  --bg-surface: #faf8f3;
-  --bg-subtle: #d7cab7;
-  --bg-accent-block: #a6a995;
-  --ink: #292923;
-  --ink-muted: #58574e;
-  --accent: #292923;
-  --accent-hover: #414037;
-  --accent-ink: #f4f0e7;
-  --rule: rgba(41, 41, 35, 0.15);
-  --rule-strong: rgba(41, 41, 35, 0.32);
-}
-
-@theme inline {
-  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
-}
-
-html {
-  scroll-behavior: smooth;
-  background-color: var(--bg-page);
-  color: var(--ink);
-}
-
-body {
-  font-family: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
-  background-color: var(--bg-page);
-  color: var(--ink);
-  overflow-x: hidden;
-  -webkit-font-smoothing: antialiased;
-}
-
-::selection {
-  background-color: #f0e1a3;
-  color: #2b2426;
-}
-
-h1,
-h2,
-h3,
-h4,
-.font-display {
-  font-family: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
-  text-wrap: balance;
-}
-
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-@media (prefers-reduced-motion: reduce) {
+@layer base {
   html {
-    scroll-behavior: auto;
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    overflow-x: clip;
+    scroll-behavior: smooth;
+    scroll-padding-top: 6.5rem;
+    scrollbar-color: rgba(23, 17, 15, 0.22) var(--color-paper);
+    scrollbar-width: thin;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    caret-color: var(--color-berry);
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--color-paper);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(23, 17, 15, 0.22);
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(23, 17, 15, 0.4);
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+  }
+
+  dd {
+    font-variant-numeric: tabular-nums;
+  }
+
+  ::selection {
+    background: var(--color-blush);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-berry);
+    outline-offset: 3px;
+  }
+  .on-dark :focus-visible {
+    outline-color: var(--color-glow);
+  }
+}
+
+@layer components {
+  /* Fixed subtle paper grain overlay (never attached to scrolling containers) */
+  .paper-grain {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 30;
+    opacity: 0.025;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  }
+
+  /* ───────── Typography & Eyebrow Pills ───────── */
+
+  .label {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.25;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .eyebrow-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 9999px;
+    padding: 0.42rem 0.9rem;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    background-color: rgba(23, 17, 15, 0.055);
+    color: var(--color-ink-soft);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  }
+  .on-dark .eyebrow-pill {
+    background-color: rgba(255, 255, 255, 0.09);
+    color: rgba(253, 251, 247, 0.85);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  }
+
+  /* Subtle tactile stripe display accent for key editorial words */
+  .layered {
+    color: var(--color-berry);
+    background-image: repeating-linear-gradient(
+      to bottom,
+      currentColor 0,
+      currentColor 0.068em,
+      transparent 0.068em,
+      transparent 0.09em
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    padding-bottom: 0.04em;
+  }
+  .layered-glow {
+    color: var(--color-glow);
+  }
+  .layered-blush {
+    color: var(--color-blush);
+  }
+
+  /* ───────── Double-Bezel (Doppelrand) Machined Enclosures ───────── */
+
+  .bezel-outer {
+    border-radius: 2rem;
+    padding: 0.375rem;
+    background-color: rgba(23, 17, 15, 0.04);
+    box-shadow:
+      0 0 0 1px rgba(23, 17, 15, 0.07),
+      0 20px 44px -24px rgba(23, 17, 15, 0.14);
+  }
+
+  .bezel-inner {
+    border-radius: calc(2rem - 0.375rem);
+    background-color: #ffffff;
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.85);
+    overflow: hidden;
+  }
+
+  .bezel-outer-dark {
+    border-radius: 2rem;
+    padding: 0.375rem;
+    background-color: rgba(255, 255, 255, 0.05);
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.1),
+      0 24px 48px -20px rgba(0, 0, 0, 0.45);
+  }
+
+  .bezel-inner-dark {
+    border-radius: calc(2rem - 0.375rem);
+    background-color: #1c1614;
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+  }
+
+  .bezel-outer-sm {
+    border-radius: 1.5rem;
+    padding: 0.3125rem;
+    background-color: rgba(23, 17, 15, 0.04);
+    box-shadow:
+      0 0 0 1px rgba(23, 17, 15, 0.065),
+      0 14px 32px -18px rgba(23, 17, 15, 0.12);
+  }
+
+  .bezel-inner-sm {
+    border-radius: calc(1.5rem - 0.3125rem);
+    background-color: #ffffff;
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.85);
+    overflow: hidden;
+  }
+
+  /* ───────── Button-in-Button Pill CTAs ───────── */
+
+  .btn {
+    --btn-bg: var(--color-ink);
+    --btn-fg: var(--color-paper);
+    --btn-bg-hover: #2d2420;
+    --disc-bg: rgba(255, 255, 255, 0.14);
+    --disc-fg: var(--color-paper);
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.875rem;
+    min-height: 3.125rem;
+    padding: 0.45rem 0.55rem 0.45rem 1.45rem;
+    border-radius: 9999px;
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: -0.005em;
+    line-height: 1;
+    color: var(--btn-fg);
+    background-color: var(--btn-bg);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.12),
+      0 10px 24px -14px rgba(23, 17, 15, 0.35);
+    cursor: pointer;
+    transition:
+      background-color 0.5s var(--ease-agency),
+      transform 0.35s var(--ease-agency),
+      box-shadow 0.5s var(--ease-agency),
+      color 0.35s var(--ease-agency);
+  }
+
+  .btn:hover {
+    background-color: var(--btn-bg-hover);
+    transform: translateY(-1px);
+  }
+
+  .btn:active {
+    transform: scale(0.98);
+  }
+
+  .btn-disc {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.125rem;
+    height: 2.125rem;
+    flex-shrink: 0;
+    border-radius: 9999px;
+    background-color: var(--disc-bg);
+    color: var(--disc-fg);
+    transition:
+      transform 0.5s var(--ease-agency),
+      background-color 0.5s var(--ease-agency);
+  }
+
+  .group:hover .btn-disc,
+  .btn:hover .btn-disc {
+    transform: translate(2px, -1px) scale(1.06);
+  }
+
+  .btn-line {
+    --btn-bg: rgba(253, 251, 247, 0.85);
+    --btn-fg: var(--color-ink);
+    --btn-bg-hover: #efe9de;
+    --disc-bg: rgba(23, 17, 15, 0.08);
+    --disc-fg: var(--color-ink);
+    box-shadow:
+      0 0 0 1px rgba(23, 17, 15, 0.14),
+      0 8px 20px -14px rgba(23, 17, 15, 0.14);
+  }
+
+  .on-dark .btn-line {
+    --btn-bg: rgba(255, 255, 255, 0.08);
+    --btn-fg: var(--color-paper);
+    --btn-bg-hover: rgba(255, 255, 255, 0.15);
+    --disc-bg: rgba(255, 255, 255, 0.12);
+    --disc-fg: var(--color-paper);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18);
+  }
+
+  .btn-glow {
+    --btn-bg: var(--color-glow);
+    --btn-fg: var(--color-ink);
+    --btn-bg-hover: #ffbe58;
+    --disc-bg: rgba(23, 17, 15, 0.12);
+    --disc-fg: var(--color-ink);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.45),
+      0 14px 30px -14px rgba(255, 178, 62, 0.4);
+  }
+
+  .btn-blush {
+    --btn-bg: var(--color-berry);
+    --btn-fg: #fdfbf7;
+    --btn-bg-hover: #a62052;
+    --disc-bg: rgba(255, 255, 255, 0.18);
+    --disc-fg: #fdfbf7;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.25),
+      0 14px 28px -14px rgba(189, 39, 96, 0.35);
+  }
+
+  .btn[disabled] {
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* ───────── Secondary Image Crossfade ───────── */
+
+  .plate-alt {
+    opacity: 0;
+    transform: scale(1.03);
+    transition:
+      opacity 0.65s var(--ease-agency),
+      transform 0.65s var(--ease-agency);
+  }
+  .group:hover .plate-alt,
+  .group:focus-visible .plate-alt {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  /* ───────── Thematic Rooms ───────── */
+
+  .lamp-room {
+    background-color: #14110f;
+    background-image: radial-gradient(
+      62% 56% at 74% 34%,
+      rgba(255, 178, 62, 0.18),
+      transparent 72%
+    );
+    color: var(--color-paper);
+  }
+
+  .blush-room {
+    background-color: #fbe8ef;
+    background-image: radial-gradient(
+      58% 54% at 24% 28%,
+      rgba(247, 220, 230, 0.9),
+      transparent 70%
+    );
+    color: var(--color-ink);
+  }
+
+  /* ───────── Tactile Form Inputs ───────── */
+
+  .field {
+    width: 100%;
+    background-color: #ffffff;
+    border-radius: 1rem;
+    padding: 0.8rem 1rem;
+    font-size: 0.97rem;
+    color: var(--color-ink);
+    box-shadow:
+      0 0 0 1px rgba(23, 17, 15, 0.11),
+      inset 0 1px 2px rgba(23, 17, 15, 0.04);
+    transition:
+      box-shadow 0.35s var(--ease-agency),
+      background-color 0.35s var(--ease-agency);
+  }
+  .field::placeholder {
+    color: var(--color-ink-soft);
+    opacity: 0.72;
+  }
+  .field:focus {
+    outline: none;
+    background-color: #ffffff;
+    box-shadow:
+      0 0 0 2px var(--color-berry),
+      0 8px 20px -12px rgba(189, 39, 96, 0.25);
+  }
+  .field:disabled {
+    opacity: 0.55;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    .plate-alt,
+    .btn,
+    .btn-disc,
+    .field {
+      transition: none;
+    }
   }
 }

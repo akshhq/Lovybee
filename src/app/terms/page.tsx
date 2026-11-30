@@ -10,20 +10,21 @@ export const metadata = buildPageMetadata({
 
 export default function TermsPage() {
   return (
-    <div className="bg-[var(--bg-page)] min-h-screen py-10 sm:py-14">
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 space-y-8">
+    <div className="pb-24 pt-8">
+      <div className="mx-auto max-w-3xl space-y-10 px-4 sm:px-8">
         <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Terms of Use" }]} />
 
-        <article className="rounded-3xl bg-white border border-[var(--border-subtle)] p-7 sm:p-10 space-y-6 shadow-[var(--shadow-soft)]">
-          <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#252525]">
-            Terms of Use
-          </h1>
-          <p className="text-sm text-[var(--ink-muted)]">
-            Last updated: November {siteConfig.copyrightYear}
-          </p>
+        <div className="bezel-outer">
+          <article className="bezel-inner space-y-8 bg-[#FAF7F2] p-7 sm:p-12">
+            <div>
+              <span className="eyebrow-pill">Last updated: November {siteConfig.copyrightYear}</span>
+              <h1 className="mt-4 text-[clamp(2.4rem,5.5vw,4rem)] leading-[0.95] tracking-[-0.03em]">
+                Terms of Use
+              </h1>
+            </div>
 
-          <section className="space-y-2 text-sm sm:text-base text-[#4E464A] leading-relaxed">
-            <h2 className="font-display text-xl font-semibold text-[#252525]">
+          <section className="space-y-2 leading-relaxed">
+            <h2 className="font-display text-2xl">
               1. Informational Showcase
             </h2>
             <p>
@@ -33,8 +34,8 @@ export default function TermsPage() {
             </p>
           </section>
 
-          <section className="space-y-2 text-sm sm:text-base text-[#4E464A] leading-relaxed">
-            <h2 className="font-display text-xl font-semibold text-[#252525]">
+          <section className="space-y-2 leading-relaxed">
+            <h2 className="font-display text-2xl">
               2. Marketplace Purchase Disclaimer
             </h2>
             <p>
@@ -42,8 +43,8 @@ export default function TermsPage() {
             </p>
           </section>
 
-          <section className="space-y-2 text-sm sm:text-base text-[#4E464A] leading-relaxed">
-            <h2 className="font-display text-xl font-semibold text-[#252525]">
+          <section className="space-y-2 leading-relaxed">
+            <h2 className="font-display text-2xl">
               3. Brand Intellectual Property
             </h2>
             <p>
@@ -52,7 +53,8 @@ export default function TermsPage() {
               permission.
             </p>
           </section>
-        </article>
+          </article>
+        </div>
       </div>
     </div>
   );

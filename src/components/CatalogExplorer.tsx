@@ -1,11 +1,16 @@
 "use client";
 
-import { RotateCcw, Search, SlidersHorizontal, X } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { RotateIcon as RotateCcw, SearchIcon as Search, SlidersIcon as SlidersHorizontal } from "@/components/BrandIcons";
 import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { orderedCategories } from "@/config/categories";
-import { filterProducts, getActiveSubcategories } from "@/lib/catalog";
+import {
+  countByCategory,
+  countBySubcategory,
+  filterProducts,
+  getActiveSubcategories,
+  getVisibleProducts,
+} from "@/lib/catalog";
 import type { PrimaryCategorySlug, SortOption, SubcategorySlug } from "@/types/catalog";
 import { ProductGrid } from "./ProductGrid";
 
@@ -24,8 +29,7 @@ export function CatalogExplorer({ lockedCategory }: CatalogExplorerProps) {
     : paramCat === "3d-creations" || paramCat === "beauty-lifestyle"
       ? paramCat
       : "all";
-  const initialSubcategory =
-    (searchParams.get("subcategory") as SubcategorySlug | null) ?? "all";
+  const initialSubcategory = (searchParams.get("subcategory") as SubcategorySlug | null) ?? "all";
 
   return (
     <CatalogExplorerInner
@@ -38,11 +42,45 @@ export function CatalogExplorer({ lockedCategory }: CatalogExplorerProps) {
   );
 }
 
-interface CatalogExplorerInnerProps {
+interface InnerProps {
   lockedCategory?: PrimaryCategorySlug;
   initialQuery: string;
   initialCategory: PrimaryCategorySlug | "all";
   initialSubcategory: SubcategorySlug | "all";
+}
+
+function FilterButton({
+  active,
+  onClick,
+  children,
+  count,
+}: {
+  active: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+  count: number;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={`flex min-h-10 w-full items-center justify-between gap-3 rounded-xl px-3.5 py-2 text-left text-[0.92rem] transition-all duration-300 ease-[var(--ease-agency)] cursor-pointer ${
+        active
+          ? "bg-ink text-paper font-medium shadow-sm"
+          : "text-ink-soft hover:bg-ink/[0.05] hover:text-ink"
+      }`}
+    >
+      <span className="truncate">{children}</span>
+      <span
+        className={`label text-[0.7rem] ${
+          active ? "text-paper/80" : "text-ink-soft"
+        }`}
+      >
+        {count}
+      </span>
+    </button>
+  );
 }
 
 function CatalogExplorerInner({
@@ -50,12 +88,12 @@ function CatalogExplorerInner({
   initialQuery,
   initialCategory,
   initialSubcategory,
-}: CatalogExplorerInnerProps) {
+}: InnerProps) {
   const [query, setQuery] = useState(initialQuery);
   const [category, setCategory] = useState<PrimaryCategorySlug | "all">(initialCategory);
   const [subcategory, setSubcategory] = useState<SubcategorySlug | "all">(initialSubcategory);
   const [sort, setSort] = useState<SortOption>("featured");
-  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   const effectiveCategory = lockedCategory ?? category;
 
@@ -92,190 +130,207 @@ function CatalogExplorerInner({
     setSort("featured");
   };
 
+  const totalInScope = lockedCategory
+    ? countByCategory(lockedCategory)
+    : getVisibleProducts().length;
+
   return (
-    <div className="space-y-6">
-      {/* Top Search + Sort + Mobile Toggle Bar */}
-      <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between bg-white p-3.5 sm:p-4 rounded-3xl border border-[var(--border-subtle)] shadow-[var(--shadow-soft)]">
-        <div className="relative flex-1">
-          <Search className="w-4 h-4 text-[var(--ink-muted)] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search products by name or keyword..."
-            aria-label="Search products"
-            className="w-full pl-11 pr-9 py-2.5 rounded-full bg-[var(--bg-soft)] text-sm text-[#252525] placeholder:text-[#7D7177] border border-transparent focus:border-[var(--accent)] focus:bg-white focus:outline-none transition-colors"
-          />
-          {query && (
+    <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
+      <aside className="min-w-0 lg:col-span-3">
+        <div className="lg:sticky lg:top-24">
+          <div className="bezel-outer-sm">
+            <div className="bezel-inner-sm p-5 space-y-6 bg-[#FAF7F2]">
+              <div className="flex items-end gap-2.5">
+                <div className="min-w-0 flex-1">
+                  <label htmlFor="catalog-search" className="label block mb-2 text-ink-soft">
+                    Search
+                  </label>
+                  <div className="relative">
+                    <Search
+                      className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-soft"
+                      strokeWidth={1.35}
+                      aria-hidden="true"
+                    />
+                    <input
+                      id="catalog-search"
+                      type="search"
+                      value={query}
+                      onChange={(e) => setQuery(e.target.value)}
+                      placeholder="lamp, PS5, patches…"
+                      className="field pl-10"
+                    />
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setFiltersOpen((open) => !open)}
+                  aria-expanded={filtersOpen}
+                  aria-controls="catalog-filters"
+                  className="inline-flex h-[46px] shrink-0 items-center gap-2 rounded-2xl bg-white px-4 text-xs font-medium uppercase tracking-wider text-ink ring-1 ring-ink/10 lg:hidden"
+                >
+                  <SlidersHorizontal className="h-3.5 w-3.5" strokeWidth={1.35} aria-hidden="true" />
+                  <span>{filtersOpen ? "Hide" : "Filter"}</span>
+                </button>
+              </div>
+
+              {!lockedCategory && (
+                <div
+                  className="flex flex-wrap gap-2 lg:hidden"
+                  role="group"
+                  aria-label="Quick shelf filter"
+                >
+                  <button
+                    type="button"
+                    aria-pressed={effectiveCategory === "all"}
+                    onClick={() => {
+                      setCategory("all");
+                      setSubcategory("all");
+                    }}
+                    className={`rounded-full px-3.5 py-2 text-xs font-medium transition-colors ${
+                      effectiveCategory === "all"
+                        ? "bg-ink text-paper"
+                        : "bg-white text-ink ring-1 ring-ink/10"
+                    }`}
+                  >
+                    All ({getVisibleProducts().length})
+                  </button>
+                  {orderedCategories.map((cat) => (
+                    <button
+                      key={cat.slug}
+                      type="button"
+                      aria-pressed={effectiveCategory === cat.slug}
+                      onClick={() => {
+                        setCategory(cat.slug);
+                        setSubcategory("all");
+                      }}
+                      className={`rounded-full px-3.5 py-2 text-xs font-medium transition-colors ${
+                        effectiveCategory === cat.slug
+                          ? "bg-ink text-paper"
+                          : "bg-white text-ink ring-1 ring-ink/10"
+                      }`}
+                    >
+                      {cat.name} ({countByCategory(cat.slug)})
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              <div
+                id="catalog-filters"
+                className={`${filtersOpen ? "block" : "hidden"} space-y-6 lg:block`}
+              >
+                {!lockedCategory && (
+                  <div>
+                    <p className="label mb-2 text-ink-soft">Shelf</p>
+                    <div className="space-y-1">
+                      <FilterButton
+                        active={effectiveCategory === "all"}
+                        count={getVisibleProducts().length}
+                        onClick={() => {
+                          setCategory("all");
+                          setSubcategory("all");
+                        }}
+                      >
+                        Everything
+                      </FilterButton>
+                      {orderedCategories.map((cat) => (
+                        <FilterButton
+                          key={cat.slug}
+                          active={effectiveCategory === cat.slug}
+                          count={countByCategory(cat.slug)}
+                          onClick={() => {
+                            setCategory(cat.slug);
+                            setSubcategory("all");
+                          }}
+                        >
+                          {cat.name}
+                        </FilterButton>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div>
+                  <p className="label mb-2 text-ink-soft">Type</p>
+                  <div className="space-y-1">
+                    <FilterButton
+                      active={validSubcategory === "all"}
+                      count={totalInScope}
+                      onClick={() => setSubcategory("all")}
+                    >
+                      All types
+                    </FilterButton>
+                    {availableSubcategories.map((sub) => (
+                      <FilterButton
+                        key={sub.slug}
+                        active={validSubcategory === sub.slug}
+                        count={countBySubcategory(sub.slug)}
+                        onClick={() => setSubcategory(sub.slug)}
+                      >
+                        {sub.name}
+                      </FilterButton>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <label htmlFor="catalog-sort" className="label mb-2 block text-ink-soft">
+                    Sort
+                  </label>
+                  <select
+                    id="catalog-sort"
+                    value={sort}
+                    onChange={(e) => setSort(e.target.value as SortOption)}
+                    className="field cursor-pointer"
+                  >
+                    <option value="featured">Featured</option>
+                    <option value="newest">Newest</option>
+                    <option value="name-asc">Name A–Z</option>
+                    <option value="name-desc">Name Z–A</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <div className="min-w-0 lg:col-span-9">
+        <div className="mb-8 flex items-center justify-between gap-4 rounded-2xl bg-paper-deep/75 px-5 py-3.5 ring-1 ring-ink/[0.06]">
+          <p aria-live="polite" className="label text-ink">
+            {results.length} {results.length === 1 ? "piece" : "pieces"}
+          </p>
+          {hasActiveFilters && (
             <button
               type="button"
-              onClick={() => setQuery("")}
-              aria-label="Clear search query"
-              className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full text-[var(--ink-muted)] hover:text-[#252525]"
+              onClick={clearFilters}
+              className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-medium text-ink ring-1 ring-ink/10 transition-colors hover:bg-ink hover:text-paper cursor-pointer"
             >
-              <X className="w-3.5 h-3.5" />
+              <RotateCcw className="h-3 w-3" strokeWidth={1.35} aria-hidden="true" />
+              <span>Reset</span>
             </button>
           )}
         </div>
 
-        <div className="flex items-center gap-2.5 justify-between md:justify-end">
-          <button
-            type="button"
-            onClick={() => setMobileFiltersOpen((prev) => !prev)}
-            className="md:hidden inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[var(--bg-soft)] text-xs font-semibold text-[#252525] border border-[var(--border-subtle)]"
-          >
-            <SlidersHorizontal className="w-3.5 h-3.5" />
-            <span>Filters</span>
-          </button>
-
-          <div className="flex items-center gap-2">
-            <label
-              htmlFor="catalog-sort"
-              className="text-xs font-medium text-[var(--ink-muted)] whitespace-nowrap"
-            >
-              Sort by
-            </label>
-            <select
-              id="catalog-sort"
-              value={sort}
-              onChange={(e) => setSort(e.target.value as SortOption)}
-              className="px-3.5 py-2 rounded-full bg-[var(--bg-soft)] text-xs sm:text-sm font-medium text-[#252525] border border-[var(--border-subtle)] focus:outline-none focus:border-[var(--accent)]"
-            >
-              <option value="featured">Featured</option>
-              <option value="newest">Newest</option>
-              <option value="name-asc">Name: A to Z</option>
-              <option value="name-desc">Name: Z to A</option>
-            </select>
-          </div>
-        </div>
-      </div>
-
-      {/* Filters Panel (Always visible on desktop, collapsible on mobile) */}
-      <div className={`${mobileFiltersOpen ? "block" : "hidden"} md:block space-y-4`}>
-        {!lockedCategory && (
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)] mr-1">
-              Collection:
-            </span>
-            <button
-              type="button"
-              onClick={() => {
-                setCategory("all");
-                setSubcategory("all");
-              }}
-              className={`px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-colors ${effectiveCategory === "all"
-                  ? "bg-[var(--accent)] text-[var(--accent-contrast)]"
-                  : "bg-white text-[var(--ink)] border border-[var(--border-subtle)] hover:bg-[var(--bg-soft)]"
-                }`}
-            >
-              All Collections
-            </button>
-            {orderedCategories.map((cat) => (
-              <button
-                key={cat.slug}
-                type="button"
-                onClick={() => {
-                  setCategory(cat.slug);
-                  setSubcategory("all");
-                }}
-                className={`px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium transition-colors ${effectiveCategory === cat.slug
-                    ? "bg-[var(--accent)] text-[var(--accent-contrast)]"
-                    : "bg-white text-[var(--ink)] border border-[var(--border-subtle)] hover:bg-[var(--bg-soft)]"
-                  }`}
-              >
-                {cat.name}
-              </button>
-            ))}
-          </div>
-        )}
-
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)] mr-1">
-            Category:
-          </span>
-          <button
-            type="button"
-            onClick={() => setSubcategory("all")}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors ${validSubcategory === "all"
-                ? "bg-[#252525] text-white"
-                : "bg-white text-[var(--ink-muted)] border border-[var(--border-subtle)] hover:text-[#252525]"
-              }`}
-          >
-            All
-          </button>
-          {availableSubcategories.map((sub) => (
-            <button
-              key={sub.slug}
-              type="button"
-              onClick={() => setSubcategory(sub.slug)}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors ${validSubcategory === sub.slug
-                  ? "bg-[#252525] text-white"
-                  : "bg-white text-[var(--ink-muted)] border border-[var(--border-subtle)] hover:text-[#252525]"
-                }`}
-            >
-              {sub.name}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Count & Clear Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm text-[var(--ink-muted)]">
-        <p>
-          Showing <span className="font-semibold text-[#252525]">{results.length}</span>{" "}
-          {results.length === 1 ? "product" : "products"}
-        </p>
-
-        {hasActiveFilters && (
-          <button
-            type="button"
-            onClick={clearFilters}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-[var(--border-subtle)] text-xs font-semibold text-[#923D62] hover:bg-[#FFF1F5] transition-colors"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span>Clear all filters</span>
-          </button>
-        )}
-      </div>
-
-      {/* Product Grid or Empty State */}
-      <AnimatePresence mode="wait">
         {results.length > 0 ? (
-          <motion.div
-            key={`${effectiveCategory}-${validSubcategory}-${sort}-${query}`}
-            initial={{ opacity: 0.4, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0.4 }}
-            transition={{ duration: 0.2 }}
-          >
-            <ProductGrid products={results} />
-          </motion.div>
+          <ProductGrid products={results} columns="3" />
         ) : (
-          <motion.div
-            key="empty-results"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="rounded-3xl bg-white border border-[var(--border-subtle)] p-10 sm:p-14 text-center space-y-4"
-          >
-            <p className="font-display text-2xl font-semibold text-[#252525]">
-              No matching products found
-            </p>
-            <p className="text-sm text-[var(--ink-muted)] max-w-md mx-auto">
-              Try a different keyword—such as &ldquo;lamp&rdquo;, &ldquo;PS5&rdquo;,
-              &ldquo;acne&rdquo;, or &ldquo;keychain&rdquo;—or reset your filters to view the full
-              catalogue.
-            </p>
-            <button
-              type="button"
-              onClick={clearFilters}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#923D62] text-white text-sm font-semibold hover:bg-[#7A3151] transition-colors"
-            >
-              <RotateCcw className="w-4 h-4" />
-              <span>Reset Filters</span>
-            </button>
-          </motion.div>
+          <div className="bezel-outer">
+            <div className="bezel-inner p-8 sm:p-12 bg-paper-deep">
+              <p className="font-display text-3xl text-ink">Nothing matches that search.</p>
+              <p className="mt-3 max-w-md leading-relaxed text-ink-soft">
+                Try a simpler term like lamp, PS5, patches or keychain, or reset the active filters.
+              </p>
+              <button type="button" onClick={clearFilters} className="btn group mt-7">
+                <span>Reset filters</span>
+                <span className="btn-disc" aria-hidden="true">
+                  <RotateCcw className="h-4 w-4" strokeWidth={1.35} />
+                </span>
+              </button>
+            </div>
+          </div>
         )}
-      </AnimatePresence>
+      </div>
     </div>
   );
 }

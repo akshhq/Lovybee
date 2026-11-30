@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Expand, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, ExpandIcon as Expand, CloseIcon as X } from "@/components/BrandIcons";
 import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { assetUrl } from "@/lib/assets";
@@ -11,15 +11,15 @@ interface ProductGalleryProps {
   productName: string;
   activeIndex: number;
   onSelectIndex: (index: number) => void;
-  is3D?: boolean;
 }
+
+const AGENCY_EASE: [number, number, number, number] = [0.32, 0.72, 0, 1];
 
 export function ProductGallery({
   images,
   productName,
   activeIndex,
   onSelectIndex,
-  is3D = false,
 }: ProductGalleryProps) {
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const touchStartX = useRef<number | null>(null);
@@ -58,66 +58,86 @@ export function ProductGallery({
     touchStartX.current = null;
   };
 
+  const handleGalleryKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (images.length <= 1) return;
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      goPrev();
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      goNext();
+    }
+  };
+
   return (
-    <div className="space-y-3.5">
-      {/* Main Image Frame */}
-      <div
-        className={`relative aspect-square rounded-3xl overflow-hidden border ${is3D
-            ? "bg-[#F5EFEA] border-[#252525]/10"
-            : "bg-[#FFF1F5] border-[#E89AB5]/30"
-          }`}
-        onTouchStart={handleTouchStart}
-        onTouchEnd={handleTouchEnd}
-      >
-        <AnimatePresence mode="wait">
-          <motion.img
-            key={current.src}
-            src={assetUrl(current.src)}
-            alt={current.alt || productName}
-            initial={{ opacity: 0.35 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0.35 }}
-            transition={{ duration: 0.2 }}
-            className="w-full h-full object-cover cursor-zoom-in"
-            onClick={() => setLightboxOpen(true)}
-          />
-        </AnimatePresence>
-
-        <button
-          type="button"
-          onClick={() => setLightboxOpen(true)}
-          aria-label="Open fullscreen image preview"
-          className="absolute bottom-3.5 right-3.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/90 backdrop-blur-sm text-xs font-semibold text-[#252525] shadow-sm hover:bg-white transition-colors"
+    <div className="min-w-0 space-y-4" onKeyDown={handleGalleryKeyDown}>
+      <div className="bezel-outer">
+        <div
+          className="bezel-inner relative aspect-square bg-paper-deep"
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
         >
-          <Expand className="w-3.5 h-3.5" />
-          <span>Zoom</span>
-        </button>
+          <button
+            type="button"
+            onClick={() => setLightboxOpen(true)}
+            aria-label="Open the photo full screen"
+            className="absolute inset-0 block cursor-zoom-in"
+          >
+            <motion.img
+              key={current.src}
+              src={assetUrl(current.src)}
+              alt={current.alt || productName}
+              initial={{ opacity: 0.45, scale: 1.01 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.35, ease: AGENCY_EASE }}
+              className="h-full w-full object-cover"
+            />
+          </button>
 
-        {images.length > 1 && (
-          <>
+          <span className="label pointer-events-none absolute bottom-3.5 left-3.5 rounded-full bg-ink/88 px-3.5 py-2 text-[0.7rem] text-paper shadow-sm">
+            {String(safeIndex + 1).padStart(2, "0")} / {String(images.length).padStart(2, "0")}
+            {current.label ? ` · ${current.label}` : ""}
+          </span>
+
+          <div className="absolute bottom-3.5 right-3.5 flex items-center gap-1.5">
+            {images.length > 1 && (
+              <div className="flex items-center gap-1 rounded-full bg-paper/92 p-1 ring-1 ring-ink/10 shadow-sm">
+                <button
+                  type="button"
+                  onClick={goPrev}
+                  aria-label="Previous photo"
+                  className="flex h-8 w-8 items-center justify-center rounded-full text-ink transition-colors hover:bg-ink hover:text-paper cursor-pointer"
+                >
+                  <ChevronLeft className="h-4 w-4" strokeWidth={1.35} aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={goNext}
+                  aria-label="Next photo"
+                  className="flex h-8 w-8 items-center justify-center rounded-full text-ink transition-colors hover:bg-ink hover:text-paper cursor-pointer"
+                >
+                  <ChevronRight className="h-4 w-4" strokeWidth={1.35} aria-hidden="true" />
+                </button>
+              </div>
+            )}
             <button
               type="button"
-              onClick={goPrev}
-              aria-label="Previous image"
-              className="absolute left-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-white/85 backdrop-blur-sm text-[#252525] shadow-sm hover:bg-white transition-colors"
+              onClick={() => setLightboxOpen(true)}
+              aria-label="Zoom fullscreen"
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-paper/92 text-ink ring-1 ring-ink/10 shadow-sm transition-colors hover:bg-ink hover:text-paper cursor-pointer"
             >
-              <ChevronLeft className="w-4 h-4" />
+              <Expand className="h-3.5 w-3.5" strokeWidth={1.35} aria-hidden="true" />
             </button>
-            <button
-              type="button"
-              onClick={goNext}
-              aria-label="Next image"
-              className="absolute right-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-white/85 backdrop-blur-sm text-[#252525] shadow-sm hover:bg-white transition-colors"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          </>
-        )}
+          </div>
+        </div>
       </div>
 
-      {/* Thumbnails */}
       {images.length > 1 && (
-        <div className="flex gap-2.5 overflow-x-auto pb-1">
+        <div
+          className="flex max-w-full gap-2.5 overflow-x-auto pb-1 sm:gap-3"
+          role="group"
+          aria-label="Product photos"
+        >
           {images.map((img, index) => {
             const active = index === safeIndex;
             return (
@@ -125,72 +145,86 @@ export function ProductGallery({
                 key={`${img.src}-${index}`}
                 type="button"
                 onClick={() => onSelectIndex(index)}
-                aria-label={`View image ${index + 1}${img.label ? `: ${img.label}` : ""}`}
-                className={`relative shrink-0 w-18 h-18 sm:w-20 sm:h-20 rounded-2xl overflow-hidden border-2 transition-all ${active
-                    ? "border-[var(--accent)] ring-2 ring-[var(--accent)]/20"
-                    : "border-transparent opacity-75 hover:opacity-100"
-                  }`}
+                aria-label={`Photo ${index + 1}${img.label ? `: ${img.label}` : ""}`}
+                aria-current={active}
+                className={`relative h-[4.5rem] w-[4.5rem] shrink-0 overflow-hidden rounded-2xl p-1 transition-all duration-300 ease-[var(--ease-agency)] sm:h-20 sm:w-20 cursor-pointer ${
+                  active
+                    ? "bg-ink ring-1 ring-ink"
+                    : "bg-ink/[0.05] opacity-70 hover:opacity-100"
+                }`}
               >
-                <img
-                  src={assetUrl(img.src)}
-                  alt={img.alt}
-                  className="w-full h-full object-cover"
-                />
+                <span className="block h-full w-full overflow-hidden rounded-xl bg-white">
+                  <img src={assetUrl(img.src)} alt="" className="h-full w-full object-cover" />
+                </span>
               </button>
             );
           })}
         </div>
       )}
 
-      {/* Fullscreen Lightbox */}
       <AnimatePresence>
         {lightboxOpen && (
           <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${productName} photos`}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 sm:p-8"
+            transition={{ duration: 0.25, ease: AGENCY_EASE }}
+            className="on-dark fixed inset-0 z-50 flex items-center justify-center bg-ink/92 p-4 backdrop-blur-2xl sm:p-8"
             onClick={() => setLightboxOpen(false)}
           >
             <button
               type="button"
               onClick={() => setLightboxOpen(false)}
-              aria-label="Close fullscreen preview"
-              className="absolute top-4 right-4 p-2.5 rounded-full bg-white/15 text-white hover:bg-white/25 transition-colors"
+              className="btn btn-line group absolute right-5 top-5"
             >
-              <X className="w-5 h-5" />
+              <span>Close</span>
+              <span className="btn-disc" aria-hidden="true">
+                <X className="h-4 w-4" strokeWidth={1.35} />
+              </span>
             </button>
 
             <div
-              className="relative max-w-4xl w-full max-h-[85vh] flex items-center justify-center"
+              className="relative flex max-h-[85vh] w-full max-w-4xl items-center justify-center"
               onClick={(e) => e.stopPropagation()}
             >
               <img
                 src={assetUrl(current.src)}
                 alt={current.alt || productName}
-                className="max-h-[85vh] w-auto max-w-full rounded-2xl object-contain shadow-2xl"
+                className="max-h-[85vh] w-auto max-w-full rounded-3xl object-contain"
               />
-              {images.length > 1 && (
-                <>
-                  <button
-                    type="button"
-                    onClick={goPrev}
-                    aria-label="Previous image"
-                    className="absolute left-2 sm:-left-12 top-1/2 -translate-y-1/2 p-2.5 rounded-full bg-white/20 text-white hover:bg-white/30 transition-colors"
-                  >
-                    <ChevronLeft className="w-5 h-5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={goNext}
-                    aria-label="Next image"
-                    className="absolute right-2 sm:-right-12 top-1/2 -translate-y-1/2 p-2.5 rounded-full bg-white/20 text-white hover:bg-white/30 transition-colors"
-                  >
-                    <ChevronRight className="w-5 h-5" />
-                  </button>
-                </>
-              )}
             </div>
+
+            {images.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    goPrev();
+                  }}
+                  aria-label="Previous photo"
+                  className="btn btn-line group absolute bottom-6 left-6 sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2"
+                >
+                  <ChevronLeft className="h-4 w-4" strokeWidth={1.35} aria-hidden="true" />
+                  <span>Prev</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    goNext();
+                  }}
+                  aria-label="Next photo"
+                  className="btn btn-line group absolute bottom-6 right-6 sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2"
+                >
+                  <span>Next</span>
+                  <ChevronRight className="h-4 w-4" strokeWidth={1.35} aria-hidden="true" />
+                </button>
+              </>
+            )}
           </motion.div>
         )}
       </AnimatePresence>

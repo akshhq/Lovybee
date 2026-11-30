@@ -12,10 +12,15 @@ import {
 
 test("catalog returns visible products and non-empty featured subset", () => {
   const visible = getVisibleProducts();
-  assert.ok(visible.length >= 15, `expected at least 15 visible products, got ${visible.length}`);
+  assert.equal(visible.length, 14, `expected 14 visible products, got ${visible.length}`);
   const featured = getFeaturedProducts();
   assert.ok(featured.length > 0);
   assert.ok(featured.every((p) => p.featured && p.visible));
+
+  const miniKeychain = getProductBySlug("embossed-mini-storage-keychain");
+  assert.ok(miniKeychain, "expected unified embossed-mini-storage-keychain product");
+  assert.equal(miniKeychain.variants?.length, 3);
+  assert.equal(miniKeychain.images.length, 3);
 });
 
 test("filterProducts supports category, subcategory, search query, and sorting", () => {

@@ -1,39 +1,30 @@
-import { ArrowLeft, Compass } from "lucide-react";
+import { ArrowRight } from "@/components/BrandIcons";
 import Link from "next/link";
 
 export default function NotFound() {
   return (
-    <div className="bg-[var(--bg-page)] min-h-[70vh] flex items-center justify-center px-4 py-16">
-      <div className="max-w-lg w-full rounded-3xl bg-white border border-[var(--border-subtle)] p-8 sm:p-12 text-center space-y-5 shadow-[var(--shadow-card)]">
-        <div className="w-14 h-14 mx-auto rounded-full bg-[#FFF1F5] text-[#923D62] flex items-center justify-center">
-          <Compass className="w-7 h-7" />
-        </div>
-        <div className="space-y-2">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#923D62]">
-            Page Not Found
-          </p>
-          <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#252525]">
-            404 &mdash; Lost in the Hive
-          </h1>
-          <p className="text-sm sm:text-base text-[#5E5459] leading-relaxed">
-            The page or product you&apos;re looking for may have moved or been updated. Explore
-            our full catalogue below.
-          </p>
-        </div>
-
-        <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
-          <Link
-            href="/"
-            className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#252525] text-white text-sm font-semibold hover:bg-[#923D62] transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Back Home</span>
+    <div className="lamp-room on-dark rounded-b-[2rem]">
+      <div className="mx-auto flex min-h-[75dvh] max-w-[88rem] flex-col justify-center px-5 py-24 sm:px-8">
+        <span className="eyebrow-pill self-start">Error 404</span>
+        <h1 className="mt-6 text-[clamp(4rem,15vw,12rem)] leading-[0.85] tracking-[-0.04em]">
+          <span className="layered layered-glow">Not</span> here.
+        </h1>
+        <p className="mt-8 max-w-md text-[1.1rem] leading-relaxed text-paper/80">
+          That page or product does not exist, or it has moved. Explore the full catalogue to find
+          what you were looking for.
+        </p>
+        <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+          <Link href="/shop/" className="btn btn-glow group">
+            <span>All pieces</span>
+            <span className="btn-disc" aria-hidden="true">
+              <ArrowRight className="h-4 w-4" strokeWidth={1.35} />
+            </span>
           </Link>
-          <Link
-            href="/shop/"
-            className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#FFF1F5] text-[#923D62] text-sm font-semibold hover:bg-[#E8DDF8] transition-colors"
-          >
-            <span>Shop All Products</span>
+          <Link href="/" className="btn btn-line group">
+            <span>Home</span>
+            <span className="btn-disc" aria-hidden="true">
+              <ArrowRight className="h-4 w-4" strokeWidth={1.35} />
+            </span>
           </Link>
         </div>
       </div>

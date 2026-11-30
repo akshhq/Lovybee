@@ -1,9 +1,9 @@
 "use client";
 
-import { Check, Sparkles } from "lucide-react";
 import { useState } from "react";
+import { Reveal } from "@/components/MotionPrimitives";
 import { categoryConfigs } from "@/config/categories";
-import { getSubcategoryName } from "@/lib/catalog";
+import { getColourNames, getProductNumber, getSubcategoryName } from "@/lib/catalog";
 import type { Product } from "@/types/catalog";
 import { Breadcrumbs } from "./Breadcrumbs";
 import { MarketplaceButtons } from "./MarketplaceButtons";
@@ -15,13 +15,13 @@ interface ProductDetailViewProps {
   relatedProducts: Product[];
 }
 
-export function ProductDetailView({
-  product,
-  relatedProducts,
-}: ProductDetailViewProps) {
+export function ProductDetailView({ product, relatedProducts }: ProductDetailViewProps) {
   const category = categoryConfigs[product.category];
   const subcategoryName = getSubcategoryName(product.subcategory);
   const is3D = product.category === "3d-creations";
+  const number = getProductNumber(product);
+  const colours = getColourNames(product);
+
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [selectedVariantId, setSelectedVariantId] = useState<string | null>(
     product.variants?.[0]?.id ?? null
@@ -38,198 +38,167 @@ export function ProductDetailView({
     }
   };
 
+  const specRows: { label: string; value: string }[] = [
+    { label: "Catalogue No.", value: number },
+    { label: "Shelf", value: category.name },
+    { label: "Category", value: subcategoryName },
+    ...(colours.length > 0 ? [{ label: "Finishes", value: colours.join(", ") }] : []),
+    ...(product.specifications ?? []).filter((spec) => spec.label !== "Colours"),
+  ];
+
   return (
-    <div data-theme={category.theme} className="bg-[var(--bg-page)] transition-colors">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-12 sm:space-y-16">
-        <Breadcrumbs
-          items={[
-            { label: "Home", href: "/" },
-            { label: category.name, href: category.href },
-            {
-              label: subcategoryName,
-              href: `/shop/?category=${product.category}&subcategory=${product.subcategory}`,
-            },
-            { label: product.name },
-          ]}
-        />
+    <div className="mx-auto max-w-[88rem] px-4 pb-24 pt-6 sm:px-8 sm:pt-8">
+      <Breadcrumbs
+        items={[
+          { label: "Home", href: "/" },
+          { label: category.name, href: category.href },
+          {
+            label: subcategoryName,
+            href: `/shop/?category=${product.category}&subcategory=${product.subcategory}`,
+          },
+          { label: product.name },
+        ]}
+      />
 
-        {/* Primary Product Split */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-          <div className="lg:col-span-6">
-            <ProductGallery
-              images={product.images}
-              productName={product.name}
-              activeIndex={selectedImageIndex}
-              onSelectIndex={setSelectedImageIndex}
-              is3D={is3D}
-            />
-          </div>
+      <section className="mt-8 grid gap-10 lg:grid-cols-12 lg:gap-16">
+        <div className="min-w-0 self-start lg:sticky lg:top-24 lg:col-span-7">
+          <ProductGallery
+            images={product.images}
+            productName={product.name}
+            activeIndex={selectedImageIndex}
+            onSelectIndex={setSelectedImageIndex}
+          />
+        </div>
 
-          <div className="lg:col-span-6 space-y-6">
-            <div className="space-y-3">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[var(--accent-soft)] text-[var(--accent)]">
-                  {category.name}
-                </span>
-                <span className="px-3 py-1 rounded-full text-xs font-medium bg-white border border-[var(--border-subtle)] text-[var(--ink-muted)]">
-                  {subcategoryName}
-                </span>
-                {product.badge && (
-                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-[#923D62] text-white">
-                    <Sparkles className="w-3 h-3" />
-                    <span>{product.badge}</span>
-                  </span>
-                )}
-              </div>
-
-              <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#252525] leading-tight">
-                {product.name}
-              </h1>
-
-              <p className="text-base sm:text-lg text-[#4B4347] leading-relaxed">
-                {product.shortDescription}
-              </p>
-
-              {product.optionalPrice && (
-                <p className="text-xl font-semibold text-[#923D62]">
-                  {product.optionalPrice}
-                </p>
+        <div className="min-w-0 space-y-8 lg:col-span-5">
+          <header className="space-y-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <span
+                className={`rounded-full px-3 py-1 text-[10px] font-medium uppercase tracking-[0.18em] text-ink ${
+                  is3D ? "bg-glow/85" : "bg-blush"
+                }`}
+              >
+                No. {number} · {subcategoryName}
+              </span>
+              {product.badge && (
+                <span className="eyebrow-pill">{product.badge}</span>
               )}
             </div>
 
-            {/* Variants / Colours */}
-            {product.variants && product.variants.length > 0 ? (
-              <div className="space-y-2.5 pt-1">
-                <div className="text-sm font-semibold text-[#252525]">
-                  Available Option:{" "}
-                  <span className="font-normal text-[var(--ink-muted)]">
-                    {selectedVariant?.name}
-                  </span>
-                </div>
-                <div className="flex flex-wrap gap-2.5">
-                  {product.variants.map((variant) => {
-                    const active = variant.id === selectedVariantId;
-                    return (
-                      <button
-                        key={variant.id}
-                        type="button"
-                        onClick={() => handleVariantChange(variant.id, variant.imageIndex)}
-                        className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-medium border transition-all ${active
-                          ? "border-[var(--accent)] bg-white text-[var(--ink)] shadow-sm ring-2 ring-[var(--accent)]/15"
-                          : "border-[var(--border-subtle)] bg-white/70 text-[var(--ink-muted)] hover:bg-white"
-                          }`}
-                      >
-                        {variant.swatchHex && (
-                          <span
-                            className="w-3.5 h-3.5 rounded-full border border-black/15 shrink-0"
-                            style={{ backgroundColor: variant.swatchHex }}
-                            aria-hidden="true"
-                          />
-                        )}
-                        <span>{variant.name}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            ) : (
-              product.availableColours &&
-              product.availableColours.length > 0 && (
-                <div className="text-sm text-[var(--ink-muted)]">
-                  <span className="font-semibold text-[var(--ink)]">Available Colour: </span>
-                  {product.availableColours.join(", ")}
-                </div>
-              )
+            <h1 className="break-words text-[clamp(1.85rem,3vw,2.65rem)] leading-[1.06]">
+              {product.name}
+            </h1>
+
+            <p className="text-[1rem] leading-relaxed text-ink-soft">
+              {product.shortDescription}
+            </p>
+
+            {product.optionalPrice && (
+              <p className="font-display text-2xl text-berry">{product.optionalPrice}</p>
             )}
+          </header>
 
-            {/* Marketplace Redirect Buttons */}
-            <div className="p-5 sm:p-6 rounded-3xl bg-white border border-[var(--border-subtle)] shadow-[var(--shadow-soft)]">
-              <MarketplaceButtons
-                productName={product.name}
-                amazonUrl={activeAmazonUrl}
-                flipkartUrl={activeFlipkartUrl}
-              />
-            </div>
-
-            {/* Detailed Description */}
-            <div className="space-y-2.5">
-              <h2 className="font-display text-xl font-semibold text-[#252525]">
-                About This Product
-              </h2>
-              <p className="text-sm sm:text-base text-[#4B4347] leading-relaxed">
-                {product.detailedDescription}
-              </p>
-            </div>
-
-            {/* Key Features */}
+          {product.variants && product.variants.length > 0 && (
             <div className="space-y-3">
-              <h2 className="font-display text-xl font-semibold text-[#252525]">
-                Key Highlights
-              </h2>
-              <ul className="space-y-2">
-                {product.keyFeatures.map((feature) => (
-                  <li
-                    key={feature}
-                    className="flex items-start gap-2.5 text-sm sm:text-base text-[#3A3437]"
-                  >
-                    <span className="mt-0.5 p-1 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] shrink-0">
-                      <Check className="w-3.5 h-3.5" aria-hidden="true" />
-                    </span>
-                    <span>{feature}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Specifications (only when verified & supplied) */}
-            {product.specifications && product.specifications.length > 0 && (
-              <div className="space-y-3">
-                <h2 className="font-display text-xl font-semibold text-[#252525]">
-                  Specifications
-                </h2>
-                <dl className="rounded-2xl bg-white border border-[var(--border-subtle)] divide-y divide-[var(--border-subtle)]">
-                  {product.specifications.map((spec) => (
-                    <div
-                      key={spec.label}
-                      className="flex items-center justify-between gap-4 px-4 py-3 text-sm"
+              <p className="label text-ink-soft">
+                Colour: <span className="text-ink">{selectedVariant?.name}</span>
+              </p>
+              <div className="flex flex-wrap gap-2.5" role="group" aria-label="Colour">
+                {product.variants.map((variant) => {
+                  const active = variant.id === selectedVariantId;
+                  return (
+                    <button
+                      key={variant.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => handleVariantChange(variant.id, variant.imageIndex)}
+                      className={`inline-flex min-h-11 items-center gap-2.5 rounded-full px-4 py-2 text-xs font-medium uppercase tracking-wider transition-all duration-300 ease-[var(--ease-agency)] cursor-pointer ${
+                        active
+                          ? "bg-ink text-paper shadow-sm"
+                          : "bg-white text-ink ring-1 ring-ink/12 hover:bg-paper-deep"
+                      }`}
                     >
-                      <dt className="font-medium text-[var(--ink-muted)]">{spec.label}</dt>
-                      <dd className="font-semibold text-[#252525] text-right">{spec.value}</dd>
-                    </div>
-                  ))}
-                </dl>
+                      {variant.swatchHex && (
+                        <span
+                          aria-hidden="true"
+                          className="h-3.5 w-3.5 rounded-full ring-1 ring-ink/25"
+                          style={{ backgroundColor: variant.swatchHex }}
+                        />
+                      )}
+                      <span>{variant.name}</span>
+                    </button>
+                  );
+                })}
               </div>
-            )}
+            </div>
+          )}
 
-            {/* Usage Information */}
-            {product.usageInfo && (
-              <div className="rounded-2xl bg-[var(--bg-soft)] border border-[var(--border-subtle)] p-4 sm:p-5 space-y-1">
-                <h2 className="text-sm font-semibold text-[#252525]">Usage &amp; Care</h2>
-                <p className="text-sm text-[var(--ink-muted)] leading-relaxed">
-                  {product.usageInfo}
-                </p>
+          <div className="bezel-outer-sm">
+            <div className="bezel-inner-sm bg-paper-deep p-6 sm:p-7">
+              <span className="eyebrow-pill">Where to buy</span>
+              <div className="mt-4">
+                <MarketplaceButtons
+                  productName={product.name}
+                  amazonUrl={activeAmazonUrl}
+                  flipkartUrl={activeFlipkartUrl}
+                />
               </div>
-            )}
+            </div>
           </div>
-        </section>
 
-        {/* Related Products */}
-        {relatedProducts.length > 0 && (
-          <section className="pt-8 border-t border-[var(--border-subtle)] space-y-6">
-            <div className="flex items-end justify-between gap-4">
+          <div className="bezel-outer-sm">
+            <div className="bezel-inner-sm bg-white p-6">
+              <h2 className="label mb-4 text-ink-soft">Specification sheet</h2>
+              <dl className="divide-y divide-ink/[0.08]">
+                {specRows.map((row) => (
+                  <div key={row.label} className="flex items-baseline justify-between gap-4 py-2.5">
+                    <dt className="label shrink-0 text-ink-soft">{row.label}</dt>
+                    <dd className="text-right text-[0.95rem] text-ink">{row.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            <h2 className="label text-ink-soft">About this piece</h2>
+            <p className="text-[0.98rem] leading-relaxed text-ink">{product.detailedDescription}</p>
+          </div>
+
+          <div className="space-y-3">
+            <h2 className="label text-ink-soft">Craft details</h2>
+            <ul className="space-y-2.5">
+              {product.keyFeatures.map((feature) => (
+                <li key={feature} className="flex gap-3 text-[0.95rem] leading-snug text-ink">
+                  <span aria-hidden="true" className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-berry" />
+                  <span>{feature}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {product.usageInfo && (
+            <div className="rounded-2xl bg-paper-deep p-5 ring-1 ring-ink/[0.08]">
+              <h2 className="label mb-1.5 text-ink">Use &amp; care</h2>
+              <p className="text-[0.95rem] leading-relaxed text-ink-soft">{product.usageInfo}</p>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {relatedProducts.length > 0 && (
+        <section className="mt-24 pt-8">
+          <Reveal>
+            <div className="mb-10 flex items-end justify-between gap-4">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent)]">
-                  More from {category.name}
-                </p>
-                <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#252525] mt-1">
-                  You Might Also Like
-                </h2>
+                <span className="eyebrow-pill">More in {category.name}</span>
+                <h2 className="mt-3 text-3xl text-ink">Related pieces</h2>
               </div>
             </div>
             <ProductGrid products={relatedProducts} />
-          </section>
-        )}
-      </div>
+          </Reveal>
+        </section>
+      )}
     </div>
   );
 }

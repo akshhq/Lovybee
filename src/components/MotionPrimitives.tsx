@@ -3,36 +3,29 @@
 import { MotionConfig, motion } from "motion/react";
 import type { ReactNode } from "react";
 
+const AGENCY_EASE: [number, number, number, number] = [0.32, 0.72, 0, 1];
+
 export function MotionProvider({ children }: { children: ReactNode }) {
   return <MotionConfig reducedMotion="user">{children}</MotionConfig>;
 }
 
-interface RevealProps {
+export function Reveal({
+  children,
+  className,
+  delay = 0,
+  y = 24,
+}: {
   children: ReactNode;
   className?: string;
   delay?: number;
-}
-
-export function FadeIn({ children, className, delay = 0 }: RevealProps) {
+  y?: number;
+}) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 16 }}
+      initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: "some" }}
-      transition={{ duration: 0.45, delay, ease: [0.22, 1, 0.36, 1] }}
-      className={className}
-    >
-      {children}
-    </motion.div>
-  );
-}
-
-export function HeroEntrance({ children, className, delay = 0 }: RevealProps) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 14 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, delay, ease: [0.22, 1, 0.36, 1] }}
+      viewport={{ once: true, amount: 0.12 }}
+      transition={{ duration: 0.7, delay, ease: AGENCY_EASE }}
       className={className}
     >
       {children}

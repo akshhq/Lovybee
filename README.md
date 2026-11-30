@@ -2,13 +2,13 @@
 
 Official static commercial product catalogue for **Lovy Bee** (`@lovybee.co.in`), showcasing **3D Creations** (sculptural lamps, gaming stands, home décor, creator accessories) and **Beauty & Lifestyle** essentials (hydrocolloid acne patches, lip balm/eyeliner holder keychains, mini storage keychains) with direct marketplace redirection to **Amazon** and **Flipkart**.
 
-Built with Next.js App Router (`output: "export"`), TypeScript, Tailwind CSS, Motion, and Lucide Icons—designed to run identically on **Hostinger shared hosting (`public_html/`)** and **Vercel** without any backend, database, or Node.js server in production.
+Built with Next.js App Router (`output: "export"`), TypeScript, Tailwind CSS and Motion, with self-hosted fonts—designed to run identically on **Hostinger shared hosting (`public_html/`)** and **Vercel** without any backend, database, or Node.js server in production.
 
 ---
 
 ## Key Features
 
-- **Dual-Theme Brand Architecture:** Unified Lovy Bee homepage plus dedicated **3D Creations** (warm ivory & stone) and **Beauty & Lifestyle** (blush pink, lavender & burgundy) storefronts powered by CSS custom properties.
+- **Two-shelf design system ("Layers"):** printed layer-line motifs, chamfered photos, a lamp-amber **3D Creations** shelf and a blush-pink **Beauty & Lifestyle** shelf. See `docs/DESIGN.md`.
 - **100% Static Export (`out/`):** Pre-renders all 28 routes (homepage, catalogue, collections, 16 product pages via `generateStaticParams()`, About, Contact, legal pages, `404.html`, `sitemap.xml`, and `robots.txt`).
 - **Client-Side Catalogue Discovery:** Live search, collection & subcategory filtering, sorting (featured, newest, A–Z, Z–A), collapsible mobile filter drawer, and empty-state recovery.
 - **Interactive Product Pages:** Swipeable mobile gallery, fullscreen zoom lightbox, colour/variant selector, verified specifications, and dynamic Amazon/Flipkart redirect buttons.
@@ -64,7 +64,7 @@ Visit `http://localhost:3000`.
 │       ├── deploy-github-pages.yml # Temporary hosting via GitHub Pages (Source: GitHub Actions)
 │       └── deploy-hostinger.yml   # Automated FTPS deployment of out/ to Hostinger
 ├── docs/
-│   └── superpowers/               # Design specification and implementation plan
+│   └── DESIGN.md                  # The "Layers" design system and content rules
 ├── media files/                   # Sorted original photography archive
 ├── public/
 │   ├── .htaccess                  # Hostinger Apache/LiteSpeed routing, 404, compression & cache rules
@@ -75,7 +75,7 @@ Visit `http://localhost:3000`.
 │   └── optimize-images.py         # Python Pillow WebP optimizer
 ├── src/
 │   ├── app/                       # Next.js App Router pages, layout, globals.css, sitemap, robots, 404
-│   ├── components/                # Navbar, MegaMenu, Footer, ProductCard, ProductGallery, CatalogExplorer, ContactForm
+│   ├── components/                # Navbar, Footer, ProductCard, ProductIndex, ProductGallery, CatalogExplorer, ContactForm
 │   ├── config/
 │   │   ├── site.ts                # Brand copy, announcement bar, Instagram, contact channels & disclaimers
 │   │   ├── categories.ts          # 3D Creations & Beauty & Lifestyle themes, highlights & subcategories

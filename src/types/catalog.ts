@@ -75,7 +75,6 @@ export interface CategoryConfig {
   coverImage: string;
   coverAlt: string;
   href: string;
-  highlights: { title: string; detail: string }[];
   subcategories: SubcategoryConfig[];
 }
 

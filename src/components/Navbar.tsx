@@ -1,7 +1,6 @@
 "use client";
 
-import { ChevronDown, Menu, Search, X } from "lucide-react";
-import { InstagramIcon } from "./BrandIcons";
+import { ArrowUpRight, CloseIcon as X, SearchIcon as Search } from "@/components/BrandIcons";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -11,368 +10,278 @@ import { primaryNavigation } from "@/config/navigation";
 import { siteConfig } from "@/config/site";
 import { assetUrl } from "@/lib/assets";
 
+interface OverlayState {
+  path: string;
+  menu: boolean;
+  search: boolean;
+}
+
+const AGENCY_EASE: [number, number, number, number] = [0.32, 0.72, 0, 1];
+
 export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
-  const [scrolled, setScrolled] = useState(false);
-  const [navOverlay, setNavOverlay] = useState<{
-    path: string | null;
-    activeMenu: "3d-creations" | "beauty-lifestyle" | null;
-    mobileOpen: boolean;
-    searchOpen: boolean;
-  }>({
-    path: pathname,
-    activeMenu: null,
-    mobileOpen: false,
-    searchOpen: false,
-  });
+  const [ui, setUi] = useState<OverlayState>({ path: pathname, menu: false, search: false });
   const [searchValue, setSearchValue] = useState("");
   const searchInputRef = useRef<HTMLInputElement>(null);
 
-  const isCurrentPath = navOverlay.path === pathname;
-  const activeMenu = isCurrentPath ? navOverlay.activeMenu : null;
-  const mobileOpen = isCurrentPath ? navOverlay.mobileOpen : false;
-  const searchOpen = isCurrentPath ? navOverlay.searchOpen : false;
+  const current: OverlayState =
+    ui.path === pathname ? ui : { path: pathname, menu: false, search: false };
+  const menuOpen = current.menu;
+  const searchOpen = current.search;
 
-  const setActiveMenu = (next: "3d-creations" | "beauty-lifestyle" | null) =>
-    setNavOverlay((prev) => ({
-      path: pathname,
-      activeMenu: next,
-      mobileOpen: prev.path === pathname ? prev.mobileOpen : false,
-      searchOpen: prev.path === pathname ? prev.searchOpen : false,
-    }));
-
-  const setMobileOpen = (updater: boolean | ((prev: boolean) => boolean)) =>
-    setNavOverlay((prev) => {
-      const curr = prev.path === pathname ? prev.mobileOpen : false;
-      return {
-        path: pathname,
-        activeMenu: null,
-        mobileOpen: typeof updater === "function" ? updater(curr) : updater,
-        searchOpen: false,
-      };
-    });
-
-  const setSearchOpen = (updater: boolean | ((prev: boolean) => boolean)) =>
-    setNavOverlay((prev) => {
-      const curr = prev.path === pathname ? prev.searchOpen : false;
-      return {
-        path: pathname,
-        activeMenu: null,
-        mobileOpen: false,
-        searchOpen: typeof updater === "function" ? updater(curr) : updater,
-      };
-    });
+  const toggleMenu = () => setUi({ path: pathname, menu: !menuOpen, search: false });
+  const toggleSearch = () => setUi({ path: pathname, menu: false, search: !searchOpen });
+  const closeAll = () => setUi({ path: pathname, menu: false, search: false });
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  useEffect(() => {
-    if (searchOpen) {
-      searchInputRef.current?.focus();
-    }
+    if (searchOpen) searchInputRef.current?.focus();
   }, [searchOpen]);
+
+  useEffect(() => {
+    document.body.style.overflow = menuOpen ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [menuOpen]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeAll();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const q = searchValue.trim();
-    setSearchOpen(false);
-    setMobileOpen(false);
+    closeAll();
     router.push(q ? `/shop/?q=${encodeURIComponent(q)}` : "/shop/");
   };
 
   return (
-    <header
-      className={`sticky top-0 z-40 transition-all duration-300 bg-white ${scrolled
-        ? "border-b border-[#252525]/12 shadow-[0_8px_24px_-18px_rgba(37,37,37,0.22)]"
-        : "border-b border-[#252525]/8"
-        }`}
-      onMouseLeave={() => setActiveMenu(null)}
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 sm:h-20 gap-4">
-          {/* Brand Logo */}
-          <Link
-            href="/"
-            className="flex items-center gap-3 shrink-0 group"
-            aria-label={`${siteConfig.brand.name} Home`}
-          >
+    <header className="sticky top-4 z-40 px-4 pointer-events-none sm:top-5 sm:px-6">
+      <div className="mx-auto flex w-full max-w-[78rem] items-center justify-between gap-3 pointer-events-auto rounded-full bg-paper/82 px-2.5 py-2 backdrop-blur-2xl ring-1 ring-ink/8 shadow-[0_12px_36px_-14px_rgba(23,17,15,0.14)] sm:px-3.5">
+        <Link
+          href="/"
+          aria-label={`${siteConfig.brand.name} home`}
+          className="flex shrink-0 items-center gap-2.5 rounded-full pl-1 pr-2 py-0.5 transition-opacity duration-300 ease-[var(--ease-agency)] hover:opacity-80"
+        >
+          <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full ring-1 ring-ink/10">
             <img
               src={assetUrl(siteConfig.brand.logo.src)}
-              alt={siteConfig.brand.logo.alt}
-              width={44}
-              height={44}
-              className="w-10 h-10 sm:w-11 sm:h-11 rounded-full object-cover ring-1 ring-[#E89AB5]/50 shadow-sm transition-transform duration-300 group-hover:scale-105"
+              alt=""
+              width={36}
+              height={36}
+              className="h-full w-full object-cover"
             />
-            <div className="flex flex-col leading-none">
-              <span className="font-display text-xl sm:text-2xl font-semibold tracking-tight text-[#252525]">
-                Lovy<span className="text-[#923D62]">Bee</span>
-              </span>
-              <span className="text-[10px] tracking-[0.16em] uppercase text-[#6D5F66] mt-0.5 hidden sm:block">
-                3D Creations &amp; Beauty
-              </span>
-            </div>
-          </Link>
+          </span>
+          <span className="font-display text-[1.35rem] leading-none tracking-tight sm:text-[1.45rem]">
+            Lovy Bee
+          </span>
+        </Link>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden lg:flex items-center gap-1" aria-label="Main navigation">
-            {primaryNavigation.map((item) => {
-              const isActive =
-                item.href === "/"
-                  ? pathname === "/"
-                  : pathname?.startsWith(item.href);
+        <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
+          {primaryNavigation.map((item) => {
+            const active = pathname === item.href || pathname?.startsWith(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className={`rounded-full px-3.5 py-2 text-[0.825rem] font-medium tracking-tight transition-all duration-300 ease-[var(--ease-agency)] ${
+                  active
+                    ? "bg-ink text-paper shadow-sm"
+                    : "text-ink-soft hover:bg-ink/[0.055] hover:text-ink"
+                }`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
 
-              if (item.hasMegaMenu && item.categoryKey) {
-                const catKey = item.categoryKey;
-                const open = activeMenu === catKey;
-                return (
-                  <div
-                    key={item.href}
-                    className="relative"
-                    onMouseEnter={() => setActiveMenu(catKey)}
-                  >
-                    <Link
-                      href={item.href}
-                      onFocus={() => setActiveMenu(catKey)}
-                      className={`inline-flex items-center gap-1 px-3.5 py-2 rounded-full text-sm font-medium transition-colors ${isActive || open
-                        ? "text-[#923D62] bg-[#FFF1F5]"
-                        : "text-[#252525] hover:text-[#923D62] hover:bg-[#FFF1F5]/60"
-                        }`}
-                    >
-                      <span>{item.label}</span>
-                      <ChevronDown
-                        className={`w-3.5 h-3.5 transition-transform duration-200 ${open ? "rotate-180" : ""
-                          }`}
-                      />
-                    </Link>
-                  </div>
-                );
-              }
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={toggleSearch}
+            aria-expanded={searchOpen}
+            aria-controls="site-search"
+            aria-label={searchOpen ? "Close search" : "Open search"}
+            className={`flex h-9 items-center gap-2 rounded-full px-3.5 text-[0.8125rem] font-medium transition-all duration-300 ease-[var(--ease-agency)] cursor-pointer ${
+              searchOpen
+                ? "bg-ink text-paper"
+                : "bg-ink/[0.05] text-ink hover:bg-ink/[0.1]"
+            }`}
+          >
+            {searchOpen ? (
+              <X className="h-3.5 w-3.5" strokeWidth={1.35} aria-hidden="true" />
+            ) : (
+              <Search className="h-3.5 w-3.5" strokeWidth={1.35} aria-hidden="true" />
+            )}
+            <span className="hidden sm:inline">Search</span>
+          </button>
 
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onMouseEnter={() => setActiveMenu(null)}
-                  className={`px-3.5 py-2 rounded-full text-sm font-medium transition-colors ${isActive
-                    ? "text-[#923D62] bg-[#FFF1F5]"
-                    : "text-[#252525] hover:text-[#923D62] hover:bg-[#FFF1F5]/60"
-                    }`}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
-          </nav>
+          <a
+            href={siteConfig.social.instagramUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hidden h-9 items-center gap-1.5 rounded-full bg-ink/[0.05] px-3.5 text-[0.8125rem] font-medium text-ink transition-all duration-300 ease-[var(--ease-agency)] hover:bg-berry hover:text-paper sm:inline-flex"
+          >
+            <span>Instagram</span>
+            <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.35} aria-hidden="true" />
+          </a>
 
-          {/* Utility Icons (Inline search pill on xl + Search icon & Instagram — no cart/account) */}
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            <button
-              type="button"
-              onClick={() => setSearchOpen((prev) => !prev)}
-              aria-label="Search products"
-              aria-expanded={searchOpen}
-              className="hidden xl:inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#FFF9F5] border border-[#252525]/12 text-xs text-[#6D5F66] hover:border-[#923D62] hover:text-[#252525] transition-colors cursor-pointer"
-            >
-              <Search className="w-3.5 h-3.5 text-[#923D62]" />
-              <span>Search products...</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setSearchOpen((prev) => !prev)}
-              aria-label="Search products"
-              aria-expanded={searchOpen}
-              className="xl:hidden p-2.5 rounded-full text-[#252525] hover:text-[#923D62] hover:bg-[#FFF1F5] transition-colors cursor-pointer"
-            >
-              <Search className="w-5 h-5" />
-            </button>
-
-            <a
-              href={siteConfig.social.instagramUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Follow Lovy Bee on Instagram"
-              className="p-2.5 rounded-full text-[#252525] hover:text-[#923D62] hover:bg-[#FFF1F5] transition-colors"
-            >
-              <InstagramIcon className="w-5 h-5" />
-            </a>
-
-            <button
-              type="button"
-              onClick={() => setMobileOpen((prev) => !prev)}
-              aria-label={mobileOpen ? "Close menu" : "Open menu"}
-              aria-expanded={mobileOpen}
-              className="lg:hidden p-2.5 rounded-full text-[#252525] hover:text-[#923D62] hover:bg-[#FFF1F5] transition-colors"
-            >
-              {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={toggleMenu}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            className="relative flex h-9 w-9 items-center justify-center rounded-full bg-ink text-paper transition-transform duration-300 ease-[var(--ease-agency)] active:scale-95 lg:hidden"
+          >
+            <span className="sr-only">{menuOpen ? "Close menu" : "Open menu"}</span>
+            <span
+              aria-hidden="true"
+              className={`absolute h-[1.5px] w-4 bg-current transition-transform duration-500 ease-[var(--ease-agency)] ${
+                menuOpen ? "translate-y-0 rotate-45" : "-translate-y-1.5 rotate-0"
+              }`}
+            />
+            <span
+              aria-hidden="true"
+              className={`absolute h-[1.5px] w-4 bg-current transition-all duration-300 ease-[var(--ease-agency)] ${
+                menuOpen ? "opacity-0 scale-x-0" : "opacity-100 scale-x-100"
+              }`}
+            />
+            <span
+              aria-hidden="true"
+              className={`absolute h-[1.5px] w-4 bg-current transition-transform duration-500 ease-[var(--ease-agency)] ${
+                menuOpen ? "translate-y-0 -rotate-45" : "translate-y-1.5 rotate-0"
+              }`}
+            />
+          </button>
         </div>
       </div>
 
-      {/* Quick Search Bar */}
       <AnimatePresence>
         {searchOpen && (
           <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.22 }}
-            className="overflow-hidden border-t border-[var(--border-subtle)] bg-white"
-          >
-            <form
-              onSubmit={handleSearchSubmit}
-              className="max-w-3xl mx-auto px-4 sm:px-6 py-3 flex items-center gap-2"
-            >
-              <Search className="w-4 h-4 text-[#6D5F66] shrink-0" />
-              <input
-                ref={searchInputRef}
-                type="search"
-                value={searchValue}
-                onChange={(e) => setSearchValue(e.target.value)}
-                placeholder="Search lamps, PS5 stands, acne patches, keychains..."
-                aria-label="Search Lovy Bee catalogue"
-                className="w-full bg-transparent text-sm text-[#252525] placeholder:text-[#7D7177] focus:outline-none py-1.5"
-              />
-              <button
-                type="submit"
-                className="px-4 py-1.5 rounded-full bg-[#923D62] text-white text-xs font-semibold hover:bg-[#7A3151] transition-colors shrink-0"
-              >
-                Search
-              </button>
-            </form>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Desktop Mega Menu */}
-      <AnimatePresence>
-        {activeMenu && (
-          <motion.div
-            initial={{ opacity: 0, y: -6 }}
+            id="site-search"
+            initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.2 }}
-            className="hidden lg:block absolute left-0 right-0 top-full bg-white border-b border-[var(--border-subtle)] shadow-[0_24px_48px_-24px_rgba(37,37,37,0.2)]"
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.28, ease: AGENCY_EASE }}
+            className="pointer-events-auto mx-auto mt-3 max-w-[54rem]"
           >
-            {(() => {
-              const cat = categoryConfigs[activeMenu];
-              return (
-                <div className="max-w-7xl mx-auto px-8 py-7 grid grid-cols-12 gap-8 items-center">
-                  <div className="col-span-4 space-y-2.5">
-                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#923D62]">
-                      {cat.eyebrow}
-                    </p>
-                    <h3 className="font-display text-2xl font-semibold text-[#252525]">
-                      {cat.name}
-                    </h3>
-                    <p className="text-sm text-[#5E5459] leading-relaxed">
-                      {cat.shortDescription}
-                    </p>
-                    <Link
-                      href={cat.href}
-                      className="inline-flex items-center gap-2 pt-1 text-sm font-semibold text-[#923D62] hover:underline underline-offset-4"
-                    >
-                      Explore {cat.name} Collection
-                    </Link>
-                  </div>
-
-                  <div className="col-span-5 grid grid-cols-2 gap-3">
-                    {cat.subcategories.map((sub) => (
-                      <Link
-                        key={sub.slug}
-                        href={`/shop/?category=${cat.slug}&subcategory=${sub.slug}`}
-                        className="group p-3.5 rounded-2xl border border-[#252525]/8 bg-[#FFF9F5] hover:bg-[#FFF1F5] hover:border-[#E89AB5]/60 transition-colors"
-                      >
-                        <div className="text-sm font-semibold text-[#252525] group-hover:text-[#923D62]">
-                          {sub.name}
-                        </div>
-                        <p className="text-xs text-[#6D5F66] mt-1 line-clamp-2">
-                          {sub.description}
-                        </p>
-                      </Link>
-                    ))}
-                  </div>
-
-                  <div className="col-span-3">
-                    <Link
-                      href={cat.href}
-                      className="block relative aspect-[4/3] rounded-2xl overflow-hidden bg-[#F5EFEA] group"
-                    >
-                      <img
-                        src={assetUrl(cat.coverImage)}
-                        alt={cat.coverAlt}
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                      />
-                    </Link>
-                  </div>
-                </div>
-              );
-            })()}
+            <div className="bezel-outer bg-paper/90 backdrop-blur-2xl">
+              <form
+                onSubmit={handleSearchSubmit}
+                role="search"
+                className="bezel-inner flex flex-col gap-3 p-3 sm:flex-row sm:items-center"
+              >
+                <label className="sr-only" htmlFor="nav-search-input">
+                  Search the catalogue
+                </label>
+                <input
+                  id="nav-search-input"
+                  ref={searchInputRef}
+                  type="search"
+                  value={searchValue}
+                  onChange={(e) => setSearchValue(e.target.value)}
+                  placeholder="Search lamps, PS5 stands, patches, keychains…"
+                  className="field border-0 shadow-none font-display text-xl sm:text-2xl focus:shadow-none"
+                />
+                <button type="submit" className="btn shrink-0 self-end sm:self-auto">
+                  <span>Find pieces</span>
+                  <span className="btn-disc" aria-hidden="true">
+                    <ArrowUpRight className="h-4 w-4" strokeWidth={1.35} />
+                  </span>
+                </button>
+              </form>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Mobile Hamburger Drawer */}
       <AnimatePresence>
-        {mobileOpen && (
+        {menuOpen && (
           <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.25 }}
-            className="lg:hidden overflow-hidden border-t border-[var(--border-subtle)] bg-white"
+            id="mobile-menu"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.32, ease: AGENCY_EASE }}
+            className="on-dark pointer-events-auto fixed inset-0 z-30 overflow-y-auto bg-[#14110F]/92 px-5 pb-12 pt-24 backdrop-blur-3xl sm:px-8 lg:hidden"
           >
-            <nav className="px-4 py-5 space-y-2 max-h-[80vh] overflow-y-auto" aria-label="Mobile navigation">
-              {primaryNavigation.map((item) => {
-                const cat = item.categoryKey ? categoryConfigs[item.categoryKey] : null;
-                return (
-                  <div key={item.href} className="border-b border-[#252525]/6 pb-2 last:border-b-0">
-                    <Link
-                      href={item.href}
-                      className="block py-2 px-3 rounded-xl text-base font-semibold text-[#252525] hover:bg-[#FFF1F5] hover:text-[#923D62]"
+            <nav aria-label="Mobile" className="mx-auto max-w-2xl">
+              <ul className="space-y-2">
+                {primaryNavigation.map((item, idx) => {
+                  const cat = Object.values(categoryConfigs).find((c) => c.href === item.href);
+                  return (
+                    <motion.li
+                      key={item.href}
+                      initial={{ opacity: 0, y: 24 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: 12 }}
+                      transition={{
+                        duration: 0.5,
+                        delay: 0.05 + idx * 0.05,
+                        ease: AGENCY_EASE,
+                      }}
+                      className="rounded-3xl bg-white/[0.04] p-4 ring-1 ring-white/10"
                     >
-                      {item.label}
-                    </Link>
-                    {cat && (
-                      <div className="pl-4 mt-1 grid grid-cols-1 gap-1">
-                        {cat.subcategories.map((sub) => (
-                          <Link
-                            key={sub.slug}
-                            href={`/shop/?category=${cat.slug}&subcategory=${sub.slug}`}
-                            className="py-1.5 px-3 rounded-lg text-sm text-[#5E5459] hover:text-[#923D62] hover:bg-[#FFF1F5]/70"
-                          >
-                            {sub.name}
-                          </Link>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
+                      <Link
+                        href={item.href}
+                        onClick={closeAll}
+                        className="flex items-center justify-between gap-4"
+                      >
+                        <span className="font-display text-3xl leading-none text-paper">
+                          {item.label}
+                        </span>
+                        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-glow">
+                          <ArrowUpRight className="h-4 w-4" strokeWidth={1.35} aria-hidden="true" />
+                        </span>
+                      </Link>
+                      {cat && (
+                        <ul className="mt-3 flex flex-wrap gap-2">
+                          {cat.subcategories.map((sub) => (
+                            <li key={sub.slug}>
+                              <Link
+                                href={`/shop/?category=${cat.slug}&subcategory=${sub.slug}`}
+                                onClick={closeAll}
+                                className="inline-block rounded-full bg-white/[0.06] px-3 py-1.5 text-xs text-paper/80 transition-colors hover:bg-glow hover:text-ink"
+                              >
+                                {sub.name}
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </motion.li>
+                  );
+                })}
+              </ul>
 
-              <div className="pt-3 flex items-center justify-between px-3">
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: 0.35, ease: AGENCY_EASE }}
+                className="mt-8"
+              >
                 <a
                   href={siteConfig.social.instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 text-sm font-semibold text-[#923D62]"
+                  className="btn btn-glow w-full justify-between"
                 >
-                  <InstagramIcon className="w-4 h-4" />
-                  <span>{siteConfig.social.instagramHandle}</span>
+                  <span>{siteConfig.social.instagramHandle} on Instagram</span>
+                  <span className="btn-disc" aria-hidden="true">
+                    <ArrowUpRight className="h-4 w-4" strokeWidth={1.35} />
+                  </span>
                 </a>
-                <Link
-                  href="/shop/"
-                  className="px-4 py-2 rounded-full bg-[#923D62] text-white text-xs font-semibold"
-                >
-                  Shop All
-                </Link>
-              </div>
+              </motion.div>
             </nav>
           </motion.div>
         )}
