@@ -1,5 +1,25 @@
 prompt.md
 
+# Private LovyBee documents and internal working drafts
+*.doc
+*.docx
+*.pdf
+~$*
+TODO.md
+PRODUCTION-RUNBOOK.md
+UPLOAD-FILE.md
+
+# CAD and original design assets
+*.3mf
+*.stl
+*.blend
+*.step
+*.stp
+*.sldprt
+*.sldasm
+*.iges
+*.igs
+
 # Dependencies
 /node_modules
 /.pnp
@@ -19,13 +39,29 @@ next-env.d.ts
 
 # Local environment files (never commit secrets)
 .env
-.env*.local
+.env.*
+!.env.example
+
+# Credentials and private key material
+*.pem
+*.key
+*.p12
+*.pfx
+*.p8
+*.crt
+*.jks
+*.keystore
+credentials.json
+service-account*.json
 
 # Logs & OS / editor artifacts
 npm-debug.log*
 yarn-debug.log*
 pnpm-debug.log*
 *.log
+*.pid
+*.seed
+*.pid.lock
 .DS_Store
 Thumbs.db
 Desktop.ini
@@ -33,3 +69,7 @@ Desktop.ini
 !.vscode/extensions.json
 .idea/
 *.swp
+*.swo
+*.bak
+*.tmp
+*.temp

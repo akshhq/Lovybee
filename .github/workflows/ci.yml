@@ -3,12 +3,28 @@ name: CI — Validate & Static Build
 on:
   push:
     branches: [main, master]
+    paths-ignore:
+      - "**/*.md"
+      - "media files/**"
+      - "*.docx"
+      - "*.doc"
+      - "*.pdf"
+      - "*.3mf"
+      - "*.stl"
   pull_request:
     branches: [main, master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   validate:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     steps:
       - name: Checkout repository

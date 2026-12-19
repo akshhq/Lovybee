@@ -8,3 +8,9 @@
 *.jpeg binary
 *.ico binary
 *.woff2 binary
+*.doc binary
+*.docx binary
+*.pdf binary
+*.stl binary
+*.3mf binary
+*.blend binary

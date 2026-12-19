@@ -3,6 +3,14 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - "**/*.md"
+      - "media files/**"
+      - "*.docx"
+      - "*.doc"
+      - "*.pdf"
+      - "*.3mf"
+      - "*.stl"
   workflow_dispatch:
 
 permissions:
@@ -17,6 +25,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4

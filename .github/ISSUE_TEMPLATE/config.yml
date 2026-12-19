@@ -1,0 +1,6 @@
+blank_issues_enabled: false
+contact_links:
+  - name: LovyBee production runbook
+    url: https://github.com/akshhq/Lovybee/blob/main/PRODUCTION-RUNBOOK.md
+    about: Read launch, security, and deployment guidance before reporting production issues.
+

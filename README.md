@@ -1,5 +1,8 @@
 # Lovy Bee — Official Product Catalogue Website
 
+[![CI](https://github.com/akshhq/Lovybee/actions/workflows/ci.yml/badge.svg)](https://github.com/akshhq/Lovybee/actions/workflows/ci.yml)
+[![Deploy to GitHub Pages](https://github.com/akshhq/Lovybee/actions/workflows/deploy-github-pages.yml/badge.svg)](https://github.com/akshhq/Lovybee/actions/workflows/deploy-github-pages.yml)
+
 Official static commercial product catalogue for **Lovy Bee** (`@lovybee.co.in`), showcasing **3D Creations** (sculptural lamps, gaming stands, home décor, creator accessories) and **Beauty & Lifestyle** essentials (hydrocolloid acne patches, lip balm/eyeliner holder keychains, mini storage keychains) with direct marketplace redirection to **Amazon** and **Flipkart**.
 
 Built with Next.js App Router (`output: "export"`), TypeScript, Tailwind CSS and Motion, with self-hosted fonts—designed to run identically on **Hostinger shared hosting (`public_html/`)** and **Vercel** without any backend, database, or Node.js server in production.
