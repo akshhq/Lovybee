@@ -1,12 +1,13 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight } from "@/components/BrandIcons";
+import { ArrowRight } from "@/components/BrandIcons";
+import { ProductCard } from "@/components/ProductCard";
 import { HomeHero } from "@/components/HomeHero";
 import { collectionHref, collectionLabels, orderedCategories } from "@/config/categories";
 import { assetUrl } from "@/lib/assets";
 import { getVisibleProducts } from "@/lib/catalog";
 import { isProductPhoto } from "@/lib/productMedia";
 import { buildPageMetadata } from "@/lib/seo";
-import type { Product, SubcategorySlug } from "@/types/catalog";
+import type { SubcategorySlug } from "@/types/catalog";
 import styles from "./home.module.css";
 
 export const metadata = buildPageMetadata({
@@ -32,17 +33,6 @@ const shortcuts: { type: SubcategorySlug; id: string }[] = [
   { type: "home-decor", id: "lb-3d-007" },
 ];
 
-function Pick({ product }: { product: Product }) {
-  return (
-    <Link className={styles.pick} href={`/products/${product.slug}/`}>
-      <div>
-        <img src={assetUrl(product.featuredImage.src)} alt="" loading="lazy" />
-      </div>
-      <h3>{product.name} <ArrowUpRight /></h3>
-    </Link>
-  );
-}
-
 export default function HomePage() {
   const products = getVisibleProducts().filter((p) => isProductPhoto(p.featuredImage));
   const select = (ids: string[]) => ids.flatMap((id) => products.filter((p) => p.id === id));
@@ -67,7 +57,8 @@ export default function HomePage() {
 
       <div className={styles.content}>
         <section aria-labelledby="collections">
-          <h2 id="collections">Shop the two collections</h2>
+          <h2 id="collections">Discover Lovy Bee</h2>
+          <p className={styles.value}>Distinctive 3D creations for your space, and beauty essentials for everyday living.</p>
           <div className={styles.collections}>
             {orderedCategories.map((category) => (
               <Link key={category.slug} href={category.href} className={styles.collection}>
@@ -86,8 +77,8 @@ export default function HomePage() {
           <section aria-labelledby="featured">
             <h2 id="featured">Featured Picks</h2>
             <div className={styles.picks}>
-              {picks.map((p) => <Pick key={p.id} product={p} />)}
-            </div>
+              {picks.map((p) => <ProductCard key={p.id} product={p} />)}
+            </div><div className={styles.seeAll}><Link className="btn btn-line" href="/shop/">Explore all products <ArrowRight /></Link></div>
           </section>
         )}
 
@@ -109,7 +100,7 @@ export default function HomePage() {
           <section aria-labelledby="arrivals">
             <h2 id="arrivals">Fresh Arrivals</h2>
             <div className={styles.arrivals}>
-              {arrivals.map((p) => <Pick key={p.id} product={p} />)}
+              {arrivals.map((p) => <ProductCard key={p.id} product={p} />)}
             </div>
           </section>
         )}

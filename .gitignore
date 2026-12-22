@@ -93,3 +93,13 @@ Desktop.ini
 *.bak
 *.tmp
 *.temp
+
+# Original client media and private creative drafts (optimized WebP is tracked)
+/media files/
+/logo.jpg
+*.zip
+*.rar
+*.7z
+
+/docs/WOOCOMMERCE-PILOT.md
+/docs/SHOPIFY-PILOT.md

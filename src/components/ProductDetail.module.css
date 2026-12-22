@@ -182,3 +182,5 @@
   .thumbnails { gap: .35rem; }
   .thumbnails button { width: 44px; }
 }
+
+.photoNote{font-size:.82rem;color:var(--color-ink-soft);margin:.5rem 0 0;line-height:1.4;}

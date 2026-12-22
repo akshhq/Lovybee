@@ -12,4 +12,4 @@ Include a clear description, reproduction steps, affected URL or file, and relev
 
 ## Supported Scope
 
-The primary supported scope is the `main` branch and LovyBee's production static site. Repository secrets, Shopify/Razorpay/Shiprocket credentials, customer order data, private documents, CAD assets, and local environment files must never be committed to this repository.
+The primary supported scope is the `main` branch and LovyBee's production static site. Repository secrets, WooCommerce/Razorpay/Shiprocket credentials, customer order data, private documents, CAD assets, and local environment files must never be committed to this repository.

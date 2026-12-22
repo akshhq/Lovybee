@@ -135,11 +135,11 @@ function CatalogExplorerInner({
     : getVisibleProducts().length;
 
   return (
-    <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
+    <div className="grid gap-4 lg:grid-cols-12 lg:gap-10">
       <aside className="min-w-0 lg:col-span-3">
         <div className="lg:sticky lg:top-24">
           <div className="bezel-outer-sm">
-            <div className="bezel-inner-sm p-5 space-y-6 bg-[#FAF7F2]">
+            <div className="bezel-inner-sm p-3 sm:p-5 space-y-3 sm:space-y-6 bg-[#FAF7F2]">
               <div className="flex items-end gap-2.5">
                 <div className="min-w-0 flex-1">
                   <label htmlFor="catalog-search" className="label block mb-2 text-ink-soft">
@@ -296,7 +296,7 @@ function CatalogExplorerInner({
       </aside>
 
       <div className="min-w-0 lg:col-span-9">
-        <div className="mb-8 flex items-center justify-between gap-4 rounded-2xl bg-paper-deep/75 px-5 py-3.5 ring-1 ring-ink/[0.06]">
+        <div className="mb-4 flex items-center justify-between gap-4 rounded-2xl bg-paper-deep/75 px-5 py-3.5 ring-1 ring-ink/[0.06]">
           <p aria-live="polite" className="label text-ink">
             {results.length} {results.length === 1 ? "piece" : "pieces"}
           </p>
@@ -317,7 +317,7 @@ function CatalogExplorerInner({
         ) : (
           <div className="bezel-outer">
             <div className="bezel-inner p-8 sm:p-12 bg-paper-deep">
-              <p className="font-display text-3xl text-ink">Nothing matches that search.</p>
+              <h2 className="font-display text-3xl text-ink">Nothing matches that search.</h2>
               <p className="mt-3 max-w-md leading-relaxed text-ink-soft">
                 Try a simpler term like lamp, PS5, patches or keychain, or reset the active filters.
               </p>

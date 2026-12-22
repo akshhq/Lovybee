@@ -3,8 +3,7 @@
 import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { pilotSlug } from "@/lib/shopify";
-import { LampPurchase, SaveChoice } from "./Shopping";
+import { ProductPurchase, SaveChoice } from "./Shopping";
 import { categoryConfigs, collectionHref } from "@/config/categories";
 import { assetUrl } from "@/lib/assets";
 import { getProductNumber, getSubcategoryName } from "@/lib/catalog";
@@ -29,8 +28,8 @@ function VariantLink({ product, select }: {
 }) {
   const id = useSearchParams().get("variant") ?? product.variants?.[0]?.id;
   useEffect(() => {
-    if (id) select(id);
-  }, [id, select]);
+    if (id && product.variants?.some(v => v.id === id)) select(id);
+  }, [id, select, product.variants]);
   return null;
 }
 
@@ -54,7 +53,8 @@ export function ProductDetailView({ product, relatedProducts, frames }: ProductD
     />
   );
   const linkedImage = product.images[variant?.imageIndex ?? -1];
-  const initialPhoto = Math.max(0, images.indexOf(linkedImage));
+  const exactPhoto = !!linkedImage && isProductPhoto(linkedImage);
+  const initialPhoto = exactPhoto ? Math.max(0, images.indexOf(linkedImage)) : 0;
 
   const gallery = (
     <ProductGallery
@@ -84,7 +84,7 @@ export function ProductDetailView({ product, relatedProducts, frames }: ProductD
         </header>
 
         <div className={styles.media}>
-          {photos.length > 0 ? gallery : (
+          {photos.length > 0 ? <>{gallery}{variant && !exactPhoto && <p className={styles.photoNote}>Representative product photo. Selected finish: {variant.name}.</p>}</> : (
             <details className={styles.artwork} onToggle={(event) => setArtworkOpen(event.currentTarget.open)}>
               <summary>View product artwork</summary>
               {artworkOpen && images.length > 0 && gallery}
@@ -130,9 +130,7 @@ export function ProductDetailView({ product, relatedProducts, frames }: ProductD
           ) : null}
 
           <div className={styles.purchase}>
-            {product.slug === pilotSlug && variant
-              ? <LampPurchase key={variant.id} option={variant.id} fallback={fallback} />
-              : fallback}
+            <ProductPurchase key={variant?.id ?? product.slug} slug={product.slug} option={variant?.id ?? ""} fallback={fallback} />
             <SaveChoice slug={product.slug} option={variant?.id ?? ""} />
           </div>
         </div>

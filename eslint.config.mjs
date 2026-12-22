@@ -5,7 +5,7 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
-  globalIgnores([".next/**", "out/**", "scripts/**", ".test-dist/**"]),
+  globalIgnores([".next/**", "out/**", "scripts/**", ".test-dist/**", "private/**", "media files/**"]),
   {
     rules: {
       // Static export with unoptimized pre-converted WebP images intentionally uses standard <img>

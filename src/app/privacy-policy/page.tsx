@@ -29,7 +29,7 @@ export default function PrivacyPolicyPage() {
             <p>
               This browser stores your saved product choices and cart quantities. Remove items
               individually or clear site data to erase them. These lists do not sync across devices.
-              Where online ordering is enabled, Shopify receives product requests and selected
+              Where online ordering is enabled, WooCommerce receives product requests and selected
               variants and quantities to check prices and availability. You enter contact, delivery
               and payment details at hosted checkout. This catalogue does not store card details.
             </p>

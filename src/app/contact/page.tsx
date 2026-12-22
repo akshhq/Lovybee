@@ -58,12 +58,12 @@ export default function ContactPage() {
   ];
 
   return (
-    <div className="mx-auto max-w-[88rem] px-4 pb-24 pt-8 sm:px-8">
+    <div className="mx-auto max-w-[88rem] px-4 pb-14 pt-5 sm:px-8">
       <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Contact" }]} />
 
-      <header className="mb-14 mt-10">
+      <header className="mb-8 mt-5">
         <span className="eyebrow-pill">Get in touch</span>
-        <h1 className="mt-5 text-[clamp(3rem,8vw,6.25rem)] leading-[0.9] tracking-[-0.03em]">
+        <h1 className="mt-5 text-[clamp(2.25rem,6vw,4.5rem)] leading-[0.9] tracking-[-0.03em]">
           Ask us <span className="layered">anything</span>
         </h1>
         <p className="mt-6 max-w-xl text-[1.1rem] leading-relaxed text-ink-soft">

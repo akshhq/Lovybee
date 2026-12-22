@@ -6,8 +6,8 @@ import { siteConfig } from "@/config/site";
 export function Footer() {
   return (
     <footer className="lamp-room on-dark relative overflow-hidden rounded-t-[2.25rem]">
-      <div className="mx-auto max-w-[88rem] px-5 pt-20 sm:px-8 lg:pt-24">
-        <div className="grid gap-12 lg:grid-cols-12">
+      <div className="mx-auto max-w-[88rem] px-5 pt-12 sm:px-8 lg:pt-16">
+        <div className="grid gap-8 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <p className="font-display text-3xl leading-tight text-paper sm:text-4xl">
               Little things.
@@ -32,7 +32,7 @@ export function Footer() {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-10 sm:grid-cols-3 lg:col-span-8">
+          <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:col-span-8">
             {footerShelves.map((shelf) => (
               <nav key={shelf.href} aria-label={shelf.label}>
                 <h2 className="label text-glow">
@@ -73,7 +73,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="label mt-16 flex flex-col gap-3 border-t border-white/10 pt-6 text-paper/60 sm:flex-row sm:justify-between">
+        <div className="label mt-10 flex flex-col gap-3 border-t border-white/10 pt-6 text-paper/60 sm:flex-row sm:justify-between">
           <p>
             © {siteConfig.copyrightYear} {siteConfig.brand.name}
           </p>
@@ -83,7 +83,7 @@ export function Footer() {
 
       <p
         aria-hidden="true"
-        className="layered layered-blush pointer-events-none mt-8 select-none whitespace-nowrap text-center font-display text-[21vw] leading-[0.78] tracking-[-0.04em] opacity-85"
+        className="layered layered-blush pointer-events-none mt-6 select-none whitespace-nowrap text-center font-display text-[clamp(3rem,12vw,10rem)] leading-[0.78] tracking-[-0.04em] opacity-85"
         style={{ marginBottom: "-0.1em" }}
       >
         Lovy Bee

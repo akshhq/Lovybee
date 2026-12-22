@@ -53,6 +53,7 @@ function ListingContent({ categorySlug, selected }: Props & { selected?: string 
         <p role="status" className={styles.count}>
           {current.label} · {results.length} {results.length === 1 ? "product" : "products"}
         </p>
+        <h2 className="sr-only">Products</h2>
         <div className={styles.grid}>
           {results.map((product) => <ProductCard key={product.id} product={product} />)}
         </div>

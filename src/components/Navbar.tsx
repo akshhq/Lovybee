@@ -9,7 +9,7 @@ import { categoryConfigs, collectionHref } from "@/config/categories";
 import { primaryNavigation } from "@/config/navigation";
 import { siteConfig } from "@/config/site";
 import { assetUrl } from "@/lib/assets";
-import { ShoppingNav } from "./Shopping";
+import { ShoppingNav, AccountNav } from "./Shopping";
 
 interface OverlayState {
   path: string;
@@ -136,6 +136,7 @@ export function Navbar() {
           </a>
 
           <ShoppingNav onOpen={closeAll} />
+          <AccountNav />
           <button
             type="button"
             onClick={toggleMenu}

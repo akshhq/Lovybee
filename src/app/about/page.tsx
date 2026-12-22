@@ -24,8 +24,8 @@ export default function AboutPage() {
         <div className="mt-10 grid items-center gap-12 lg:grid-cols-12">
           <div className="min-w-0 lg:col-span-7">
             <span className="eyebrow-pill">About Lovy Bee</span>
-            <h1 className="mt-5 text-[clamp(2.7rem,6.6vw,5.75rem)] leading-[0.93] tracking-[-0.03em]">
-              Lamps on one shelf, <span className="layered">lip balm</span> holders on the other.
+            <h1 className="mt-5 text-[clamp(2.3rem,5.4vw,4.7rem)] leading-[0.93] tracking-[-0.03em]">
+              Thoughtfully made. <span className="layered">Lovely</span> by design.
             </h1>
             <div className="mt-8 max-w-2xl space-y-5 text-[1.08rem] leading-relaxed text-ink-soft">
               <p>
@@ -79,7 +79,7 @@ export default function AboutPage() {
               <Reveal key={cat.slug}>
                 <div className={is3D ? "bezel-outer-dark h-full" : "bezel-outer h-full"}>
                   <div
-                    className={`flex h-full flex-col justify-between p-8 sm:p-12 ${
+                    className={`flex h-full flex-col justify-between p-6 sm:p-10 ${
                       is3D
                         ? "lamp-room on-dark bezel-inner-dark"
                         : "blush-room bezel-inner"
@@ -117,7 +117,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-[88rem] px-4 py-24 sm:px-8">
+      <section className="mx-auto max-w-[88rem] px-4 py-12 sm:px-8">
         <Reveal>
           <div className="grid items-center gap-8 lg:grid-cols-12">
             <h2 className="text-4xl leading-tight sm:text-5xl lg:col-span-7">

@@ -51,8 +51,8 @@ jobs:
       - name: Build static export
         env:
           NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL || 'https://lovybee.co.in' }}
-          NEXT_PUBLIC_CONTACT_FORM_ENDPOINT: ${{ vars.NEXT_PUBLIC_CONTACT_FORM_ENDPOINT || '' }}
-        run: npm run build
+          NEXT_PUBLIC_CONTACT_FORM_ENDPOINT: ""
+        run: npm run build:release
 
       - name: Verify static export artifacts
         run: |
@@ -65,5 +65,4 @@ jobs:
           test -f out/404.html
           test -f out/sitemap.xml
           test -f out/robots.txt
-          test ! -e out/.htaccess
           node scripts/verify-static.mjs

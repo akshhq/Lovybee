@@ -15,7 +15,7 @@ export function Breadcrumbs({ items }: { items: BreadcrumbItem[] }) {
             <li key={`${item.label}-${idx}`} className="flex min-w-0 items-center gap-2">
               {idx > 0 && <span aria-hidden="true">/</span>}
               {item.href && !isLast ? (
-                <Link href={item.href} className="underline decoration-1 underline-offset-4 hover:opacity-70">
+                <Link href={item.href} className="inline-flex min-h-8 items-center underline decoration-1 underline-offset-4 hover:opacity-70">
                   {item.label}
                 </Link>
               ) : (

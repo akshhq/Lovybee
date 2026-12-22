@@ -268,10 +268,10 @@
 .grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 36px clamp(14px, 1.6vw, 24px);
+  gap: 24px clamp(14px, 1.6vw, 24px);
 }
 
-.grid article:not(:has(img)) { background: var(--tint); padding: 8px 16px 24px; }
+
 .grid article h3 { color: var(--ink); text-wrap: pretty; }
 .grid article a:hover { color: var(--strong); }
 .grid img[src*="motorsport-wall-clock"] { object-position: center bottom; }
@@ -291,9 +291,19 @@
 @media (max-width: 560px) {
   .grid { gap: 26px 12px; }
   .grid article { overflow-wrap: anywhere; }
-  .grid article:not(:has(img)) { padding: 0 8px 16px; border-radius: 14px; }
+
   .grid article h3 { font-size: 1rem; }
   .grid article h3 svg { display: none; }
   .grid article span { letter-spacing: normal; }
   .grid article > div > div { flex-wrap: wrap; }
 }
+/* Carry the same light-canvas motif into both full collection listings. */
+.listing {
+  background-color: var(--paper);
+  background-image: var(--paper-contours);
+  background-repeat: repeat;
+  background-size: 420px 420px;
+}
+@media(max-width:640px) { .listing { background-size:350px 350px; } }
+
+@media(min-width:981px){.stage{padding-block:clamp(24px,3vw,42px) 20px;}}

@@ -27,21 +27,22 @@ export function ContactForm() {
   const [statusMessage, setStatusMessage] = useState("");
 
   const endpoint = siteConfig.contact.formEndpoint.trim();
-  const formEnabled = Boolean(endpoint);
+  let formEnabled = false;
+  try { const url = new URL(endpoint); formEnabled = url.protocol === "https:" && !url.username && !url.password && !url.hash; } catch {}
 
   const validate = (): boolean => {
     const nextErrors: Partial<Record<keyof FormState, string>> = {};
 
-    if (form.fullName.trim().length < 2) {
+    if (form.fullName.trim().length < 2 || form.fullName.length > 120) {
       nextErrors.fullName = "Please enter your full name.";
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+    if (form.email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
       nextErrors.email = "Please enter a valid email address.";
     }
     if (form.phone.trim() && !/^[+\d\s()-]{7,18}$/.test(form.phone.trim())) {
       nextErrors.phone = "Please enter a valid phone number or leave it blank.";
     }
-    if (form.message.trim().length < 10) {
+    if (form.message.trim().length < 10 || form.message.length > 3000) {
       nextErrors.message = "Please enter a message of at least 10 characters.";
     }
 
@@ -60,6 +61,9 @@ export function ContactForm() {
     try {
       const response = await fetch(endpoint, {
         method: "POST",
+        credentials: "omit",
+        redirect: "error",
+        signal: AbortSignal.timeout(15000),
         headers: {
           "Content-Type": "application/json",
           Accept: "application/json",
@@ -128,7 +132,7 @@ export function ContactForm() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} noValidate className="space-y-6">
+        {formEnabled && <form onSubmit={handleSubmit} noValidate className="space-y-6">
           <div className="grid gap-6 sm:grid-cols-2">
             <div>
               <label htmlFor="fullName" className="label mb-2 block text-ink-soft">
@@ -139,6 +143,7 @@ export function ContactForm() {
                 name="fullName"
                 type="text"
                 required
+                maxLength={120}
                 autoComplete="name"
                 disabled={!formEnabled}
                 value={form.fullName}
@@ -157,6 +162,7 @@ export function ContactForm() {
                 name="email"
                 type="email"
                 required
+                maxLength={254}
                 autoComplete="email"
                 disabled={!formEnabled}
                 value={form.email}
@@ -214,6 +220,7 @@ export function ContactForm() {
               id="message"
               name="message"
               rows={4}
+              maxLength={3000}
               required
               disabled={!formEnabled}
               value={form.message}
@@ -240,7 +247,7 @@ export function ContactForm() {
               <ArrowRight className="h-4 w-4" strokeWidth={1.35} />
             </span>
           </button>
-        </form>
+        </form>}
       </div>
     </div>
   );

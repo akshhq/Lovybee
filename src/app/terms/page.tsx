@@ -28,7 +28,7 @@ export default function TermsPage() {
               1. Product selection and ordering
             </h2>
             <p>
-              Saving an item does not reserve stock. Where online ordering is available, Shopify
+              Saving an item does not reserve stock. Where online ordering is available, WooCommerce
               checks availability and confirms the final amount at checkout. For tracking, use the
               private order status link in your confirmation email. Contact Lovy Bee if you need help.
             </p>

@@ -1,0 +1,27 @@
+/private/
+/media files/
+/logo.jpg
+/PRODUCTION-RUNBOOK.md
+/UPLOAD-FILE.md
+/TODO.md
+*.doc
+*.docx
+*.pdf
+*.zip
+*.rar
+*.7z
+.env
+.env.*
+!.env.example
+.next/
+out/
+node_modules/
+.test-dist/
+*.glb
+*.gltf
+*.stl
+*.3mf
+*.step
+*.blend
+*.pem
+*.key

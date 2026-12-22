@@ -1,0 +1,115 @@
+import { getProductBySlug } from "./catalog";
+
+export type Pick = { slug: string; option: string };
+export type Line = Pick & { quantity: number };
+export type Money = { paise: number };
+type Mapping = { id: number; parentId: number; sku: string };
+export type WooSettings = { origin: string; mapping: Record<string, Mapping> };
+export type Offer = { price: Money; available: boolean; id: number; max: number };
+export type Quote = { subtotal: Money; fingerprint: string; offers: Record<string, Offer>; checkoutUrl?: string };
+export const keyFor = (p: Pick) => p.slug + "|" + p.option;
+export function validPick(p: Pick): boolean {
+  if (!p || typeof p.slug !== "string" || typeof p.option !== "string") return false;
+  const product = getProductBySlug(p.slug);
+  return !!product && (product.variants?.length
+    ? product.variants.some(v => v.id === p.option) : p.option === "");
+}
+export function validQuantity(n: number) { return Number.isSafeInteger(n) && n >= 1 && n <= 99; }
+function validId(n: number) { return Number.isSafeInteger(n) && n > 0 && n <= 2147483647; }
+export function testStore(mode: string|undefined, origin: string|undefined, json: string|undefined): WooSettings|null {
+  if (mode !== "test-checkout-link" || !origin || !json) return null;
+  try {
+    const u=new URL(origin);
+    // Only an explicitly designated staging hostname, no paths, credentials, ports or production domain.
+    if (u.protocol!=="https:" || !/^(test|staging)\.[a-z0-9.-]+\.[a-z]{2,}$/.test(u.hostname)
+      || u.origin!==origin || u.username||u.password||u.port) return null;
+    const raw=JSON.parse(json);
+    if (!raw || Array.isArray(raw) || typeof raw!=="object") return null;
+    const mapping: Record<string,Mapping> = Object.create(null), ids=new Set<number>(), skus=new Set<string>();
+    for(const [key,value] of Object.entries(raw)) {
+      const [slug,option,extra]=key.split("|");
+      const m=value as Mapping;
+      if(extra!==undefined || !validPick({slug,option}) || !m || !validId(m.id)||!validId(m.parentId)
+        || typeof m.sku!=="string" || !/^[a-zA-Z0-9._-]{1,80}$/.test(m.sku)
+        || ids.has(m.id)||skus.has(m.sku) || (!!option && m.parentId===m.id) || (!option && m.parentId!==m.id))return null;
+      ids.add(m.id);skus.add(m.sku);mapping[key]=m;
+    }
+    if(!Object.keys(mapping).length || Object.keys(mapping).length>200)return null;
+    return {origin,mapping};
+  } catch {return null;}
+}
+export const store = testStore(process.env.NEXT_PUBLIC_WOO_MODE,process.env.NEXT_PUBLIC_WOO_TEST_ORIGIN,process.env.NEXT_PUBLIC_WOO_TEST_MAP);
+export function money(m:Money) {
+  if(!Number.isSafeInteger(m.paise)||m.paise<0)throw Error("Invalid price");
+  return new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR"}).format(m.paise/100);
+}
+type ProductResponse = {
+  id:number; parent:number; sku:string; slug:string; type:string; is_purchasable:boolean; is_in_stock:boolean; is_on_backorder?:boolean;
+  variations?:{id:number;attributes:{name:string;value:string}[]}[];
+  is_password_protected:boolean; low_stock_remaining?:number|null; sold_individually?:boolean;
+  add_to_cart?:{ maximum?:number; minimum?:number; multiple_of?:number };
+  prices:{price:string;currency_code:string;currency_minor_unit:number};
+  _links?:{up?:{href:string}[]};
+};
+async function get<T>(shop:WooSettings,path:string):Promise<T> {
+  const r=await fetch(shop.origin+"/wp-json/wc/store/v1/"+path,{method:"GET",cache:"no-store",credentials:"omit",redirect:"error",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(12000),headers:{Accept:"application/json"}});
+  if(!r.ok)throw Error("Store unavailable");
+  return r.json();
+}
+function parseOffer(shop:WooSettings,p:Pick,m:Mapping,item:ProductResponse):Offer {
+  if(!item||item.id!==m.id||item.sku!==m.sku || item.is_password_protected!==false
+    || typeof item.is_purchasable!=="boolean"||typeof item.is_in_stock!=="boolean"
+    ||item.prices?.currency_code!=="INR"||item.prices.currency_minor_unit!==2
+    ||typeof item.prices.price!=="string"||!/^\d{1,12}$/.test(item.prices.price)) throw Error("Product mismatch");
+  if(p.option) {
+    if(item.type!=="variation"||item.parent!==m.parentId) throw Error("Variation parent mismatch");
+  }else if(item.type!=="simple"||item.parent!==0||item.slug!==p.slug)throw Error("Product mismatch");
+  const price={paise:Number(item.prices.price)};
+  // Restrict the pilot to ordinary integer quantities. WooCommerce still validates limits at its checkout.
+  const min=item.add_to_cart?.minimum ?? 1, multiple=item.add_to_cart?.multiple_of ?? 1;
+  const stock=item.low_stock_remaining, reportedMax=item.add_to_cart?.maximum;
+  if(stock!==null&&stock!==undefined&&(!Number.isSafeInteger(stock)||stock<0))throw Error("Invalid stock");
+  if(reportedMax!==undefined&&(!Number.isSafeInteger(reportedMax)||reportedMax < -1))throw Error("Invalid quantity limit");
+  const max=Math.min(99,item.sold_individually?1:99,stock??99,reportedMax===undefined||reportedMax<0?99:reportedMax);
+  return {id:m.id,price,max,available:item.is_purchasable&&item.is_in_stock&&item.is_on_backorder!==true&&max>=1&&min===1&&multiple===1};
+}
+export async function readOffer(shop:WooSettings,p:Pick):Promise<Offer|undefined>{
+  if(!validPick(p))throw Error("Invalid selection");
+  const m=shop.mapping[keyFor(p)];if(!m)return undefined;
+  if(p.option){
+    const parent=await get<ProductResponse>(shop,"products/"+m.parentId);
+    if(parent.id!==m.parentId||parent.slug!==p.slug||parent.type!=="variable"||parent.is_password_protected!==false)throw Error("Parent mismatch");
+    const chosen=getProductBySlug(p.slug)?.variants?.find(v=>v.id===p.option);
+    const match=parent.variations?.find(v=>v.id===m.id);
+    if(!chosen||!match?.attributes?.some(a=>typeof a.value==="string"&&a.value.trim().toLowerCase()===chosen.name.trim().toLowerCase()))throw Error("Variation option mismatch");
+    const query=new URLSearchParams({type:"variation",parent:String(m.parentId),include:String(m.id)});
+    const items=await get<ProductResponse[]>(shop,"products?"+query.toString());
+    if(!Array.isArray(items)||items.length!==1)throw Error("Variation unavailable");
+    return parseOffer(shop,p,m,items[0]);
+  }
+  return parseOffer(shop,p,m,await get<ProductResponse>(shop,"products/"+m.id));
+}
+export async function quoteCart(shop:WooSettings,lines:Line[],checkout=false):Promise<Quote> {
+  if(!lines.length||lines.length>40||new Set(lines.map(keyFor)).size!==lines.length
+    ||lines.some(l=>!validPick(l)||!validQuantity(l.quantity)||!shop.mapping[keyFor(l)]))throw Error("Invalid cart");
+  const resolved:{l:Line;offer:Offer|undefined}[]=[];
+  for(let i=0;i<lines.length;i+=4)resolved.push(...await Promise.all(lines.slice(i,i+4).map(async l=>({l,offer:await readOffer(shop,l)}))));
+  const offers:Record<string,Offer>=Object.create(null);
+  let paise=0;
+  for(const {l,offer} of resolved){
+    if(!offer?.available||l.quantity>offer.max)throw Error("Unavailable item or quantity");
+    paise+=offer.price.paise*l.quantity;
+    if(!Number.isSafeInteger(paise))throw Error("Invalid total");
+    offers[keyFor(l)]=offer;
+  }
+  const fingerprint=resolved.map(({l,offer})=>keyFor(l)+":"+offer!.id+":"+l.quantity+":"+offer!.price.paise).sort().join(",");
+  const result:Quote={subtotal:{paise},fingerprint,offers};
+  if(checkout){
+    // Official WooCommerce shareable checkout link; no prices, tokens, private IDs or customer details.
+    const url=new URL("/checkout-link/",shop.origin);
+    url.searchParams.set("products",resolved.map(({l,offer})=>offer!.id+":"+l.quantity).join(","));
+    result.checkoutUrl=url.href;
+  }
+  return result;
+}
+export function accountLink(shop:WooSettings){return new URL("/my-account/",shop.origin).href;}
