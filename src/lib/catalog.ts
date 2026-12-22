@@ -135,12 +135,6 @@ export function hasMarketplaceUrl(product: Product): {
   };
 }
 
-/** Stable catalogue number (1-based) used on plates, the index and spec sheets. */
-export function getProductNumber(product: Product): string {
-  const index = getVisibleProducts().findIndex((item) => item.id === product.id);
-  return String(index + 1).padStart(2, "0");
-}
-
 export function countByCategory(category: PrimaryCategorySlug): number {
   return getVisibleProducts().filter((p) => p.category === category).length;
 }

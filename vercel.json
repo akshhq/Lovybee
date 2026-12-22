@@ -49,5 +49,39 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/beauty-lifestyle/collection/",
+      "has": [
+        {
+          "type": "query",
+          "key": "subcategory",
+          "value": "keychains"
+        }
+      ],
+      "destination": "/lifestyle/collection/",
+      "permanent": true
+    },
+    {
+      "source": "/3d-creations/",
+      "destination": "/lifestyle/",
+      "permanent": true
+    },
+    {
+      "source": "/3d-creations/collection/",
+      "destination": "/lifestyle/collection/",
+      "permanent": true
+    },
+    {
+      "source": "/beauty-lifestyle/",
+      "destination": "/skin-care-beauty/",
+      "permanent": true
+    },
+    {
+      "source": "/beauty-lifestyle/collection/",
+      "destination": "/skin-care-beauty/collection/",
+      "permanent": true
+    }
   ]
 }

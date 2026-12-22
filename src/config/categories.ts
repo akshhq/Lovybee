@@ -15,84 +15,92 @@ export const collectionLabels: Record<SubcategorySlug, string> = {
 };
 
 export const categoryConfigs: Record<PrimaryCategorySlug, CategoryConfig> = {
-  "3d-creations": {
-    slug: "3d-creations",
-    name: "3D Creations",
+  "lifestyle": {
+    slug: "lifestyle",
+    name: "Lifestyle",
     theme: "3d",
-    eyebrow: "Shelf 01",
-    headline: "Lamps, controller stands and desk pieces.",
+    eyebrow: "Collection",
+    headline: "Thoughtful pieces for everyday living.",
     shortDescription:
-      "3D-printed table lamps, PlayStation controller stands, a wall clock and a few small tools.",
+      "3D-printed lamps, controller stands, decorative pieces, creator accessories and everyday keychains.",
     editorialDescription:
-      "Three table lamps with relief or ribbed shades that show their pattern when lit, three controller stands, a motorsport wall clock, a mic flag for creators and a clip for a hookah hose.",
+      "Explore sculptural lighting, gaming and desk accessories, home decor, creator tools and mini storage keychains.",
     coverImage: "/images/products/3d-creations/lamps-lighting/mountain-peak-lamp-02.webp",
     coverAlt: "Mountain Peak lamp glowing on a wooden table",
-    href: "/3d-creations/",
+    href: "/lifestyle/",
     subcategories: [
       {
         slug: "lamps-lighting",
         name: "Lamps & Lighting",
-        category: "3d-creations",
+        category: "lifestyle",
         description: "Translucent table lamps with leaf, mountain and spiral textures.",
       },
       {
         slug: "gaming-accessories",
         name: "Gaming Accessories",
-        category: "3d-creations",
+        category: "lifestyle",
         description: "Desk stands for PS5 and other PlayStation controllers.",
       },
       {
         slug: "home-decor",
         name: "Home Décor",
-        category: "3d-creations",
+        category: "lifestyle",
         description: "A motorsport silhouette wall clock.",
       },
       {
         slug: "functional-accessories",
         name: "Functional Accessories",
-        category: "3d-creations",
+        category: "lifestyle",
         description: "A mic flag for creators and a hose clip for hookahs.",
+      },
+      {
+        slug: "keychains",
+        name: "Keychains",
+        category: "lifestyle",
+        description: "Embossed screw-top mini jars in Lavender, Hot Pink & Crimson Red.",
       },
     ],
   },
-  "beauty-lifestyle": {
-    slug: "beauty-lifestyle",
-    name: "Beauty & Lifestyle",
+  "skin-care-beauty": {
+    slug: "skin-care-beauty",
+    name: "Skin care & Beauty",
     theme: "beauty",
-    eyebrow: "Shelf 02",
-    headline: "Acne patches, and small things for your bag.",
+    eyebrow: "Collection",
+    headline: "Everyday skincare and beauty essentials.",
     shortDescription:
-      "Hydrocolloid acne patches, plus keychain holders for lip balm, eyeliner and small items.",
+      "Hydrocolloid acne patches and dedicated beauty accessories, including lip balm and eyeliner holders.",
     editorialDescription:
-      "Two acne patch packs with 36 patches each in 10 mm and 12 mm sizes, twist-lock keychain tubes for lip balm or eyeliner, and mini screw-top jars that clip onto a bag.",
+      "Discover hydrocolloid spot covers in invisible circle and star-and-heart shapes, plus convenient holders for lip balm and eyeliner.",
     coverImage:
-      "/images/products/beauty-lifestyle/mini-storage-keychains/butterfly-mini-storage-keychain-lavender.webp",
-    coverAlt: "Lavender butterfly mini storage jar keychain with its lid open",
-    href: "/beauty-lifestyle/",
+      "/images/products/beauty-lifestyle/acne-patches/acne-patches-invisible-box.webp",
+    coverAlt: "Lovy Bee Invisible Circle Acne Patches box",
+    href: "/skin-care-beauty/",
     subcategories: [
       {
         slug: "acne-patches",
         name: "Acne & Pimple Patches",
-        category: "beauty-lifestyle",
+        category: "skin-care-beauty",
         description: "36-patch packs: Star & Heart, or Invisible Circle.",
       },
       {
         slug: "lip-balm-eyeliner-holders",
         name: "Lip Balm & Eyeliner Holders",
-        category: "beauty-lifestyle",
+        category: "skin-care-beauty",
         description: "Twist-lock PETG tubes on a keychain.",
-      },
-      {
-        slug: "keychains",
-        name: "Keychains",
-        category: "beauty-lifestyle",
-        description: "Embossed screw-top mini jars in Lavender, Hot Pink & Crimson Red.",
       },
     ],
   },
 };
 
 export const orderedCategories: CategoryConfig[] = [
-  categoryConfigs["3d-creations"],
-  categoryConfigs["beauty-lifestyle"],
+  categoryConfigs["skin-care-beauty"],
+  categoryConfigs["lifestyle"],
 ];
+
+/** Translate pre-rename catalogue links without changing product or variant IDs. */
+export function resolveCategoryFilter(value: string | null, type: string | null): PrimaryCategorySlug | "all" {
+  if (value === "lifestyle" || value === "3d-creations") return "lifestyle";
+  if (value === "skin-care-beauty") return "skin-care-beauty";
+  if (value === "beauty-lifestyle") return type === "keychains" ? "lifestyle" : type ? "skin-care-beauty" : "all";
+  return "all";
+}

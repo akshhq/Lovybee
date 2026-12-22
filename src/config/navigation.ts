@@ -1,4 +1,4 @@
-import { categoryConfigs, collectionHref } from "./categories";
+import { orderedCategories, collectionHref } from "./categories";
 
 export interface NavItem {
   label: string;
@@ -7,8 +7,7 @@ export interface NavItem {
 
 export const primaryNavigation: NavItem[] = [
   { label: "All pieces", href: "/shop/" },
-  { label: "3D Creations", href: "/3d-creations/" },
-  { label: "Beauty & Lifestyle", href: "/beauty-lifestyle/" },
+  ...orderedCategories.map(cat => ({ label: cat.name, href: cat.href })),
   { label: "About", href: "/about/" },
   { label: "Contact", href: "/contact/" },
 ];
@@ -21,8 +20,7 @@ export const footerPageLinks = [
   { label: "Terms of Use", href: "/terms/" },
 ];
 
-export const footerShelves = (["3d-creations", "beauty-lifestyle"] as const).map((key) => {
-  const cat = categoryConfigs[key];
+export const footerShelves = orderedCategories.map((cat) => {
   return {
     label: cat.name,
     href: cat.href,

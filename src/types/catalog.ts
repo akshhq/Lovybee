@@ -1,4 +1,4 @@
-export type PrimaryCategorySlug = "3d-creations" | "beauty-lifestyle";
+export type PrimaryCategorySlug = "lifestyle" | "skin-care-beauty";
 
 export type ThemeVariant = "brand" | "3d" | "beauty";
 

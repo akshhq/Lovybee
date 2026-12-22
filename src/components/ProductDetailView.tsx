@@ -6,7 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { ProductPurchase, SaveChoice } from "./Shopping";
 import { categoryConfigs, collectionHref } from "@/config/categories";
 import { assetUrl } from "@/lib/assets";
-import { getProductNumber, getSubcategoryName } from "@/lib/catalog";
+import { getSubcategoryName } from "@/lib/catalog";
 import { galleryImages, isProductPhoto } from "@/lib/productMedia";
 import type { Product } from "@/types/catalog";
 import { ArrowRight } from "./BrandIcons";
@@ -36,7 +36,7 @@ function VariantLink({ product, select }: {
 export function ProductDetailView({ product, relatedProducts, frames }: ProductDetailViewProps) {
   const category = categoryConfigs[product.category];
   const type = getSubcategoryName(product.subcategory);
-  const is3D = product.category === "3d-creations";
+  const is3D = product.category === "lifestyle" && /^lb-3d-/.test(product.id);
   const [photo, setPhoto] = useState<{ option?: string; index: number }>();
   const [artworkOpen, setArtworkOpen] = useState(false);
   const [choice, setChoice] = useState(product.variants?.[0]?.id);
@@ -79,7 +79,7 @@ export function ProductDetailView({ product, relatedProducts, frames }: ProductD
 
       <section className={styles.intro}>
         <header className={styles.heading}>
-          <p className="label">No. {getProductNumber(product)} &nbsp; / &nbsp; {type}</p>
+          <p className="label">{type}</p>
           <h1>{product.name}</h1>
         </header>
 

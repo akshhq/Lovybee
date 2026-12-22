@@ -55,11 +55,11 @@ test("catalog returns visible products and non-empty featured subset", () => {
 
 test("filterProducts supports category, subcategory, search query, and sorting", () => {
   const lamps = filterProducts({
-    category: "3d-creations",
+    category: "lifestyle",
     subcategory: "lamps-lighting",
   });
   assert.equal(lamps.length, 3);
-  assert.ok(lamps.every((p) => p.category === "3d-creations" && p.subcategory === "lamps-lighting"));
+  assert.ok(lamps.every((p) => p.category === "lifestyle" && p.subcategory === "lamps-lighting"));
 
   const acneSearch = filterProducts({ query: "hydrocolloid" });
   assert.equal(acneSearch.length, 2);
@@ -79,10 +79,10 @@ test("getProductBySlug and getRelatedProducts work for valid slugs", () => {
 });
 
 test("getActiveSubcategories only returns subcategories with visible products", () => {
-  const beautySubs = getActiveSubcategories("beauty-lifestyle");
+  const beautySubs = getActiveSubcategories("skin-care-beauty");
   assert.deepEqual(
     beautySubs.map((s) => s.slug),
-    ["acne-patches", "lip-balm-eyeliner-holders", "keychains"]
+    ["acne-patches", "lip-balm-eyeliner-holders"]
   );
 });
 
@@ -122,4 +122,12 @@ test("campaign artwork and collages stay out of primary photos", () => {
   assert.ok(spiral);
   assert.ok(isProductPhoto(spiral.featuredImage));
   assert.equal(isProductPhoto(spiral.images[1]), false);
+});
+
+test("new categories classify every product once, with general storage in Lifestyle", () => {
+  assert.deepEqual(orderedCategories.map(c=>c.name), ["Skin care & Beauty","Lifestyle"]);
+  assert.equal(filterProducts({category:"skin-care-beauty"}).length,4);
+  assert.equal(filterProducts({category:"lifestyle"}).length,10);
+  assert.equal(getProductBySlug("embossed-mini-storage-keychain")?.category,"lifestyle");
+  assert.equal(getProductBySlug("butterfly-lip-balm-eyeliner-holder-keychain")?.category,"skin-care-beauty");
 });

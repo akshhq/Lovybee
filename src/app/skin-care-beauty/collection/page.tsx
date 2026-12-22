@@ -2,7 +2,7 @@ import { CollectionListing } from "@/components/CollectionListing";
 import { categoryConfigs, collectionHref } from "@/config/categories";
 import { buildPageMetadata } from "@/lib/seo";
 
-const category = categoryConfigs["beauty-lifestyle"];
+const category = categoryConfigs["skin-care-beauty"];
 
 export const metadata = buildPageMetadata({
   title: `${category.name} Collection`,

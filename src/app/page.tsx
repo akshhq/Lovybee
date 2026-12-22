@@ -11,12 +11,12 @@ import type { SubcategorySlug } from "@/types/catalog";
 import styles from "./home.module.css";
 
 export const metadata = buildPageMetadata({
-  title: "Lovy Bee — 3D Creations and Beauty & Lifestyle",
+  title: "Lovy Bee — Skin care & Beauty and Lifestyle",
   description: "Explore Lovy Bee lamps, controller stands, acne patches and keychains, or enquire about a custom 3D print.",
   path: "/",
 });
 
-const collectionArt = { "3d-creations": "bronze", "beauty-lifestyle": "lilac" };
+const collectionArt = { "lifestyle": "/images/home/bronze.webp", "skin-care-beauty": "/images/products/beauty-lifestyle/acne-patches/acne-patches-invisible-box.webp" };
 const featuredIds = ["lb-3d-002", "lb-bl-002", "lb-3d-004", "lb-bl-005"];
 
 // Add only confirmed arrivals and redacted, approved screenshots with full transcripts.
@@ -46,7 +46,7 @@ export default function HomePage() {
       label: collectionLabels[type],
       href: collectionHref(item.category, type),
       // Reuse the two beauty photos already on this page.
-      image: item.category === "3d-creations" ? `/images/home/${id}.webp` : item.featuredImage.src,
+      image: item.id.startsWith("lb-3d-") ? `/images/home/${id}.webp` : item.featuredImage.src,
       type,
     }];
   });
@@ -58,13 +58,13 @@ export default function HomePage() {
       <div className={styles.content}>
         <section aria-labelledby="collections">
           <h2 id="collections">Discover Lovy Bee</h2>
-          <p className={styles.value}>Distinctive 3D creations for your space, and beauty essentials for everyday living.</p>
+          <p className={styles.value}>Skin care and beauty essentials, plus lifestyle pieces designed for everyday living.</p>
           <div className={styles.collections}>
             {orderedCategories.map((category) => (
-              <Link key={category.slug} href={category.href} className={styles.collection}>
+              <Link key={category.slug} href={category.href} className={styles.collection} data-theme={category.theme}>
                 <img
-                  src={assetUrl(`/images/home/${collectionArt[category.slug]}.webp`)}
-                  alt="" width={1440} height={720} loading="lazy"
+                  src={assetUrl(collectionArt[category.slug])}
+                  alt="" width={category.theme==="beauty"?1254:1440} height={category.theme==="beauty"?1254:720} loading="lazy"
                 />
                 <h3>{category.name}</h3>
                 <span>Explore <ArrowRight /></span>
@@ -125,7 +125,7 @@ export default function HomePage() {
             alt="The printed leaf pattern on a Botanical Leaf lamp" loading="lazy"
           />
           <div>
-            <h2 id="custom">Custom 3D Creations</h2>
+            <h2 id="custom">Custom 3D Prints</h2>
             <p>Tell us about your idea. Include dimensions, quantity, your deadline and any reference images so we can discuss what’s possible.</p>
             <Link className="btn" href="/contact/">
               Request a Custom 3D Print <span className="btn-disc"><ArrowRight /></span>

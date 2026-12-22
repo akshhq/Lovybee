@@ -2,7 +2,7 @@ import { CollectionStorefront } from "@/components/CollectionStorefront";
 import { categoryConfigs } from "@/config/categories";
 import { buildPageMetadata } from "@/lib/seo";
 
-const category = categoryConfigs["beauty-lifestyle"];
+const category = categoryConfigs["skin-care-beauty"];
 
 export const metadata = buildPageMetadata({
   title: category.name,
@@ -11,6 +11,6 @@ export const metadata = buildPageMetadata({
   image: category.coverImage,
 });
 
-export default function BeautyLifestylePage() {
-  return <CollectionStorefront categorySlug="beauty-lifestyle" />;
+export default function SkinCareBeautyPage() {
+  return <CollectionStorefront categorySlug="skin-care-beauty" />;
 }

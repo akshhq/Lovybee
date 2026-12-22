@@ -4,7 +4,7 @@ export const siteConfig = {
     wordmark: "LovyBêe™",
     tagline: "Love Your Skin. Be Your Best.",
     shortDescription:
-      "Independent Indian brand. 3D-printed lamps, controller stands and desk pieces, plus acne patches and keychains for your bag.",
+      "Independent Indian brand offering Skin care & Beauty essentials and Lifestyle products, including 3D-printed lamps, desk pieces and keychains.",
     logo: {
       src: "/images/brand/lovybee-logo.webp",
       alt: "Lovy Bee official circular logo with butterfly emblem",

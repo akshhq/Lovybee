@@ -178,7 +178,7 @@ export function CollectionGallery({ items, collectionHref }: {
         {count > 1 && (
           <div className={styles.controls}>
             <button type="button" aria-label="Previous product" onClick={() => move(-1)}><ChevronLeft /></button>
-            <span>{String(index + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}</span>
+            <span className="sr-only" aria-live="polite">Product {index + 1} of {count}</span>
             <button type="button" aria-label="Next product" onClick={() => move(1)}><ChevronRight /></button>
           </div>
         )}

@@ -47,7 +47,7 @@ function TypeBars() {
             <h2 className="mt-4 font-display text-2xl text-paper">Pieces by category</h2>
             <ul className="mt-6 space-y-4">
               {typeCounts.map((t) => {
-                const is3D = t.category === "3d-creations";
+                const is3D = t.category === "lifestyle";
                 const color = is3D ? "var(--color-glow)" : "var(--color-blush)";
                 return (
                   <li key={t.slug}>
@@ -78,10 +78,10 @@ function TypeBars() {
 
           <p className="label mt-8 flex flex-wrap gap-5 text-paper/70">
             <span className="flex items-center gap-2">
-              <i className="inline-block h-2.5 w-2.5 rounded-full bg-glow" /> 3D Creations
+              <i className="inline-block h-2.5 w-2.5 rounded-full bg-glow" /> Lifestyle
             </span>
             <span className="flex items-center gap-2">
-              <i className="inline-block h-2.5 w-2.5 rounded-full bg-blush" /> Beauty
+              <i className="inline-block h-2.5 w-2.5 rounded-full bg-blush" /> Skin care &amp; Beauty
             </span>
           </p>
         </div>

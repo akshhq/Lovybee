@@ -23,7 +23,7 @@ export function getTurntableFrames(
   available = hasWebP,
 ): string[] {
   const count = counts[product.id];
-  if (product.category !== "3d-creations" || !/^lb-3d-\d+$/.test(product.id)
+  if (product.category !== "lifestyle" || !/^lb-3d-\d+$/.test(product.id)
     || !count || !Number.isInteger(count) || count < 2) return [];
 
   const frames = Array.from({ length: count }, (_, index) =>

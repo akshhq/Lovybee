@@ -11,7 +11,7 @@ import { buildPageMetadata } from "@/lib/seo";
 export const metadata = buildPageMetadata({
   title: "About",
   description:
-    "Lovy Bee is an independent Indian brand with two shelves: 3D-printed lamps and desk pieces, and acne patches and keychains for your bag.",
+    "Lovy Bee is an independent Indian brand with two collections: Skin care & Beauty and Lifestyle, including 3D-printed objects.",
   path: "/about/",
 });
 
@@ -29,10 +29,7 @@ export default function AboutPage() {
             </h1>
             <div className="mt-8 max-w-2xl space-y-5 text-[1.08rem] leading-relaxed text-ink-soft">
               <p>
-                Lovy Bee is an independent Indian brand built around two practical lines: small-batch
-                3D-printed objects like ambient table lamps, PlayStation controller stands, a
-                motorsport wall clock and a creator mic flag, alongside daily beauty and carry items
-                like 36-count hydrocolloid acne patches and twist-lock keychains.
+                Lovy Bee is an independent Indian brand built around two collections. Skin care &amp; Beauty brings together hydrocolloid acne patches and dedicated beauty accessories. Lifestyle includes 3D-printed lamps, controller stands, home decor, creator tools and everyday storage keychains.
               </p>
               <p>
                   Browse the collections, compare finishes and save favourites in this browser.
@@ -74,7 +71,7 @@ export default function AboutPage() {
       <section aria-label="The two shelves" className="mx-auto max-w-[88rem] px-4 py-12 sm:px-8">
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           {orderedCategories.map((cat) => {
-            const is3D = cat.slug === "3d-creations";
+            const is3D = cat.slug === "lifestyle";
             return (
               <Reveal key={cat.slug}>
                 <div className={is3D ? "bezel-outer-dark h-full" : "bezel-outer h-full"}>
@@ -87,7 +84,7 @@ export default function AboutPage() {
                   >
                     <div>
                       <span className="eyebrow-pill">
-                        {cat.eyebrow} · {countByCategory(cat.slug)} pieces
+                        {countByCategory(cat.slug)} pieces
                       </span>
                       <h2 className="mt-5 text-4xl sm:text-5xl">{cat.name}</h2>
                       <p

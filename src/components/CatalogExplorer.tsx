@@ -3,7 +3,7 @@
 import { RotateIcon as RotateCcw, SearchIcon as Search, SlidersIcon as SlidersHorizontal } from "@/components/BrandIcons";
 import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
-import { orderedCategories } from "@/config/categories";
+import { orderedCategories, resolveCategoryFilter } from "@/config/categories";
 import {
   countByCategory,
   countBySubcategory,
@@ -23,12 +23,10 @@ export function CatalogExplorer({ lockedCategory }: CatalogExplorerProps) {
   const paramsKey = searchParams.toString();
 
   const initialQuery = searchParams.get("q") ?? "";
-  const paramCat = searchParams.get("category") as PrimaryCategorySlug | null;
+  const paramCat = searchParams.get("category");
   const initialCategory: PrimaryCategorySlug | "all" = lockedCategory
     ? lockedCategory
-    : paramCat === "3d-creations" || paramCat === "beauty-lifestyle"
-      ? paramCat
-      : "all";
+    : resolveCategoryFilter(paramCat, searchParams.get("subcategory"));
   const initialSubcategory = (searchParams.get("subcategory") as SubcategorySlug | null) ?? "all";
 
   return (

@@ -4,7 +4,7 @@ Development review: [lovybee.vercel.app](https://lovybee.vercel.app/)
 
 [![CI](https://github.com/akshhq/Lovybee/actions/workflows/ci.yml/badge.svg)](https://github.com/akshhq/Lovybee/actions/workflows/ci.yml)
 
-Custom Next.js App Router, React, TypeScript and Tailwind storefront for LovyBee, with 3D Creations and Beauty & Lifestyle collections, product galleries and variants, search and filters, wishlist, cart and customer account routes. Hosted commerce is planned through WooCommerce, Razorpay and Shiprocket.
+Custom Next.js App Router, React, TypeScript and Tailwind storefront for LovyBee, with Skin care & Beauty and Lifestyle collections, product galleries and variants, search and filters, wishlist, cart and customer account routes. Hosted commerce is planned through WooCommerce, Razorpay and Shiprocket.
 
 ## Development
 

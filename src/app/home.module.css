@@ -39,7 +39,7 @@
   color: #391c30;
 }
 
-.collection:first-child { background: #47220e; color: var(--color-paper); }
+.collection[data-theme="3d"] { background: #47220e; color: var(--color-paper); }
 .collection img { position: absolute; inset: 0; }
 .collection h3 {
   position: relative;
@@ -169,3 +169,8 @@
 .value {text-align:center;color:var(--color-ink-soft);font-size:clamp(.95rem,1.6vw,1.15rem);max-width:48ch;margin:-.8rem auto 1.2rem;line-height:1.5;}
 .seeAll{display:flex;justify-content:center;margin-top:1.2rem;}
 @media(max-width:640px){.types{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 .3rem .6rem;gap:1rem;}.types a{flex:0 0 calc((100% - 2rem)/3.5);width:auto;scroll-snap-align:start;}.types img{margin-bottom:8px;}}
+
+.collection[data-theme="beauty"]{background:radial-gradient(ellipse at 78% 48%,#fff4fa 0%,#f5d8e6 44%,#e8d3ed 100%);}
+.collection[data-theme="beauty"] img{inset:5% 2% 5% auto;width:48%;height:90%;object-fit:contain;mix-blend-mode:multiply;}
+.collection[data-theme="beauty"] h3{width:49%;font-size:clamp(1.4rem,2.55vw,2.55rem);}
+@media(max-width:850px){.collection[data-theme="beauty"] h3{font-size:clamp(1.42rem,5.8vw,2.55rem);}}

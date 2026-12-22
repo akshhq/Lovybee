@@ -11,7 +11,7 @@ export const products: Product[] = [
     id: "lb-3d-001",
     name: "Botanical Leaf Translucent Table Lamp",
     slug: "botanical-leaf-translucent-table-lamp",
-    category: "3d-creations",
+    category: "lifestyle",
     subcategory: "lamps-lighting",
     shortDescription:
       "Table lamp with a flared, translucent shade embossed with leaf veining, on a textured olive-green base.",
@@ -55,7 +55,7 @@ export const products: Product[] = [
     id: "lb-3d-002",
     name: "Mountain Peak Ambient Lamp",
     slug: "mountain-peak-ambient-lamp",
-    category: "3d-creations",
+    category: "lifestyle",
     subcategory: "lamps-lighting",
     shortDescription:
       "Table lamp shaped like a ridge of mountain peaks, striated so the light varies across each peak.",
@@ -93,7 +93,7 @@ export const products: Product[] = [
     id: "lb-3d-003",
     name: "Spiral Swirl 3D-Printed Lamp",
     slug: "spiral-swirl-3d-printed-lamp",
-    category: "3d-creations",
+    category: "lifestyle",
     subcategory: "lamps-lighting",
     shortDescription:
       "Ribbed spiral table lamp in Translucent, Blue or White.",
@@ -152,7 +152,7 @@ export const products: Product[] = [
     id: "lb-3d-004",
     name: "PS5 Dual Controller Stand",
     slug: "ps5-dual-controller-stand",
-    category: "3d-creations",
+    category: "lifestyle",
     subcategory: "gaming-accessories",
     shortDescription:
       "Two-tier desk stand that holds two PS5 controllers upright, in black and white.",
@@ -205,7 +205,7 @@ export const products: Product[] = [
     id: "lb-3d-005",
     name: "PlayStation Symbols Controller Stand",
     slug: "playstation-symbols-controller-stand",
-    category: "3d-creations",
+    category: "lifestyle",
     subcategory: "gaming-accessories",
     shortDescription:
       "Matte black controller stand built from the Square, Triangle, Cross and Circle shapes.",
@@ -243,7 +243,7 @@ export const products: Product[] = [
     id: "lb-3d-006",
     name: "Matte Skull Controller Stand",
     slug: "matte-skull-controller-stand",
-    category: "3d-creations",
+    category: "lifestyle",
     subcategory: "gaming-accessories",
     shortDescription:
       "Low-poly skull in matte black that holds a wireless controller upright.",
@@ -276,7 +276,7 @@ export const products: Product[] = [
     id: "lb-3d-007",
     name: "Motorsport M-Series Silhouette Wall Clock",
     slug: "motorsport-m-series-wall-clock",
-    category: "3d-creations",
+    category: "lifestyle",
     subcategory: "home-decor",
     shortDescription:
       "Round wall clock with a coupe front-end silhouette and a cut-out ///M emblem.",
@@ -314,7 +314,7 @@ export const products: Product[] = [
     id: "lb-3d-008",
     name: "Creator Mini Mic Flag Cube",
     slug: "creator-mini-mic-flag-cube",
-    category: "3d-creations",
+    category: "lifestyle",
     subcategory: "functional-accessories",
     shortDescription:
       "Square mic flag made to fit wireless clip-on mini mics, for interviews and reels.",
@@ -351,7 +351,7 @@ export const products: Product[] = [
     id: "lb-3d-009",
     name: "Hookah Hose Clip Holder",
     slug: "hookah-hose-clip-holder",
-    category: "3d-creations",
+    category: "lifestyle",
     subcategory: "functional-accessories",
     shortDescription:
       "Snap-on clip that holds a hookah hose against the stem.",
@@ -384,7 +384,7 @@ export const products: Product[] = [
     id: "lb-bl-001",
     name: "Star & Heart Hydrocolloid Acne Patches (36 Patches)",
     slug: "star-heart-hydrocolloid-acne-patches",
-    category: "beauty-lifestyle",
+    category: "skin-care-beauty",
     subcategory: "acne-patches",
     shortDescription:
       "36 pink hydrocolloid patches: Stars (10 mm) and Hearts (12 mm).",
@@ -445,7 +445,7 @@ export const products: Product[] = [
     id: "lb-bl-002",
     name: "Invisible Circle Hydrocolloid Acne Patches (36 Patches)",
     slug: "invisible-circle-hydrocolloid-acne-patches",
-    category: "beauty-lifestyle",
+    category: "skin-care-beauty",
     subcategory: "acne-patches",
     shortDescription:
       "36 translucent round hydrocolloid patches in 10 mm and 12 mm.",
@@ -494,7 +494,7 @@ export const products: Product[] = [
     id: "lb-bl-003",
     name: "Butterfly Lip Balm & Eyeliner Holder Keychain",
     slug: "butterfly-lip-balm-eyeliner-holder-keychain",
-    category: "beauty-lifestyle",
+    category: "skin-care-beauty",
     subcategory: "lip-balm-eyeliner-holders",
     shortDescription:
       "Twist-lock PETG keychain tube for lip balm or eyeliner, embossed with butterflies.",
@@ -539,7 +539,7 @@ export const products: Product[] = [
     id: "lb-bl-004",
     name: "Heart Lip Balm & Eyeliner Holder Keychain",
     slug: "heart-lip-balm-eyeliner-holder-keychain",
-    category: "beauty-lifestyle",
+    category: "skin-care-beauty",
     subcategory: "lip-balm-eyeliner-holders",
     shortDescription:
       "Twist-lock PETG keychain tube for lip balm or eyeliner, embossed with hearts, with a Lovy Bee heart charm.",
@@ -583,7 +583,7 @@ export const products: Product[] = [
     id: "lb-bl-005",
     name: "Embossed Mini Storage Keychain",
     slug: "embossed-mini-storage-keychain",
-    category: "beauty-lifestyle",
+    category: "lifestyle",
     subcategory: "keychains",
     shortDescription:
       "Screw-top mini stash jar on a metal keychain in Pastel Lavender (Butterfly), Hot Pink (Floral), and Crimson Red (Heart).",

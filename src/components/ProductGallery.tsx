@@ -152,9 +152,9 @@ export function ProductGallery({
             ))}
           </div>
         )}
-        <span className={styles.counter} aria-live="polite" aria-atomic="true">
+        <span className="sr-only" aria-live="polite" aria-atomic="true">
           <span className="sr-only">{rotating ? "Angle" : current.alt} </span>
-          {String(index + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}
+          Image {index + 1} of {count}
         </span>
         {arrows}
       </div>

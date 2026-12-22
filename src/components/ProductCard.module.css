@@ -1,5 +1,5 @@
 .card { --card-accent:#75421f; --card-wash:#f6ece0; display:flex; flex-direction:column; align-self:stretch; min-width:0; background:rgba(255,255,255,.86); border:1px solid #44261321; border-radius:1.2rem; overflow:hidden; box-shadow:0 8px 24px -18px #44261335; transition:box-shadow .25s,transform .25s; }
-.card[data-category="beauty-lifestyle"] { --card-accent:#922956; --card-wash:#faedf3; }
+.card[data-category="skin-care-beauty"] { --card-accent:#922956; --card-wash:#faedf3; }
 .card:hover { box-shadow:0 12px 26px -16px #44261340; }
 .visual { position:relative; min-width:0; aspect-ratio:1; background:var(--card-wash); overflow:hidden; }
 .imageLink { width:100%; height:100%; display:block; }
