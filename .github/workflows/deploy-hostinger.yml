@@ -1,16 +1,7 @@
 name: Deploy Static Site to Hostinger
 
 on:
-  push:
-    branches: [main]
-    paths-ignore:
-      - "**/*.md"
-      - "media files/**"
-      - "*.docx"
-      - "*.doc"
-      - "*.pdf"
-      - "*.3mf"
-      - "*.stl"
+  # Only GitHub Pages publishes automatically from main.
   workflow_dispatch:
 
 permissions:

@@ -4,6 +4,8 @@ import { join } from "node:path";
 
 const names = new Set();
 const failures = new Set();
+const basePath = (process.env.NEXT_PUBLIC_BASE_PATH ?? "").replace(/\/+$/, "");
+const site = (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/\/+$/, "");
 const media = /^(?:images\/[\w/-]+\.webp|(?:favicon|apple-touch-icon)\.png)$/;
 const next = /^_next\/static\/[\w./-]+\.(?:css|js|woff2?)$/;
 const page = /^(?:[\w$.-]+\/)*(?:index\.html|index\.txt|__PAGE__\.txt|__next\.[\w$.-]+\.txt)$/;
@@ -14,6 +16,25 @@ const patterns = {
   private: /(?:https?:\/\/(?:localhost|127\.0\.0\.1|10\.\d+\.|192\.168\.|admin\.shopify\.com|api\.razorpay\.com|apiv2\.shiprocket\.in)|[a-z]:\\+Clg\\+|file:\/\/\/(?!\$\{encodeURIComponent\()|\/\.env\b|\.git\/|sourceMappingURL=|gid:\/\/shopify\/Cart\/)/i,
   fixture: /checkout\.invalid|isolated-fixture|fixture-spiral|turntable-test|test-only\/|gid:\/\/shopify\/ProductVariant\/\d+|[a-z0-9-]+\.myshopify\.com/i,
 };
+
+function checkProjectPage(html) {
+  // Project Pages serves out/ beneath the repository path. A root-relative
+  // image or link missing that prefix would land on the owner's main site.
+  for (const [tag] of html.matchAll(/<(?:a|img|source|link|script)\s[^>]*>/gi)) {
+    if (tag.includes('rel="preconnect"')) continue;
+    for (const [, url] of tag.matchAll(/\s(?:href|src|srcset)="(\/[^"]*)"/gi)) {
+      const pathname = url.split(/[?#]/, 1)[0];
+      if (!pathname.startsWith(basePath + "/")) {
+        failures.add("URL outside project path");
+        continue;
+      }
+      const target = pathname.slice(basePath.length + 1);
+      if (!existsSync(join("out", target, pathname.endsWith("/") ? "index.html" : ""))) {
+        failures.add("missing internal link or asset");
+      }
+    }
+  }
+}
 
 function visit(path) {
   const file = join("out", path);
@@ -43,6 +64,7 @@ function visit(path) {
   // Compressed bitstreams contain random short matches. Scan printable
   // runs in binary assets and all bytes of HTML, payloads and scripts.
   const raw = data.toString("latin1");
+  if (basePath && path.endsWith(".html")) checkProjectPage(raw);
   if (path.endsWith(".webp")) {
     let offset = 12;
     while (offset + 8 <= data.length) {
@@ -61,6 +83,13 @@ function visit(path) {
 }
 
 visit("");
+if (basePath) {
+  if (!site.startsWith("https://") || new URL(site).pathname !== basePath
+    || !readFileSync("out/index.html", "utf8").includes('rel="canonical" href="' + site + '/"')
+    || !readFileSync("out/sitemap.xml", "utf8").includes("<loc>" + site + "/</loc>")) {
+    failures.add("project HTTPS URL or sitemap");
+  }
+}
 for (const path of ["index.html", "_next/static", "images/products", "products/spiral-swirl-3d-printed-lamp/index.html", "sitemap.xml"]) {
   if (!existsSync(join("out", path))) failures.add("missing required output");
 }

@@ -65,4 +65,5 @@ jobs:
           test -f out/404.html
           test -f out/sitemap.xml
           test -f out/robots.txt
-          test -f out/.htaccess
+          test ! -e out/.htaccess
+          node scripts/verify-static.mjs
