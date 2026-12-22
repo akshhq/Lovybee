@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "@/components/BrandIcons";
+import { ArrowUpRight, InstagramIcon } from "@/components/BrandIcons";
 import { siteConfig } from "@/config/site";
 
 interface MarketplaceButtonsProps {
@@ -49,26 +49,29 @@ export function MarketplaceButtons({
           )}
         </div>
       ) : (
-        <div className="space-y-4">
-          <p className="text-[0.95rem] leading-relaxed text-ink-soft">
-            Amazon and Flipkart storefront listings for this piece are being prepared. Message us on
-            Instagram for current stock updates.
-          </p>
+        <div className="space-y-2.5">
           <a
             href={siteConfig.social.instagramUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn btn-blush group"
+            className="btn group w-full"
           >
-            <span>Ask {siteConfig.social.instagramHandle}</span>
+            <span className="inline-flex items-center gap-2.5">
+              <InstagramIcon /> Enquire on Instagram
+            </span>
             <span className="btn-disc" aria-hidden="true">
               <ArrowUpRight className="h-4 w-4" strokeWidth={1.35} />
             </span>
           </a>
+          <p className="text-sm text-ink-soft">
+            Message {siteConfig.social.instagramHandle} for price and availability.
+          </p>
         </div>
       )}
 
-      <p className="label text-[0.7rem] text-ink-soft">{siteConfig.marketplaces.disclaimer}</p>
+      {(hasAmazon || hasFlipkart) && (
+        <p className="text-sm text-ink-soft">{siteConfig.marketplaces.disclaimer}</p>
+      )}
     </div>
   );
 }

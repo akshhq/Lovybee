@@ -7,6 +7,8 @@ import {
   getVisibleProducts,
 } from "@/lib/catalog";
 import { buildPageMetadata, buildProductJsonLd } from "@/lib/seo";
+import { isProductPhoto } from "@/lib/productMedia";
+import { getTurntableFrames } from "@/lib/turntable";
 
 export const dynamicParams = false;
 
@@ -35,7 +37,7 @@ export async function generateMetadata({
     title: product.name,
     description: product.shortDescription,
     path: `/products/${product.slug}/`,
-    image: product.featuredImage.src,
+    image: product.images.find(isProductPhoto)?.src,
   });
 }
 
@@ -56,7 +58,11 @@ export default async function ProductDetailPage({
 
   return (
     <>
-      <ProductDetailView product={product} relatedProducts={related} />
+      <ProductDetailView
+        product={product}
+        relatedProducts={related}
+        frames={getTurntableFrames(product)}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}

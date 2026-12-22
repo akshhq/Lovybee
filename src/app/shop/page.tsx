@@ -26,8 +26,7 @@ export default function ShopAllPage() {
           </h1>
         </div>
         <p className="max-w-sm leading-relaxed text-ink-soft">
-          Inspect full photos, dimensions and finishes here. Ordering happens directly through
-          Amazon or Flipkart.
+          Browse photos and finishes. Open a piece to see its ordering options or save it to your wishlist.
         </p>
       </header>
 

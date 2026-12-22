@@ -1,0 +1,150 @@
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  aspect-ratio: 3;
+  background: #f6d7c5;
+  touch-action: pan-y pinch-zoom;
+}
+
+.track {
+  display: flex;
+  height: 100%;
+  transition: transform 640ms var(--ease-agency);
+}
+
+.slide {
+  position: relative;
+  flex: 0 0 100%;
+}
+
+.slide picture, .slide picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Clip the original Invisible Circle photograph along the edges of the box. */
+.pack {
+  position: absolute;
+  width: 15.5%;
+  bottom: 13%;
+  left: 61.6%;
+  filter: drop-shadow(4px 6px 5px #67261d42);
+}
+
+.pack img {
+  clip-path: polygon(19.4% 5%, 27.7% 2%, 81% 6.3%, 81% 93.7%, 27.8% 97.8%, 19.4% 95%);
+}
+
+.brand {
+  position: absolute;
+  inset: 46% 0 auto;
+  transform: translateY(-50%);
+  display: grid;
+  justify-items: center;
+  gap: clamp(12px, 1.8vw, 32px);
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+
+/* The source logo is square. Expose just the wordmark and butterfly. */
+.mark {
+  position: relative;
+  width: 26%;
+  aspect-ratio: 660 / 265;
+  overflow: hidden;
+  clip-path: polygon(0 0, 96% 0, 100% 20%, 100% 100%, 0 100%);
+}
+
+.mark img {
+  position: absolute;
+  width: 121.212%;
+  max-width: none;
+  top: -73.585%;
+  left: -12.12%;
+  filter: grayscale(1) contrast(1.5);
+}
+
+.shop {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  border-radius: 30px;
+  background: #26180f;
+  color: white;
+  padding: 0 22px;
+  min-height: 46px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.shop:hover { background: #6a253e; }
+.shop svg { width: 19px; height: 19px; }
+
+.controls {
+  position: absolute;
+  inset: 0;
+  padding-bottom: min(1vw, 20px);
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  pointer-events: none;
+}
+
+.controls button {
+  cursor: pointer;
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  height: 44px;
+  width: 44px;
+  border-radius: 50%;
+}
+
+.controls button:not(.dot) {
+  position: absolute;
+  top: calc(50% - 22px);
+  background: #fffaf0d9;
+}
+.controls button:first-child { left: 1%; }
+.controls button:last-child { right: 1%; }
+.controls button:not(.dot):hover { background: white; }
+.controls svg { width: 22px; height: 22px; }
+
+.controls .dot { width: 30px; }
+.dot::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 16px;
+  background: #301b1899;
+  transition: width 220ms;
+}
+
+.dot[aria-current="true"]::before {
+  background: #341d18;
+  width: 24px;
+}
+
+@media (max-width: 900px) {
+  .shop { min-height: 40px; font-size: 14px; padding: 0 16px; }
+  .controls { padding-bottom: 0; }
+}
+
+@media (max-width: 1050px) {
+  .controls button:not(.dot) { position: static; background: transparent; }
+}
+
+@media (max-width: 700px) {
+  .hero { aspect-ratio: 1; }
+  .brand { top: 21%; gap: 3vw; }
+  .mark { width: 48%; }
+  .pack { width: 28%; left: 41.5%; bottom: 15%; }
+  .controls { padding-bottom: 1%; gap: 2px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track, .dot::before { transition: none; }
+}

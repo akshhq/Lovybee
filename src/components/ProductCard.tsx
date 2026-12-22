@@ -1,6 +1,7 @@
 import { ArrowUpRight } from "@/components/BrandIcons";
 import Link from "next/link";
 import { assetUrl } from "@/lib/assets";
+import { isProductPhoto, mainPhoto } from "@/lib/productMedia";
 import {
   getColourNames,
   getProductNumber,
@@ -10,33 +11,36 @@ import type { Product } from "@/types/catalog";
 
 export function ProductCard({ product }: { product: Product }) {
   const href = `/products/${product.slug}/`;
-  const alt = product.images[1] ?? null;
+  const photo = mainPhoto(product);
+  const alt = product.images.find((image) => image.src !== photo?.src && isProductPhoto(image));
   const is3D = product.category === "3d-creations";
   const colours = getColourNames(product);
 
   return (
-    <article className="group min-w-0">
-      <Link href={href} aria-label={product.name} className="block">
-        <div className="bezel-outer-sm transition-transform duration-700 ease-[var(--ease-agency)] group-hover:-translate-y-1">
-          <div className="bezel-inner-sm relative aspect-square bg-paper-deep">
-            <img
-              src={assetUrl(product.featuredImage.src)}
-              alt={product.featuredImage.alt}
-              loading="lazy"
-              className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-[var(--ease-agency)] group-hover:scale-[1.03]"
-            />
-            {alt && (
+    <article className={photo ? "group min-w-0" : "group min-w-0 self-start rounded-3xl bg-paper-deep p-6"}>
+      {photo && (
+        <Link href={href} aria-label={product.name} className="block">
+          <div className="bezel-outer-sm transition-transform duration-700 ease-[var(--ease-agency)] group-hover:-translate-y-1">
+            <div className="bezel-inner-sm relative aspect-square bg-paper-deep">
               <img
-                src={assetUrl(alt.src)}
-                alt=""
-                aria-hidden="true"
+                src={assetUrl(photo.src)}
+                alt={photo.alt}
                 loading="lazy"
-                className="plate-alt absolute inset-0 h-full w-full object-cover"
+                className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-[var(--ease-agency)] group-hover:scale-[1.03]"
               />
-            )}
+              {alt && (
+                <img
+                  src={assetUrl(alt.src)}
+                  alt=""
+                  aria-hidden="true"
+                  loading="lazy"
+                  className="plate-alt absolute inset-0 h-full w-full object-cover"
+                />
+              )}
+            </div>
           </div>
-        </div>
-      </Link>
+        </Link>
+      )}
 
       <div className="space-y-2 px-1 pt-4">
         <div className="flex flex-wrap items-center justify-between gap-2">

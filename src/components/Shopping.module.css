@@ -1,0 +1,76 @@
+.nav, .save, .panel button, .buy button { cursor: pointer; }
+.nav, .panel header button {
+  position: relative;
+  display: grid;
+  width: 2.35rem;
+  height: 2.35rem;
+  place-items: center;
+  border-radius: 50%;
+}
+.nav:hover, .panel header button:hover { background: var(--color-blush); }
+.nav small {
+  position: absolute;
+  top: 0;
+  right: -2px;
+  min-width: 1rem;
+  padding-inline: .17rem;
+  font: 10px/1rem var(--font-mono);
+  background: var(--color-berry);
+  color: white;
+  border-radius: 10px;
+}
+.save {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  min-height: 44px;
+  margin-top: .55rem;
+  font-size: .93rem;
+  font-weight: 600;
+}
+.save:hover, .save[aria-pressed=true], .row a:hover { color: var(--color-berry); }
+.panel {
+  margin: auto;
+  width: min(30rem, calc(100% - 1.5rem));
+  max-height: 86dvh;
+  overscroll-behavior: contain;
+  border-radius: 1.65rem;
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+.panel::backdrop { background: rgb(38 21 16 / 46%); }
+.panel > div { padding: clamp(1.15rem, 4vw, 2rem); }
+.panel header, .actions, .quantity, .row {
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+}
+.panel header { justify-content: space-between; margin-bottom: .5rem; }
+.panel h2 { font-size: 2rem; }
+.row, .total {
+  margin-top: 1.15rem;
+  padding-top: 1.15rem;
+  border-top: 1px solid #44261330;
+}
+.row { align-items: flex-start; }
+.row img {
+  width: 22%;
+  aspect-ratio: 1;
+  border-radius: .85rem;
+  object-fit: contain;
+  background: white;
+}
+.row a { font-weight: 650; }
+.row p, .row button, .total p { font-size: .92rem; }
+.row .actions { margin-top: .5rem; }
+.actions { flex-wrap: wrap; }
+.buy, .total { display: grid; gap: .7rem; }
+.buy strong, .total strong { font: 1.3rem var(--font-display); }
+.buy .actions button, .total button { justify-content: center; padding-inline: 1.1rem; flex: 1; white-space: nowrap; }
+.buy .actions button:first-child { --btn-bg: var(--tone); --btn-bg-hover: var(--accent); }
+.buy .actions button:last-child { --btn-bg: var(--wash); --btn-fg: var(--tone); --btn-bg-hover: #ead6bf; }
+.quantity { width: fit-content; border-radius: 2rem; gap: .35rem; border: 1px solid #44261338; }
+.quantity button { font-size: 1.2rem; width: 2.55rem; height: 2.55rem; border-radius: 100%; }
+.quantity output { min-width: 1.35rem; text-align: center; }
+.panel button:disabled, .buy button:disabled { opacity: .5; cursor: default; }
+.total a { text-decoration: underline; }

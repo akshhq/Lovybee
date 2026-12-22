@@ -1,0 +1,167 @@
+.home {
+  --space: clamp(3rem, 6vw, 6rem);
+  margin-top: 2.25rem;
+}
+
+.content {
+  margin: clamp(2rem, 3.6vw, 4rem) auto var(--space);
+  width: min(90%, 82rem);
+  display: grid;
+  gap: var(--space);
+}
+
+.content > section { min-width: 0; }
+.content h2 {
+  text-align: center;
+  font-size: clamp(1.65rem, 3vw, 2.8rem);
+  line-height: 1.15;
+  margin-bottom: clamp(1.25rem, 2.4vw, 2.5rem);
+  text-wrap: balance;
+}
+
+.collections, .picks, .arrivals, .reviews {
+  display: grid;
+  gap: clamp(14px, 1.7vw, 26px);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.collection {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: start;
+  overflow: hidden;
+  aspect-ratio: 2;
+  border-radius: clamp(16px, 1.6vw, 25px);
+  padding-left: 6%;
+  background: var(--color-blush);
+  color: #391c30;
+}
+
+.collection:first-child { background: #47220e; color: var(--color-paper); }
+.collection img { position: absolute; inset: 0; }
+.collection h3 {
+  position: relative;
+  font-size: clamp(1.5rem, 2.85vw, 2.65rem);
+  width: 48%;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.collection span {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  position: relative;
+  margin-top: 6%;
+  border-bottom: 1px solid;
+  padding-bottom: 3px;
+  font-weight: 600;
+}
+
+.collection svg, .pick svg { width: 1.2em; height: 1.2em; flex-shrink: 0; }
+.picks { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.pick > div {
+  overflow: hidden;
+  aspect-ratio: 1;
+  background: white;
+  border-radius: clamp(13px, 1.25vw, 20px);
+}
+
+.pick img, .collection img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 480ms var(--ease-agency);
+}
+
+.pick h3 {
+  margin-top: 14px;
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 10px;
+  font: 600 clamp(1rem, 1.35vw, 1.25rem)/1.3 var(--font-sans);
+  letter-spacing: -0.01em;
+}
+
+.types {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 24px clamp(18px, 4vw, 70px);
+}
+
+.types a {
+  width: min(14%, 154px);
+  text-align: center;
+  text-wrap: balance;
+  font-size: clamp(1rem, 1.4vw, 1.2rem);
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.types img {
+  margin: 0 auto 14px;
+  width: 90%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center;
+  transition: transform 380ms var(--ease-agency);
+}
+.types a[data-type="home-decor"] img { object-position: center bottom; }
+
+.arrivals { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.arrivals > :first-child { grid-column: span 2; grid-row: span 2; }
+.reviews { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+.reviews img { width: 100%; }
+.reviews summary { cursor: pointer; padding-block: 12px; }
+
+.custom {
+  display: grid;
+  grid-template-columns: 42% 1fr;
+  align-items: center;
+  overflow: hidden;
+  border-radius: 24px;
+  background: #f5e5d7;
+}
+
+.custom img { width: 100%; height: 100%; max-height: 410px; object-fit: cover; }
+.custom div { padding: clamp(24px, 4vw, 64px); }
+.custom h2 { margin-bottom: 16px; text-align: left; }
+.custom p {
+  max-width: 46ch;
+  margin-bottom: 26px;
+  font-size: clamp(1rem, 1.3vw, 1.2rem);
+  line-height: 1.55;
+}
+
+@media (hover: hover) {
+  .collection:hover img, .pick:hover img, .types a:hover img { transform: scale(1.035); }
+  .pick:hover h3, .types a:hover { color: var(--color-berry); }
+}
+
+@media (max-width: 850px) {
+  .content { width: calc(100% - 36px); }
+  .collections, .custom { grid-template-columns: 1fr; }
+  .collection h3 { font-size: clamp(1.55rem, 6.5vw, 2.65rem); }
+  .collection span { margin-top: 5%; font-size: 0.9rem; }
+  .picks, .arrivals { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 24px; }
+  .types a { width: 16%; }
+  .custom img { height: clamp(220px, 73vw, 380px); }
+}
+
+@media (max-width: 640px) {
+  .home { margin-top: 1.8rem; }
+  .types a { width: 28%; font-size: 0.95rem; }
+  .pick svg { display: none; }
+  .pick h3 { margin-top: 10px; }
+  .custom div { padding: 26px 18px; }
+  .custom a { max-width: 100%; padding-left: 16px; gap: 8px; line-height: 1.3; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .content a img { transition: none; transform: none; }
+}

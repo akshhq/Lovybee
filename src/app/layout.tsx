@@ -6,6 +6,7 @@ import "@fontsource/dm-mono/latin-500.css";
 import { Footer } from "@/components/Footer";
 import { MotionProvider } from "@/components/MotionPrimitives";
 import { Navbar } from "@/components/Navbar";
+import { ShoppingProvider } from "@/components/Shopping";
 import { siteConfig } from "@/config/site";
 import { assetUrl } from "@/lib/assets";
 import { buildOrganizationJsonLd } from "@/lib/seo";
@@ -34,8 +35,8 @@ export const metadata: Metadata = {
     ],
   },
   robots: {
-    index: true,
-    follow: true,
+    index: false,
+    follow: false,
   },
 };
 
@@ -53,7 +54,7 @@ export default function RootLayout({
   const organizationJsonLd = buildOrganizationJsonLd();
 
   return (
-    <html lang="en">
+    <html lang="en" data-scroll-behavior="smooth">
       <body className="min-h-[100dvh] flex flex-col">
         <div className="paper-grain" aria-hidden="true" />
         <a
@@ -64,11 +65,13 @@ export default function RootLayout({
         </a>
 
         <MotionProvider>
-          <Navbar />
-          <main id="main-content" className="flex-1">
-            {children}
-          </main>
-          <Footer />
+          <ShoppingProvider>
+            <Navbar />
+            <main id="main-content" className="flex-1">
+              {children}
+            </main>
+            <Footer />
+          </ShoppingProvider>
         </MotionProvider>
 
         <script

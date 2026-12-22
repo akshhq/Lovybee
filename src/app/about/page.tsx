@@ -35,9 +35,8 @@ export default function AboutPage() {
                 like 36-count hydrocolloid acne patches and twist-lock keychains.
               </p>
               <p>
-                This website is our complete reference catalogue. Every product page documents the
-                exact photos, finishes, dimensions and materials before sending you straight to
-                Amazon or Flipkart to order.
+                  Browse the collections, compare finishes and save favourites in this browser.
+                  Each product page shows the available ordering options.
               </p>
             </div>
           </div>
@@ -127,7 +126,7 @@ export default function AboutPage() {
             <div className="space-y-6 lg:col-span-5">
               <p className="leading-relaxed text-ink-soft">
                 Ask about a colour, a size or a custom batch on the contact page or via Instagram.
-                For an order already placed, reach out directly to the marketplace support team.
+                  For marketplace orders, contact the marketplace support team.
               </p>
               <div className="flex flex-col gap-3 sm:flex-row">
                 <Link href="/contact/" className="btn group">

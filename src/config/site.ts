@@ -19,7 +19,7 @@ export const siteConfig = {
     amazonStoreUrl: "", // Optional: add official Lovy Bee Amazon storefront URL when live
     flipkartStoreUrl: "", // Optional: add official Lovy Bee Flipkart storefront URL when live
     disclaimer:
-      "Price, stock, delivery and returns are handled by the marketplace.",
+      "For marketplace purchases, the marketplace handles price, stock, delivery and returns.",
     orderEnquiryNote:
       "Orders placed on Amazon or Flipkart are handled by that marketplace. For order status, shipping, replacements or returns, use their support.",
   },
