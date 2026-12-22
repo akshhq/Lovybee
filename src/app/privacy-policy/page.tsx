@@ -1,5 +1,4 @@
 import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { siteConfig } from "@/config/site";
 import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata = buildPageMetadata({
@@ -17,7 +16,7 @@ export default function PrivacyPolicyPage() {
         <div className="bezel-outer">
           <article className="bezel-inner space-y-8 bg-[#FAF7F2] p-7 sm:p-12">
             <div>
-              <span className="eyebrow-pill">Last updated: November {siteConfig.copyrightYear}</span>
+              <span className="eyebrow-pill">Draft for review</span>
               <h1 className="mt-4 text-[clamp(2.4rem,5.5vw,4rem)] leading-[0.95] tracking-[-0.03em]">
                 Privacy Policy
               </h1>
@@ -25,12 +24,14 @@ export default function PrivacyPolicyPage() {
 
           <section className="space-y-2 leading-relaxed">
             <h2 className="font-display text-2xl">
-              1. Catalogue-Only Storefront
+              1. Wishlist, cart and checkout
             </h2>
             <p>
-              This website serves strictly as {siteConfig.brand.name}&apos;s product discovery
-              catalogue. We do not collect payment details, create customer accounts, or process
-              purchases directly on this site.
+              This browser stores your saved product choices and cart quantities. Remove items
+              individually or clear site data to erase them. These lists do not sync across devices.
+              Where online ordering is enabled, Shopify receives product requests and selected
+              variants and quantities to check prices and availability. You enter contact, delivery
+              and payment details at hosted checkout. This catalogue does not store card details.
             </p>
           </section>
 

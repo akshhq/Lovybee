@@ -5,10 +5,11 @@ import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { categoryConfigs } from "@/config/categories";
+import { categoryConfigs, collectionHref } from "@/config/categories";
 import { primaryNavigation } from "@/config/navigation";
 import { siteConfig } from "@/config/site";
 import { assetUrl } from "@/lib/assets";
+import { ShoppingNav } from "./Shopping";
 
 interface OverlayState {
   path: string;
@@ -78,7 +79,7 @@ export function Navbar() {
               className="h-full w-full object-cover"
             />
           </span>
-          <span className="font-display text-[1.35rem] leading-none tracking-tight sm:text-[1.45rem]">
+          <span className="hidden min-[365px]:inline font-display text-[1.1rem] leading-none tracking-tight sm:text-[1.45rem]">
             Lovy Bee
           </span>
         </Link>
@@ -103,14 +104,14 @@ export function Navbar() {
           })}
         </nav>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1 sm:gap-1.5">
           <button
             type="button"
             onClick={toggleSearch}
             aria-expanded={searchOpen}
             aria-controls="site-search"
             aria-label={searchOpen ? "Close search" : "Open search"}
-            className={`flex h-9 items-center gap-2 rounded-full px-3.5 text-[0.8125rem] font-medium transition-all duration-300 ease-[var(--ease-agency)] cursor-pointer ${
+            className={`flex h-9 items-center gap-2 rounded-full px-2.5 sm:px-3.5 text-[0.8125rem] font-medium transition-all duration-300 ease-[var(--ease-agency)] cursor-pointer ${
               searchOpen
                 ? "bg-ink text-paper"
                 : "bg-ink/[0.05] text-ink hover:bg-ink/[0.1]"
@@ -128,12 +129,13 @@ export function Navbar() {
             href={siteConfig.social.instagramUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden h-9 items-center gap-1.5 rounded-full bg-ink/[0.05] px-3.5 text-[0.8125rem] font-medium text-ink transition-all duration-300 ease-[var(--ease-agency)] hover:bg-berry hover:text-paper sm:inline-flex"
+            className="hidden h-9 items-center gap-1.5 rounded-full bg-ink/[0.05] px-3.5 text-[0.8125rem] font-medium text-ink transition-all duration-300 ease-[var(--ease-agency)] hover:bg-berry hover:text-paper xl:inline-flex"
           >
             <span>Instagram</span>
             <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.35} aria-hidden="true" />
           </a>
 
+          <ShoppingNav onOpen={closeAll} />
           <button
             type="button"
             onClick={toggleMenu}
@@ -249,7 +251,7 @@ export function Navbar() {
                           {cat.subcategories.map((sub) => (
                             <li key={sub.slug}>
                               <Link
-                                href={`/shop/?category=${cat.slug}&subcategory=${sub.slug}`}
+                                href={collectionHref(cat.slug, sub.slug)}
                                 onClick={closeAll}
                                 className="inline-block rounded-full bg-white/[0.06] px-3 py-1.5 text-xs text-paper/80 transition-colors hover:bg-glow hover:text-ink"
                               >

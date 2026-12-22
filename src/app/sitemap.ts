@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { orderedCategories } from "@/config/categories";
+import { collectionHref, orderedCategories } from "@/config/categories";
 import { siteConfig } from "@/config/site";
 import { getVisibleProducts } from "@/lib/catalog";
 
@@ -18,12 +18,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/terms/`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
   ];
 
-  const categoryRoutes: MetadataRoute.Sitemap = orderedCategories.map((cat) => ({
-    url: `${baseUrl}${cat.href}`,
-    lastModified: now,
-    changeFrequency: "weekly",
-    priority: 0.85,
-  }));
+  const categoryRoutes: MetadataRoute.Sitemap = orderedCategories
+    .flatMap((cat) => [cat.href, collectionHref(cat.slug)])
+    .map((href) => ({
+      url: `${baseUrl}${href}`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.85,
+    }));
 
   const productRoutes: MetadataRoute.Sitemap = getVisibleProducts().map((product) => ({
     url: `${baseUrl}/products/${product.slug}/`,

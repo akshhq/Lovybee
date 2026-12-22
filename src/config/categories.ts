@@ -1,4 +1,18 @@
-import type { CategoryConfig, PrimaryCategorySlug } from "../types/catalog";
+import type { CategoryConfig, PrimaryCategorySlug, SubcategorySlug } from "../types/catalog";
+
+export function collectionHref(category: PrimaryCategorySlug, type?: SubcategorySlug) {
+  return `/${category}/collection/${type ? `?subcategory=${type}` : ""}`;
+}
+
+export const collectionLabels: Record<SubcategorySlug, string> = {
+  "lamps-lighting": "Lamps",
+  "gaming-accessories": "Gaming Accessories",
+  "home-decor": "Home Décor",
+  "functional-accessories": "Functional Accessories",
+  "acne-patches": "Skincare",
+  "lip-balm-eyeliner-holders": "Holders",
+  keychains: "Keychains",
+};
 
 export const categoryConfigs: Record<PrimaryCategorySlug, CategoryConfig> = {
   "3d-creations": {

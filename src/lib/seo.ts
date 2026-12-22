@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { categoryConfigs } from "../config/categories";
 import { siteConfig } from "../config/site";
 import type { Product } from "../types/catalog";
+import { isProductPhoto } from "./productMedia";
 
 interface PageMetadataOptions {
   title: string;
@@ -93,7 +94,7 @@ export function buildProductJsonLd(product: Product) {
       "@type": "Brand",
       name: siteConfig.brand.name,
     },
-    image: product.images.map((img) => `${siteConfig.siteUrl}${img.src}`),
+    image: product.images.filter(isProductPhoto).map((img) => `${siteConfig.siteUrl}${img.src}`),
     url: buildCanonicalUrl(`/products/${product.slug}/`),
     ...(offers.length > 0 ? { offers } : {}),
   };

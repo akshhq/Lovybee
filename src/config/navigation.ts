@@ -1,4 +1,4 @@
-import { categoryConfigs } from "./categories";
+import { categoryConfigs, collectionHref } from "./categories";
 
 export interface NavItem {
   label: string;
@@ -28,7 +28,7 @@ export const footerShelves = (["3d-creations", "beauty-lifestyle"] as const).map
     href: cat.href,
     children: cat.subcategories.map((sub) => ({
       label: sub.name,
-      href: `/shop/?category=${cat.slug}&subcategory=${sub.slug}`,
+      href: collectionHref(cat.slug, sub.slug),
     })),
   };
 });

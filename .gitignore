@@ -10,6 +10,26 @@ PRODUCTION-RUNBOOK.md
 UPLOAD-FILE.md
 
 # CAD and original design assets
+/private/
+*.glb
+*.gltf
+*.obj
+*.mtl
+*.fbx
+*.usd
+*.usda
+*.usdc
+*.usdz
+*.3ds
+*.ply
+*.dae
+*.f3d
+*.cad
+*.dwg
+*.dxf
+*.scad
+*.3dm
+*.blend[0-9]*
 *.3mf
 *.stl
 *.blend
