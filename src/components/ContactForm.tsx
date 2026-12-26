@@ -1,10 +1,16 @@
 "use client";
 
-import { ArrowRight, ArrowUpRight, MailIcon as Mail } from "@/components/BrandIcons";
-import { useState } from "react";
+import { ArrowRight, ArrowUpRight } from "@/components/BrandIcons";
+import { Suspense, useState } from "react";
 import { siteConfig } from "@/config/site";
 
+import {useSearchParams} from "next/navigation";
+
 interface FormState {
+  dimensions: string;
+  quantity: string;
+  deadline: string;
+  reference: string;
   fullName: string;
   email: string;
   phone: string;
@@ -13,6 +19,7 @@ interface FormState {
 }
 
 const initialState: FormState = {
+  dimensions:"", quantity:"", deadline:"", reference:"",
   fullName: "",
   email: "",
   phone: "",
@@ -21,14 +28,23 @@ const initialState: FormState = {
 };
 
 export function ContactForm() {
-  const [form, setForm] = useState<FormState>(initialState);
+  return <Suspense fallback={<p role="status">Loading enquiry form…</p>}><Enquiry/></Suspense>;
+}
+function Enquiry(){
+  const custom=useSearchParams().get("type")==="custom";
+  return <EnquiryFields key={String(custom)} custom={custom}/>;
+}
+function EnquiryFields({custom}:{custom:boolean}){
+  const [form, setForm] = useState<FormState>({...initialState,enquiryType:custom?"Custom 3D Creation":initialState.enquiryType});
+  const printing=form.enquiryType==="Custom 3D Creation";
+  const [draft,setDraft]=useState("");
   const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({});
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [statusMessage, setStatusMessage] = useState("");
 
   const endpoint = siteConfig.contact.formEndpoint.trim();
   let formEnabled = false;
-  try { const url = new URL(endpoint); formEnabled = url.protocol === "https:" && !url.username && !url.password && !url.hash; } catch {}
+  try { const url = new URL(endpoint); formEnabled = url.protocol === "https:" && !url.username && !url.password && !url.hash && !url.search && !url.port && url.hostname === "store.lovybee.com"; } catch {}
 
   const validate = (): boolean => {
     const nextErrors: Partial<Record<keyof FormState, string>> = {};
@@ -36,10 +52,10 @@ export function ContactForm() {
     if (form.fullName.trim().length < 2 || form.fullName.length > 120) {
       nextErrors.fullName = "Please enter your full name.";
     }
-    if (form.email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
-      nextErrors.email = "Please enter a valid email address.";
+    if (form.email.length > 254 || ((!form.phone.trim() || !!form.email.trim()) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim()))) {
+      nextErrors.email = "Enter an email or phone number.";
     }
-    if (form.phone.trim() && !/^[+\d\s()-]{7,18}$/.test(form.phone.trim())) {
+    if (form.phone.trim() && (!/^[+\d\s()-]{7,18}$/.test(form.phone.trim()) || !/^\d{7,15}$/.test(form.phone.replace(/\D/g,"")))) {
       nextErrors.phone = "Please enter a valid phone number or leave it blank.";
     }
     if (form.message.trim().length < 10 || form.message.length > 3000) {
@@ -52,9 +68,23 @@ export function ContactForm() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formEnabled) return;
+    if (status === "submitting") return;
+    if(printing && form.quantity && !/^[1-9]\d{0,5}$/.test(form.quantity)){
+      setErrors({quantity:"Enter a whole number greater than zero."});return;
+    }
     if (!validate()) return;
 
+    const details=printing ? [
+      form.dimensions && "Dimensions — "+form.dimensions,
+      form.quantity && "Quantity — "+form.quantity,
+      form.deadline && "Deadline — "+form.deadline,
+      form.reference && "Reference — "+form.reference,
+    ].filter(Boolean):[];
+    const message=[form.message.trim(),...details].join("\n");
+    if(!formEnabled){
+      setDraft([form.enquiryType,form.fullName.trim(),form.email.trim(),form.phone.trim(),message].filter(Boolean).join("\n"));
+      return;
+    }
     setStatus("submitting");
     setStatusMessage("");
 
@@ -62,6 +92,7 @@ export function ContactForm() {
       const response = await fetch(endpoint, {
         method: "POST",
         credentials: "omit",
+        referrerPolicy: "no-referrer",
         redirect: "error",
         signal: AbortSignal.timeout(15000),
         headers: {
@@ -73,16 +104,16 @@ export function ContactForm() {
           email: form.email.trim(),
           phone: form.phone.trim() || undefined,
           enquiryType: form.enquiryType,
-          message: form.message.trim(),
+          message,
         }),
       });
 
-      if (!response.ok) {
+      if (!response.ok || (await response.json()).accepted !== true) {
         throw new Error(`Submission returned ${response.status}`);
       }
 
       setStatus("success");
-      setStatusMessage("Thanks. Your message has been sent.");
+      setStatusMessage("Your enquiry was received.");
       setForm(initialState);
       setErrors({});
     } catch {
@@ -97,98 +128,68 @@ export function ContactForm() {
     <div className="bezel-outer">
       <div className="bezel-inner bg-[#FAF7F2] p-6 sm:p-10 space-y-8">
         <div>
-          <span className="eyebrow-pill">Enquiry Form</span>
-          <h2 className="mt-4 font-display text-3xl text-ink">Send a message</h2>
+          <span className="eyebrow-pill">Enquiry</span>
+          <h2 className="mt-4 font-display text-3xl text-ink">{printing?"Request a custom product":"Get in touch"}</h2>
         </div>
 
-        {!formEnabled && (
-          <div className="rounded-3xl bg-white p-6 ring-1 ring-ink/8 space-y-4">
-            <p className="font-semibold text-ink">Direct Instagram messaging is active right now.</p>
-            <p className="max-w-lg text-[0.95rem] leading-relaxed text-ink-soft">
-              Write to us directly on Instagram for product questions, colour finishes, custom 3D
-              batches, or gifting requests.
-            </p>
-            <div className="flex flex-wrap gap-3 pt-1">
-              <a
-                href={siteConfig.social.instagramUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-blush group"
-              >
-                <span>DM {siteConfig.social.instagramHandle}</span>
-                <span className="btn-disc" aria-hidden="true">
-                  <ArrowUpRight className="h-4 w-4" strokeWidth={1.35} />
-                </span>
-              </a>
-              {siteConfig.contact.email && (
-                <a href={`mailto:${siteConfig.contact.email}`} className="btn btn-line group">
-                  <span>{siteConfig.contact.email}</span>
-                  <span className="btn-disc" aria-hidden="true">
-                    <Mail className="h-4 w-4" strokeWidth={1.35} />
-                  </span>
-                </a>
-              )}
-            </div>
-          </div>
-        )}
-
-        {formEnabled && <form onSubmit={handleSubmit} noValidate className="space-y-6">
+        {!formEnabled && <p className="text-ink-soft">Prepare your enquiry here, then copy it into an Instagram message. Nothing is sent automatically.</p>}
+        <p className="text-sm text-ink-soft">Include an email address or phone number so we can reply.</p>
+        <form method="post" onSubmit={handleSubmit} onChange={()=>{setDraft("");setStatus("idle");}} noValidate className="space-y-6">
           <div className="grid gap-6 sm:grid-cols-2">
             <div>
               <label htmlFor="fullName" className="label mb-2 block text-ink-soft">
                 Name *
               </label>
               <input
-                id="fullName"
+                id="fullName" aria-invalid={!!errors.fullName} aria-describedby={errors.fullName ? "fullName-error" : undefined}
                 name="fullName"
                 type="text"
                 required
                 maxLength={120}
                 autoComplete="name"
-                disabled={!formEnabled}
+                disabled={status==="submitting"}
                 value={form.fullName}
                 onChange={(e) => setForm({ ...form, fullName: e.target.value })}
                 className="field"
               />
-              {errors.fullName && <p className={errorClass}>{errors.fullName}</p>}
+              {errors.fullName && <p id="fullName-error" role="alert" className={errorClass}>{errors.fullName}</p>}
             </div>
 
             <div>
               <label htmlFor="email" className="label mb-2 block text-ink-soft">
-                Email *
+                Email
               </label>
               <input
-                id="email"
+                id="email" aria-invalid={!!errors.email} aria-describedby={errors.email ? "email-error" : undefined}
                 name="email"
                 type="email"
-                required
                 maxLength={254}
                 autoComplete="email"
-                disabled={!formEnabled}
+                disabled={status==="submitting"}
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
                 className="field"
               />
-              {errors.email && <p className={errorClass}>{errors.email}</p>}
+              {errors.email && <p id="email-error" role="alert" className={errorClass}>{errors.email}</p>}
             </div>
           </div>
 
           <div className="grid gap-6 sm:grid-cols-2">
             <div>
               <label htmlFor="phone" className="label mb-2 block text-ink-soft">
-                Phone (optional)
+                Phone
               </label>
               <input
-                id="phone"
+                id="phone" aria-invalid={!!errors.phone} aria-describedby={errors.phone ? "phone-error" : undefined}
                 name="phone"
                 type="tel"
                 autoComplete="tel"
-                disabled={!formEnabled}
+                disabled={status==="submitting"}
                 value={form.phone}
                 onChange={(e) => setForm({ ...form, phone: e.target.value })}
                 className="field"
               />
-              {errors.phone && <p className={errorClass}>{errors.phone}</p>}
+              {errors.phone && <p id="phone-error" role="alert" className={errorClass}>{errors.phone}</p>}
             </div>
 
             <div>
@@ -198,7 +199,7 @@ export function ContactForm() {
               <select
                 id="enquiryType"
                 name="enquiryType"
-                disabled={!formEnabled}
+                disabled={status==="submitting"}
                 value={form.enquiryType}
                 onChange={(e) => setForm({ ...form, enquiryType: e.target.value })}
                 className="field cursor-pointer"
@@ -214,22 +215,30 @@ export function ContactForm() {
 
           <div>
             <label htmlFor="message" className="label mb-2 block text-ink-soft">
-              Message *
+              {printing?"Product or idea *":"Message *"}
             </label>
             <textarea
-              id="message"
+              id="message" aria-invalid={!!errors.message} aria-describedby={errors.message ? "message-error" : undefined}
               name="message"
               rows={4}
               maxLength={3000}
               required
-              disabled={!formEnabled}
+              disabled={status==="submitting"}
               value={form.message}
               onChange={(e) => setForm({ ...form, message: e.target.value })}
               className="field resize-y"
             />
-            {errors.message && <p className={errorClass}>{errors.message}</p>}
+            {errors.message && <p id="message-error" role="alert" className={errorClass}>{errors.message}</p>}
           </div>
 
+          {printing && <fieldset className="grid gap-4 sm:grid-cols-2">
+            <legend className="label mb-3">Project details</legend>
+            <label>Approximate dimensions<input className="field mt-1" maxLength={120} placeholder="Include units" value={form.dimensions} onChange={e=>setForm({...form,dimensions:e.target.value})}/></label>
+            <label>Quantity<input className="field mt-1" inputMode="numeric" maxLength={6} value={form.quantity} onChange={e=>setForm({...form,quantity:e.target.value})}/>
+              {errors.quantity && <span role="alert">{errors.quantity}</span>}</label>
+            <label>Preferred deadline<input className="field mt-1" type="date" value={form.deadline} onChange={e=>setForm({...form,deadline:e.target.value})}/></label>
+            <label>Reference details<input className="field mt-1" maxLength={300} value={form.reference} onChange={e=>setForm({...form,reference:e.target.value})}/></label>
+          </fieldset>}
           {status === "success" && (
             <p role="status" className="rounded-2xl bg-paper-deep px-4 py-3 ring-1 ring-ink/15">
               {statusMessage}
@@ -241,13 +250,17 @@ export function ContactForm() {
             </p>
           )}
 
-          <button type="submit" disabled={!formEnabled || status === "submitting"} className="btn group">
-            <span>{status === "submitting" ? "Sending…" : "Send message"}</span>
+          <button type="submit" disabled={status === "submitting"} className="btn group">
+            <span>{status === "submitting" ? "Sending…" : formEnabled ? "Send message" : "Prepare message"}</span>
             <span className="btn-disc" aria-hidden="true">
               <ArrowRight className="h-4 w-4" strokeWidth={1.35} />
             </span>
           </button>
-        </form>}
+          {draft && <div role="status" className="space-y-3">
+            <label>Copy your message<textarea className="field" rows={7} readOnly value={draft} onFocus={e=>e.target.select()}/></label>
+            <a className="btn btn-blush" href={siteConfig.social.instagramUrl} target="_blank" rel="noopener noreferrer">Open Instagram <ArrowUpRight/></a>
+          </div>}
+        </form>
       </div>
     </div>
   );

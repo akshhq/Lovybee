@@ -63,8 +63,8 @@ export default function ContactPage() {
 
       <header className="mb-8 mt-5">
         <span className="eyebrow-pill">Get in touch</span>
-        <h1 className="mt-5 text-[clamp(2.25rem,6vw,4.5rem)] leading-[0.9] tracking-[-0.03em]">
-          Ask us <span className="layered">anything</span>
+        <h1 className="mt-5 text-[clamp(1.92rem,6vw,4.5rem)] leading-[0.9] tracking-[-0.03em]">
+          Contact &amp; <span className="layered">customisation</span>
         </h1>
         <p className="mt-6 max-w-xl text-[1.1rem] leading-relaxed text-ink-soft">
           Colours, lamp compatibility, custom 3D batches, or bulk gifting. Orders already placed on
@@ -85,7 +85,7 @@ export default function ContactPage() {
                       {...(channel.external
                         ? { target: "_blank", rel: "noopener noreferrer" }
                         : {})}
-                      className="group flex items-center justify-between gap-4 rounded-2xl bg-paper-deep/70 px-4 py-3.5 ring-1 ring-ink/[0.06] transition-colors hover:bg-ink hover:text-paper"
+                      className="group flex items-center justify-between flex-wrap gap-2 rounded-2xl bg-paper-deep/70 px-4 py-3.5 ring-1 ring-ink/[0.06] transition-colors hover:bg-ink hover:text-paper"
                     >
                       <span className="label">{channel.label}</span>
                       <span className="inline-flex items-center gap-1.5 font-display text-lg">
@@ -106,7 +106,7 @@ export default function ContactPage() {
           </div>
         </div>
 
-        <div className="min-w-0 lg:col-span-8">
+        <div className="min-w-0 lg:col-span-8 order-first lg:order-last">
           <ContactForm />
         </div>
       </div>

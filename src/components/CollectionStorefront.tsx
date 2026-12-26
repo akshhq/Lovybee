@@ -8,12 +8,9 @@ import type { PrimaryCategorySlug } from "@/types/catalog";
 import { CollectionGallery } from "./CollectionGallery";
 import styles from "./Collection.module.css";
 
-const previews=new Set(["acne-patches-invisible-box.webp", "butterfly-mini-storage-keychain-lavender.webp", "mountain-peak-lamp-02.webp", "ps5-dual-controller-stand-controllers-studio.webp", "skull-controller-stand.webp", "spiral-swirl-lamp-01.webp"]);
-const shortcuts=new Set(["bloom-mobile", "bloom", "bronze", "lb-3d-001", "lb-3d-005", "lb-3d-007", "lilac", "motorsport-mobile", "motorsport", "peaks-mobile", "peaks"]);
-function previewFor(id:string,src:string){const name=src.split("/").pop()??"";return src.startsWith("https:")?src:previews.has(name)?"/images/collection/"+name:shortcuts.has(id)?"/images/home/"+id+".webp":src;}
 export function CollectionStorefront({ categorySlug }: { categorySlug: PrimaryCategorySlug }) {
   const category = categoryConfigs[categorySlug];
-  const {products}=useCatalog();
+  const {products,status}=useCatalog();
   const items = products
     .filter((p) => p.category === categorySlug)
     .map((p) => {
@@ -23,7 +20,7 @@ export function CollectionStorefront({ categorySlug }: { categorySlug: PrimaryCa
         href: productHref(p),
         type: collectionLabels[p.subcategory],
         description: p.shortDescription,
-        photo: photo && { ...photo, preview: previewFor(p.id, photo.src) },
+        photo: photo && { ...photo, preview: p.thumbnail ?? photo.src },
         swatches: p.variants?.flatMap((variant) => variant.swatchHex ?? []),
       };
     });
@@ -41,11 +38,13 @@ export function CollectionStorefront({ categorySlug }: { categorySlug: PrimaryCa
 
   return (
     <section className={styles.opening} data-theme={category.theme}>
-      <h1>{category.name}</h1><CatalogueStatus/>
+      <h1>{category.name}</h1>
+      <p className={styles.introCopy}>{category.shortDescription}</p>
+      <CatalogueStatus/>
       {sequence.length ? (
         <CollectionGallery items={sequence} collectionHref={href} />
-      ) : (
-        <Link href="/shop/">Browse all products</Link>
+      ) : status==="loading"||status==="error" ? null : (
+        <Link className="underline" href="/shop/">No pieces here yet. Browse all products</Link>
       )}
     </section>
   );

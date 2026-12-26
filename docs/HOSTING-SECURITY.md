@@ -1,5 +1,17 @@
 # Hosting security and commerce release gates
 
+## Pre-hosting review
+
+Treat the optional WordPress shelves route as public. Expose only currently visible product IDs. Require exact allowed frontend origins, no ambient credentials, bounded responses and cache bypass on the CDN. Rate-limit upstream reads and schedule aggregation outside requests. Review the plugin on isolated staging. Never ship its source or tests on the static site. Keep the live-capture verifier on the merchant server and fail closed if order provenance is unknown.
+
+Keep custom enquiries disconnected until the receiver validates fields and size, rate-limits abuse, checks origins, prevents mail-header injection and reports acceptance safely. Exclude message contents from analytics, URLs and error logs. Confirm authenticated sending, access controls, retention and deletion with the merchant.
+
+- **Launch blocked.** The code has no approved live checkout mode. The domain, cPanel, TLS, WordPress security, merchant access and provider behavior still need validation. Static scanner success is insufficient approval for publication.
+- **Local checks.** Production and full dependency audits found zero known advisories at review. The build guard checks static paths, file signatures, source models, private intake fields, sample records and token patterns. Repeat on the exact artifact for every deployment. Pattern matching cannot guarantee absence of sensitive data.
+- **Data boundaries.** The browser stores item identifiers, selected options and quantities. Never store address, payment or authentication details in that storage. The anonymous product adapter rejects foreign media and ambiguous SKUs. It fetches offers again before handoff. WooCommerce must independently validate stock, quantities, final charges and session ownership.
+- **Remaining checks.** Verify exact CORS origins, hosted checkout cart replacement, order privacy, signed payment events, duplicate shipment protection, backup restoration and security headers on the real host. The optional enquiry endpoint is restricted to HTTPS on store.lovybee.com. It remains disabled in all scripted builds.
+
+
 Only a verified catalogue release may be uploaded until real merchant onboarding and staging acceptance. The local sample artifact is never a deployment artifact.
 
 - Run `npm ci`, `npm run lint`, `npm test`, `npm run build:release`. Do not publish `npm run build:local`. Keep test and production domains and databases distinct, use HTTPS and access-controlled staging.

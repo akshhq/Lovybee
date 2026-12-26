@@ -42,6 +42,19 @@ export function ProductGallery({
     if (item.right > bounds.right) row.scrollLeft += item.right - bounds.right + 4;
   }, [activeIndex, rotating]);
 
+  useEffect(() => {
+    if (frame===null) return;
+    // Warm just the adjacent angles after the active one has priority.
+    const timer=window.setTimeout(()=>{
+      for(const offset of [-1,1]){
+        const neighbor=new Image();
+        neighbor.fetchPriority="low";
+        neighbor.src=assetUrl(frames[wrap(frame+offset,frames.length)]);
+      }
+    },90);
+    return ()=>window.clearTimeout(timer);
+  },[frame,frames]);
+
   function step(by: number) {
     const next = wrap(index + by, count);
     if (rotating) setFrame(next);
@@ -98,6 +111,7 @@ export function ProductGallery({
         if (event.altKey || event.ctrlKey || event.metaKey) return;
         if (event.key === "ArrowLeft") step(-1);
         else if (event.key === "ArrowRight") step(1);
+        else if (rotating && event.key === "Escape") setFrame(null);
         else return;
         event.preventDefault();
       }}
@@ -108,7 +122,7 @@ export function ProductGallery({
             className={styles.turntable}
             role="group"
             tabIndex={0}
-            aria-label={`${productName} 360° preview. Drag or use the left and right arrow keys.`}
+            aria-label={`${productName} 360° view. Drag or use the left and right arrow keys.`}
             {...gestures}
           >
             <img
@@ -136,7 +150,7 @@ export function ProductGallery({
 
       <div className={styles.strip}>
         {rotating ? (
-          <p className="text-sm">Drag or use the ← and → keys to rotate.</p>
+          <p className="text-sm">Drag to rotate. Use ← or → to step.</p>
         ) : (
           <div ref={thumbnails} className={styles.thumbnails} role="group" aria-label="Product photos">
             {images.map((image, i) => (
@@ -168,7 +182,7 @@ export function ProductGallery({
           {rotating ? "Back to photos" : "View 360°"}
         </button>
       )}
-      {failed && <p role="status">The 360° preview is unavailable. Showing photos.</p>}
+      {failed && <p role="status">The 360° view is unavailable. Showing photos.</p>}
 
       <dialog
         ref={dialog}

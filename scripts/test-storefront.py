@@ -1,0 +1,381 @@
+"""Local Playwright checks. Serve out/ on loopback, intercept every non-local request."""
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+import re
+import sys
+import threading
+from urllib.parse import urlsplit, parse_qs
+from playwright.sync_api import sync_playwright, expect
+
+OUT = Path("out").resolve()
+REPORT = Path("private/redesign/browser-checks")
+REPORT.mkdir(exist_ok=True, parents=True)
+STAGE = "https://staging.example.test"
+
+
+class Server(ThreadingHTTPServer):
+    request_queue_size = 128
+
+
+class Handler(SimpleHTTPRequestHandler):
+    def copyfile(self, source, outputfile):
+        try:
+            super().copyfile(source,outputfile)
+        except ConnectionError:
+            pass
+
+    def log_message(self, *args):
+        pass
+
+
+def fixture():
+    lamp = dict(id=201, parent=0, sku="", slug="spiral-lamp", type="variable", name="Spiral lamp",
+                is_password_protected=False, is_purchasable=True, is_in_stock=True,
+                low_stock_remaining=5, prices=dict(price="49900", currency_code="INR", currency_minor_unit=2),
+                images=[dict(src=STAGE+"/wp-content/uploads/lamp-blue-01.webp")],
+                categories=[dict(slug="lifestyle"), dict(slug="lamps-lighting")],
+                short_description="Spiral table lamp", variations=[
+                    dict(id=n, attributes=[dict(name="Colour", value=c)]) for n,c in [(202,"Blue"),(203,"White")]])
+    options = [dict(lamp, parent=201, id=n, type="variation", sku="TEST-"+c, name=c,
+                    images=[dict(src=STAGE+"/wp-content/uploads/lamp-"+c.lower()+"-01.webp")])
+               for n,c in [(202,"Blue"),(203,"White")]]
+    lamp.update(average_rating="4.50",review_count=7)
+    options[0].update(on_sale=True,prices=dict(lamp["prices"],regular_price="79900",sale_price="49900"))
+    return lamp, options
+
+
+def stage_test(page, base, width):
+    lamp, options = fixture()
+    handoffs = []
+    state = {"fail": False,"empty":False}
+
+    def intercept(route):
+        url = urlsplit(route.request.url)
+        if route.request.url.startswith(base+"/"):
+            return route.continue_()
+        assert route.request.url.startswith(STAGE+"/") and route.request.method == "GET"
+        if url.path.startswith("/wp-content/uploads/"):
+            return route.fulfill(path=OUT/"images/catalogue"/Path(url.path).name)
+        params = parse_qs(url.query)
+        if url.path == "/checkout-link/":
+            handoffs.append(params)
+            return route.fulfill(status=204)
+        if url.path=="/wp-json/lovybee/v1/shelves":
+            return route.fulfill(json={"arrivals":[201],"best":[]},headers={"Access-Control-Allow-Origin":base})
+        assert url.path.startswith("/wp-json/wc/store/v1/products")
+        headers={"Access-Control-Allow-Origin":base}
+        if state["fail"]:
+            return route.fulfill(status=503,headers=headers)
+        data = lamp if url.path.endswith("/201") else [lamp]
+        if params.get("type")==["variation"]:
+            data = [v for v in options if str(v["id"]) in params.get("include",["202","203"])]
+        return route.fulfill(json=[] if state["empty"] else data,headers=headers)
+
+    page.route(re.compile(r"^https?://(?!127\.0\.0\.1:"+str(urlsplit(base).port)+r"/)"),intercept)
+    go = lambda path: page.goto(base+path,wait_until="domcontentloaded")
+    button = lambda name: page.get_by_role("button",name=name,exact=True)
+    state["empty"]=True
+    go("/shop/")
+    expect(page.locator("main")).to_contain_text("No products are available")
+    state["empty"]=False
+    go("/")
+    page.get_by_role("link",name="View All Arrivals").click()
+    expect(page.locator("article")).to_have_count(1)
+    go("/shop/")
+    expect(button("Wishlist")).to_be_enabled()
+    page.get_by_label("Maximum ₹").fill("200")
+    expect(page.locator("main article")).to_have_count(0)
+    button("Reset filters").click()
+    page.get_by_label("In stock",exact=True).check()
+    expect(page.locator("main article")).to_have_count(1)
+    expect(page.get_by_role("img",name="4.5 out of 5 from 7 reviews")).to_be_visible()
+    expect(page.locator("article del")).to_contain_text("799.00")
+    expect(page.locator("article")).to_contain_text("-37%")
+    page.locator('article select').first.select_option("203")
+    expect(page.locator("article del")).to_have_count(0)
+    expect(page.locator("article")).not_to_contain_text("-37%")
+    page.get_by_role("link",name="Choose options").click()
+    expect(button("White")).to_have_attribute("aria-pressed","true")
+    expect(page.locator('button[aria-label="Open the photo full screen"] img')).to_have_attribute("src",re.compile("white"))
+    button("Save to wishlist").click()
+    page.reload()
+    expect(button("Remove from wishlist")).to_be_visible()
+    button("Increase quantity").click()
+    button("Add to cart").click()
+    panel = page.locator("dialog[open]")
+    expect(panel).to_contain_text("White")
+    expect(panel).to_contain_text("998.00")
+    page.screenshot(path=REPORT/f"{width}-cart-panel.jpg",quality=80)
+    panel.get_by_role("button",name="Close",exact=True).click()
+    button("Blue").click()
+    with page.expect_response(STAGE+"/checkout-link/**"):
+        button("Buy now").click()
+    assert handoffs==[{"products":["202:1"]}],handoffs
+    go("/cart/")
+    expect(page.locator("main output")).to_have_text("2")
+    expect(page.locator("main")).to_contain_text("White")
+    expect(button("Continue to test checkout")).to_be_enabled()
+    button("Increase quantity").click()
+    expect(page.locator("main")).to_contain_text("1,497.00")
+    page.screenshot(path=REPORT/f"{width}-cart-filled.jpg",quality=80)
+    button("Decrease quantity").click()
+    expect(button("Continue to test checkout")).to_be_enabled()
+    # Price changes invalidate the reviewed subtotal. No navigation until rechecked.
+    options[1]["prices"]=dict(lamp["prices"],price="50000")
+    button("Continue to test checkout").click()
+    expect(page.locator("main")).to_contain_text("price or selection changed")
+    assert len(handoffs)==1
+    page.reload()
+    expect(page.locator("main")).to_contain_text("1,000.00")
+    options[1]["is_in_stock"]=False
+    button("Continue to test checkout").click()
+    expect(button("Retry cart")).to_be_visible()
+    assert len(handoffs)==1
+    options[1]["is_in_stock"]=True
+    button("Retry cart").click()
+    with page.expect_response(STAGE+"/checkout-link/**"):
+        button("Continue to test checkout").click()
+    assert handoffs[1:]==[{"products":["203:2"]}],handoffs
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    button("Remove").click()
+    expect(page.locator("main")).to_contain_text("cart is empty")
+    go("/wishlist/")
+    expect(page.locator("main")).to_contain_text("White")
+    page.screenshot(path=REPORT/f"{width}-wishlist-filled.jpg",quality=80)
+    button("Clear wishlist").click()
+    expect(page.locator("main")).to_contain_text("wishlist is empty")
+    go("/product/?id=201&variant=999")
+    expect(page.locator("main h1")).to_have_text("Option unavailable")
+    go("/account/")
+    expect(page.locator("main a[href$='/my-account/']")).to_have_attribute("href",STAGE+"/my-account/")
+    state["fail"]=True
+    go("/shop/")
+    expect(button("Retry")).to_be_visible()
+    state["fail"]=False
+    button("Retry").click()
+    expect(page.locator("article h3").first).to_contain_text("Spiral lamp")
+    page.context.set_offline(True)
+    expect(button("Retry")).to_be_visible()
+    expect(page.locator("main article")).to_have_count(0)
+    page.context.set_offline(False)
+    expect(page.locator("main article")).to_have_count(1)
+    print(width,"intercepted checkout, price/stock changes, persisted cart and wishlist, account, retry passed",flush=True)
+
+
+
+def local_test(page,base,width):
+    page.route("**/*",lambda r:r.continue_() if r.request.url.startswith(base+"/") else r.abort())
+    button=lambda name:page.get_by_role("button",name=name,exact=True)
+    page.goto(base+"/products/spiral-vase-3d-lamp-blue/")
+    button("Increase quantity").click()
+    button("Buy now").click()
+    expect(button("Place order")).to_be_disabled()
+    expect(page.locator("main")).to_contain_text("Payment is currently unavailable")
+    assert not page.locator("main input:not([readonly])").count()
+    page.goto(base+"/account/")
+    button("Open sample account").click()
+    expect(page.locator("main")).to_contain_text("Sample Customer")
+    page.reload()
+    expect(page.locator("main")).to_contain_text("Saved addresses")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    button("Sign out").first.click()
+    expect(button("Open sample account")).to_be_visible()
+    print(width,"isolated, read-only checkout and sample account passed",flush=True)
+
+
+def swipe(page,locator):
+    locator.scroll_into_view_if_needed()
+    box=locator.bounding_box()
+    x,y=box["x"]+box["width"]*.68,box["y"]+box["height"]*.5
+    page.mouse.move(x,y)
+    page.mouse.down()
+    page.mouse.move(x-box["width"]*.36,y,steps=8)
+    page.mouse.up()
+
+
+def release_test(page,base,width):
+    issues=[]
+    links=set()
+    external=set()
+    broken=set()
+    def intercept(route):
+        if route.request.url.startswith(base+"/"):
+            return route.continue_()
+        broken.add("unexpected external request "+urlsplit(route.request.url).netloc)
+        return route.abort()
+    page.route(re.compile(r"^https?://(?!127\.0\.0\.1:"+str(urlsplit(base).port)+r"/)"),intercept)
+    page.on("response",lambda r:broken.add(urlsplit(r.url).path) if r.status>=400 else None)
+    button=lambda name: page.get_by_role("button",name=name,exact=True)
+    def go(path):
+        response=page.goto(base+path,wait_until="domcontentloaded")
+        assert response.ok,path
+        expect(button("Wishlist")).to_be_enabled()
+    def check_view(path):
+        page.evaluate("""async () => {await document.fonts.ready; await Promise.all([...document.images].map(async i=>{
+          i.loading='eager';await i.decode();
+        }))}""")
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),("overflow",path,width)
+        for url in page.locator("a[href]").evaluate_all("els=>els.map(e=>e.href)"):
+            u=urlsplit(url)
+            if url.startswith(base+"/"):
+                links.add(u.path)
+                file=OUT/u.path.lstrip("/")
+                assert (file/"index.html").exists() or file.is_file(),(path,u.path)
+                if u.fragment:
+                    assert page.locator('[id="'+u.fragment+'"]').count(),(path,u.fragment)
+            else:
+                external.add(url)
+                assert u.scheme=="https" and u.hostname=="www.instagram.com",u.hostname
+        content=page.locator("body").inner_text()
+        assert not re.search(r"\b(demo|preview|LBHS1|LBGNSH|Sample Customer|Test store)\b",content,re.I),path
+        assert not page.get_by_role("button",name="Buy now").count()
+    routes=sorted("/"+f.parent.relative_to(OUT).as_posix().strip(".")+"/" for f in OUT.rglob("index.html"))
+    routes=[("/" if p=="//" else p) for p in routes if not p.startswith("/_not-found/")]
+    assert len([p for p in routes if p.startswith("/products/")])==19
+    scanned=0
+    for path in routes:
+        go(path)
+        check_view(path)
+        if path.startswith("/products/"):
+            expect(page.locator('button[aria-label="Open the photo full screen"] img')).to_have_attribute("src",re.compile("-01.webp"))
+            assert not page.get_by_text("View 360°",exact=True).count()
+        if path in ["/","/shop/","/lifestyle/","/skin-care-beauty/collection/","/products/spiral-vase-3d-lamp-blue/"]:
+            page.screenshot(path=REPORT/(str(width)+"-"+(path.strip("/").replace("/","-") or "home")+".jpg"),quality=78)
+        if not path.startswith("/products/") or path in ["/products/spiral-vase-3d-lamp-blue/","/products/korean-nails-butterfly/"]:
+            page.evaluate("async()=>{await Promise.all(document.getAnimations().filter(a=>a.effect.getTiming().iterations===1).map(a=>a.finished.catch(()=>{}))) }")
+            page.add_script_tag(path="node_modules/axe-core/axe.min.js")
+            result=page.evaluate("""async()=> (await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}})).violations.map(v=>[v.id,v.nodes.map(n=>n.target[0]).slice(0,2)])""")
+            scanned+=1
+            if result: issues.append([path,result])
+    go("/")
+    button("Next slide").click()
+    expect(page.locator('button[aria-current=true][aria-label^="Show slide"]')).to_have_attribute("aria-label",re.compile("slide 2"))
+    page.keyboard.press("ArrowLeft")
+    expect(page.locator('button[aria-current=true][aria-label^="Show slide"]')).to_have_attribute("aria-label",re.compile("slide 1"))
+    if width<1000:
+        touch=page.context.new_cdp_session(page)
+        hero=page.locator('section[aria-label="Lovy Bee collections"]').bounding_box()
+        def drag(dx,dy):
+            for step in range(9):
+                point={"x":width*.76+dx*step/8,"y":hero["y"]+hero["height"]*.7+dy*step/8}
+                touch.send("Input.dispatchTouchEvent",{"type":"touchMove" if step else "touchStart","touchPoints":[point]})
+                page.wait_for_timeout(20)
+            touch.send("Input.dispatchTouchEvent",{"type":"touchEnd","touchPoints":[]})
+        drag(-width*.45,0)
+        expect(page.locator('button[aria-current=true][aria-label^="Show slide"]')).to_have_attribute("aria-label",re.compile("slide 2"))
+        drag(0,-110)
+        page.wait_for_function("window.scrollY > 20")
+        touch.detach()
+        page.evaluate("window.scrollTo({top:0,behavior:'instant'})")
+        button("Open menu").click()
+        expect(page.locator("#mobile-menu")).to_be_visible()
+        assert page.locator("#mobile-menu a[href*='keychains']").count()==0
+        page.keyboard.press("Escape")
+        expect(page.locator("#mobile-menu")).not_to_be_visible()
+    shortcuts=page.locator('main a[href*="subcategory="]').evaluate_all("els=>els.map(e=>e.getAttribute('href'))")
+    assert len(shortcuts)==6,shortcuts
+    for url in shortcuts:
+        go(url)
+        target=parse_qs(urlsplit(url).query)["subcategory"][0]
+        count={"home-decor":6,"lamps-lighting":3,"gaming-accessories":3,"acne-patches":2,"korean-nails":5}[target]
+        if "group=idols" in url:count=4
+        expect(page.locator("#collection-results article")).to_have_count(count)
+        page.locator('button[aria-controls="collection-results"]').first.click()
+        expect(page.locator("#collection-results article")).to_have_count(12 if "lifestyle" in url else 7)
+    go("/lifestyle/collection/")
+    page.locator('main input[type=search]').fill("Play Station 5")
+    expect(page.locator("#collection-results article")).to_have_count(1)
+    page.locator("main input[type=search]").fill("")
+    page.locator("#catalog-sort").select_option("name-desc")
+    page.reload()
+    expect(page.locator("#catalog-sort")).to_have_value("name-desc")
+    expect(page.locator("#collection-results article")).to_have_count(12)
+    expect(page.locator("#collection-results article h3").first).to_contain_text("Spiral")
+    go("/shop/")
+    for term,n in [("ps",3),("ps5",1),("nothing-here",0),("nails",5)]:
+        page.locator("#catalog-search").fill(term)
+        expect(page.locator("main article")).to_have_count(n)
+    for category in ["lifestyle","skin-care-beauty"]:
+        go("/"+category+"/")
+        name=page.locator("main h2").first.inner_text()
+        button("Next product").click()
+        expect(page.locator("main h2").first).not_to_have_text(name)
+        page.keyboard.press("ArrowLeft")
+        expect(page.locator("main h2").first).to_have_text(name)
+        swipe(page,page.locator("main [data-dragging]"))
+        expect(page.locator("main h2").first).not_to_have_text(name)
+    go("/products/spiral-vase-3d-lamp-blue/")
+    swipe(page,button("Open the photo full screen"))
+    expect(button("Photo 2")).to_have_attribute("aria-current","true")
+    button("Photo 1").click()
+    button("Photo 2").click()
+    expect(button("Photo 2")).to_have_attribute("aria-current","true")
+    page.keyboard.press("ArrowLeft")
+    expect(button("Photo 1")).to_have_attribute("aria-current","true")
+    button("Open the photo full screen").click()
+    expect(page.locator("dialog[open]")).to_be_visible()
+    page.keyboard.press("Escape")
+    page.locator("main").get_by_role("link",name="White",exact=True).click()
+    expect(page.locator("h1")).to_contain_text("White")
+    expect(page.locator("main")).to_contain_text("Price on enquiry")
+    button("Save to wishlist").click()
+    page.reload()
+    expect(button("Remove from wishlist")).to_be_visible()
+    go("/wishlist/")
+    expect(page.locator("main")).to_contain_text("White")
+    other=page.context.new_page()
+    other.route("**/*",lambda r:r.continue_() if r.request.url.startswith(base+"/") else r.abort())
+    other.goto(base+"/wishlist/")
+    expect(other.locator("main")).to_contain_text("White")
+    button("Remove").click()
+    expect(page.locator("main")).to_contain_text("wishlist is empty")
+    expect(other.locator("main")).to_contain_text("wishlist is empty")
+    other.close()
+    go("/contact/?type=custom")
+    expect(page.locator("#enquiryType")).to_have_value("Custom 3D Creation")
+    button("Prepare message").click()
+    expect(page.locator("#fullName")).to_have_attribute("aria-invalid","true")
+    page.locator("#fullName").fill("Synthetic Visitor")
+    page.locator("#email").fill("visitor@example.test")
+    page.locator("#message").fill("Desk lamp design request")
+    page.get_by_label("Quantity",exact=True).fill("2")
+    button("Prepare message").click()
+    expect(page.locator("textarea[readonly]")).to_have_value(re.compile("Quantity.*2"))
+    assert not broken,broken
+    print(width,len(routes),"routes,",len(links),"unique internal paths,",external,scanned,"axe scans, issues:",issues,flush=True)
+    assert not issues,issues
+
+
+def main():
+    expect.set_options(timeout=12000)
+    mode=sys.argv[1]
+    assert mode in ("release","staging","local")
+    with Server(("127.0.0.1",0), partial(Handler,directory=str(OUT))) as server, sync_playwright() as pw:
+        threading.Thread(target=server.serve_forever,daemon=True).start()
+        base="http://127.0.0.1:"+str(server.server_port)
+        browser=pw.chromium.launch(channel="chrome",headless=True)
+        for width in [320,390,768,1024,1440]:
+            context=browser.new_context(viewport={"width":width,"height":900},has_touch=width<1000,
+                                  reduced_motion="reduce" if width==768 else "no-preference")
+            page=context.new_page()
+            page.set_default_timeout(12000)
+            errors=[]
+            page.on("requestfailed",lambda r:print(r.failure,r.url) if r.resource_type=="script" and r.failure!="net::ERR_ABORTED" else None)
+            page.on("pageerror",lambda e:errors.append(str(e)))
+            try:
+                {"staging":stage_test,"local":local_test,"release":release_test}[mode](page,base,width)
+                assert not errors,errors
+            except Exception:
+                server.shutdown()
+                page.screenshot(path=REPORT/f"{mode}-{width}-issue.png")
+                print(page.url,page.locator("main").inner_text()[:500],errors)
+                raise
+            finally:
+                context.close()
+        browser.close()
+        server.shutdown()
+
+
+if __name__ == "__main__":
+    main()

@@ -25,18 +25,18 @@ export default function TermsPage() {
 
           <section className="space-y-2 leading-relaxed">
             <h2 className="font-display text-2xl">
-              1. Product selection and ordering
+              Product selection and ordering
             </h2>
             <p>
               Saving an item does not reserve stock. Where online ordering is available, WooCommerce
               checks availability and confirms the final amount at checkout. For tracking, use the
-              private order status link in your confirmation email. Contact Lovy Bee if you need help.
+              private order status link if your confirmation includes one. Contact Lovy Bee for help.
             </p>
           </section>
 
           <section className="space-y-2 leading-relaxed">
             <h2 className="font-display text-2xl">
-              2. Marketplace Purchase Disclaimer
+              Marketplace Purchase Disclaimer
             </h2>
             <p>
               {siteConfig.marketplaces.disclaimer} {siteConfig.marketplaces.orderEnquiryNote}
@@ -45,7 +45,7 @@ export default function TermsPage() {
 
           <section className="space-y-2 leading-relaxed">
             <h2 className="font-display text-2xl">
-              3. Brand Intellectual Property
+              Brand Intellectual Property
             </h2>
             <p>
               Lovy Bee branding, product creatives, and photography belong to{" "}

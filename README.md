@@ -5,13 +5,17 @@
 
 LovyBee is a custom direct-to-consumer storefront for a brand combining beauty products and distinctive everyday lifestyle items, including 3D-printed lighting, decor and accessories. Built by AkshHQ as a responsive, product-led shopping experience.
 
-**Current status:** the storefront and public catalogue are deployed for review. The external commerce integration is in development; live purchases, merchant inventory, authenticated customer accounts, fulfilment and form delivery are not enabled.
+**Current status** — Git-connected Vercel catalogue for review. Commercial hosting and merchant approval are pending. Live purchasing, authenticated accounts, payment, fulfilment and contact delivery are disabled.
+
+The December workbook has 21 rows. The local catalogue contains 19 separate listings, 12 in Lifestyle and 7 in Skin care & Beauty. Two records are withheld. Clean photos lead the galleries. Related choices link to distinct listings until grouping is approved. Supplied prices are informational and stock remains unconfirmed. Featured Products is editorial. The three original campaign scenes are restored, including older products outside this intake. Confirm artwork and catalogue rights before commercial launch.
 
 ## Storefront experience
 
 - **Skin care & Beauty:** soft blush and lilac visual direction.
 - **Lifestyle:** warm amber/bronze visual direction, including 3D creations.
-- Responsive hero carousel, category galleries and full collection pages.
+- Full-width campaign slider with separate mobile art and a centered wordmark. Touch, arrow keys and reduced motion are supported.
+- Shared curved collection galleries with flat reduced motion, filtered listings with linkable filters, and a photo-first product layout. The gallery sits left on desktop and above the details on phones.
+- Fresh Arrivals and Best Sellers depend on eligible WooCommerce IDs. Without evidence, the homepage uses Featured Products where available. Reviews stay hidden until permission, redaction and transcripts are complete.
 - Product discovery through search and filters, individual product galleries and variant selection.
 - Cart, wishlist and account interfaces; local development fixtures allow interaction testing without creating real orders or customer records.
 - Custom product enquiry experience and an image-only 360-degree preview approach for approved assets, without distributing original printable geometry.
@@ -61,7 +65,7 @@ npm run typecheck
 npm test
 ```
 
-On the original developer workspace only, with private fixtures installed, use `npm run build:local` and serve the resulting `out/` on localhost to review sample cart, checkout and account interfaces. These are synthetic records; never publish that artifact.
+With the private fixtures installed, run `npm run build:local` then `python -X utf8 -B scripts/test-storefront.py local` to verify the isolated account and read-only checkout on loopback. The order action stays disabled. Never publish that artifact.
 
 ## Local staging build
 
@@ -75,13 +79,13 @@ npm run build:staging
 
 Only after real test-gateway and hosted-checkout verification may the staging mode be changed to staging-checkout. Production checkout is not enabled by this code. Product data, images, tags and prices are read from the public Woo Store API; no merchant secrets belong in frontend configuration.
 
-## Public review deployment
+## Disconnected release verification
 
 ```sh
 npm run build:release
 ```
 
-This command disables local fixtures, test commerce configuration and form endpoints, builds the public catalogue, and verifies the export. Publish only the contents of `out/`, not the project source. The Vercel project watches GitHub `main` and builds on updates using `vercel.json`. GitHub Actions independently validates the code. GitHub Pages and old FTPS workflows are retired.
+Release mode disables local fixtures, test commerce and form endpoints. It removes superseded photos from the generated export and verifies the remaining files. Only reviewed static output can be released after approval. The existing Vercel configuration watches main. Pushing main updates the public catalogue, with no payment or order processing.
 
 The separate npm run build:staging mode accepts only an explicit HTTPS test/staging origin; production is still blocked. A reviewed production commerce release mode and real staging acceptance are required before enabling shopping transactions. Static hosting does not read local environment files at runtime; `NEXT_PUBLIC_*` values must be safe for public exposure.
 
@@ -102,6 +106,35 @@ docs/                Design and hosting/security guidance
 ## Engineering and security
 
 Separation of public storefront data from private merchant operations, typed variant mapping, fail-closed commerce checks, separate local/release builds, verified static artifacts and restricted public media. Credentials, private customer data, original source models and client documents are never intended for the public build. See [hosting and security guidance](docs/HOSTING-SECURITY.md) and [security policy](SECURITY.md).
+
+## Local verification
+
+Python Playwright and locally installed Chrome are required for browser checks. Use the reserved test origin below only with the intercepted test harness. It handles all remote requests locally. Finish with the disconnected build.
+
+```powershell
+$env:NEXT_PUBLIC_WOO_CATALOG_ORIGIN = 'https://staging.example.test'
+$env:NEXT_PUBLIC_WOO_CATALOG_MODE = 'staging-checkout'
+npm run build:staging
+python -X utf8 -B scripts/test-storefront.py staging
+Remove-Item Env:NEXT_PUBLIC_WOO_CATALOG_ORIGIN
+Remove-Item Env:NEXT_PUBLIC_WOO_CATALOG_MODE
+npm run build:release
+python -X utf8 -B scripts/test-storefront.py release
+```
+
+Lint, TypeScript, 56 tests, the release scan and local Chrome checks at 320, 390, 768, 1024 and 1440 px passed. Both npm audits returned zero known advisories. Browser tests cover 36 routes per width, targeted axe scans, interactions and intercepted cart handoff. Merchant-side validation remains open.
+
+The offline catalogue generator requires the reviewed private intake. It is separate from npm builds. Keep original files, workbooks, private import drafts and browser evidence off public hosts. Static product routes, sitemap and editorial art need a rebuild when changed.
+
+## Optional merchandising
+
+The separate WordPress plugin in `woocommerce/lovybee-shelves.php` caches public product IDs only for the storefront. Run `php woocommerce/shelves-test.php` for an isolated aggregation check. Never upload the test file. The plugin needs merchant review, WP scheduling, publication-date validation and a trusted server-side live-payment verifier. Sales rankings default to off. Neither this plugin nor any checkout handler runs on the static host.
+
+## Launch sequence
+
+**Setup order** — domain → dedicated cPanel → SSL and DNS → WooCommerce → catalogue import → storefront integration → Razorpay → ShipKia → end-to-end testing.
+
+Target lovybee.com for the static frontend and store.lovybee.com for WooCommerce in separate document roots on ServerPlanet. Obtain written approval for platform, catalogue, billing and deployment. Test one approved multi-variant lamp before enabling the wider catalogue.
 
 ## Roadmap
 

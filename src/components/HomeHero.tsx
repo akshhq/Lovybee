@@ -8,12 +8,12 @@ import { ArrowRight, ChevronLeft, ChevronRight } from "./BrandIcons";
 import styles from "./HomeHero.module.css";
 
 const scenes = [
-  { name: "bloom", alt: "Botanical Leaf lamp with lavender butterfly and pink floral keychains" },
-  { name: "motorsport", alt: "Motorsport M-Series wall clock with a red heart keychain" },
-  { name: "peaks", alt: "Mountain Peak lamp, Invisible Circle acne patches and a lavender butterfly keychain" },
+  { name: "bloom", alt: "Botanical lamp with pink and lilac storage keychains" },
+  { name: "motorsport", alt: "Motorsport silhouette clock and a red heart keychain" },
+  { name: "peaks", alt: "Mountain lamp with a lilac butterfly keychain" },
 ];
 
-export function HomeHero({ packPhoto }: { packPhoto?: string }) {
+export function HomeHero() {
   const [active, setActive] = useState(0);
   const start = useRef<{ x: number; y: number } | null>(null);
   const move = (step: number) =>
@@ -49,22 +49,11 @@ export function HomeHero({ packPhoto }: { packPhoto?: string }) {
         {scenes.map(({ name, alt }, index) => (
           <div key={name} className={styles.slide} aria-hidden={active !== index}>
             <picture>
-              <source media="(max-width: 700px)" srcSet={assetUrl(`/images/home/${name}-mobile.webp`)} />
-              <img
-                src={assetUrl(`/images/home/${name}.webp`)}
-                alt={alt}
-                width={2160}
-                height={720}
-                draggable={false}
+              <source media="(max-width:700px)" srcSet={assetUrl("/images/home/"+name+"-mobile.webp")} />
+              <img src={assetUrl("/images/home/"+name+".webp")} alt={alt} draggable={false}
                 fetchPriority={index === 0 ? "high" : "low"}
-                loading={index === 0 ? "eager" : "lazy"}
-              />
+                loading={index === 0 || active === index ? "eager" : "lazy"} />
             </picture>
-            {name === "peaks" && packPhoto && (
-              <div className={styles.pack}>
-                <img src={assetUrl(packPhoto)} alt="" loading="lazy" fetchPriority="low" draggable={false} />
-              </div>
-            )}
           </div>
         ))}
       </div>

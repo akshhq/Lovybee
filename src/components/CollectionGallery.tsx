@@ -32,10 +32,10 @@ function pose(offset: number) {
   // Solve for Z to keep the original image proportions at the projected height.
   const height = 1 - (bottom - top) / 0.442 - 0.13 * recession;
   const depth = 1000 * (1 - 1 / height);
-  const shift = offset * (0.965 - 0.08 * Math.min(distance, 2));
+  const shift = offset * (0.90 - 0.08 * Math.min(distance, 2));
   return {
     transform: `translate3d(${shift * 100}%, ${-lift * 100}%, 0)
-      perspective(1000px) translateZ(${depth}px) rotateY(${offset * 10}deg)`,
+      perspective(1000px) translateZ(${depth}px) rotateY(${offset * 15}deg)`,
     zIndex: 10 - Math.round(distance * 3),
     opacity: Math.max(0, 1 - smoothStep(2, 2.8, distance)),
   };
@@ -76,10 +76,11 @@ export function CollectionGallery({ items, collectionHref }: {
   const swiped = useRef(false);
   const wheelTime = useRef(0);
   const count = items.length;
+  if (!count) return <Link href={collectionHref}>View Full Collection</Link>;
   const wrap = (n: number) => ((n % count) + count) % count;
   const index = wrap(position);
   const active = items[index];
-  const move = (by: number) => setPosition((current) => current + by);
+  const move = (by: number) => count > 1 && setPosition((current) => current + by);
 
   // Virtual positions retain their keys when crossing the first/last item.
   const slots = Array.from({ length: Math.min(5, count) }, (_, i) =>
@@ -114,7 +115,7 @@ export function CollectionGallery({ items, collectionHref }: {
           wheelTime.current = event.timeStamp;
         }}
         onPointerDown={(event) => {
-          if (!event.isPrimary || event.button !== 0) return;
+          if (count < 2 || !event.isPrimary || event.button !== 0) return;
           swiped.current = false;
           const pitch = (frontCard.current?.offsetWidth ?? event.currentTarget.clientWidth) * 0.9;
           pointer.current = { id: event.pointerId, x: event.clientX, y: event.clientY, pitch };
@@ -187,7 +188,7 @@ export function CollectionGallery({ items, collectionHref }: {
           <h2>{active.name}</h2>
           <p>{active.description}</p>
           <Link href={active.href} className={styles.productLink}>
-            View product <ArrowUpRight />
+            View Product <ArrowUpRight />
           </Link>
         </div>
         <Link className={styles.fullLink} href={collectionHref}>

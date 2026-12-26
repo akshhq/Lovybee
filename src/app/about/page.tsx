@@ -1,11 +1,11 @@
 import { ArrowRight, ArrowUpRight } from "@/components/BrandIcons";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { Reveal } from "@/components/MotionPrimitives";
+
 import { orderedCategories } from "@/config/categories";
 import { siteConfig } from "@/config/site";
 import { assetUrl } from "@/lib/assets";
-import { countByCategory } from "@/lib/catalog";
+import { CatalogueCount } from "@/components/CatalogueCount";
 import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata = buildPageMetadata({
@@ -29,7 +29,7 @@ export default function AboutPage() {
             </h1>
             <div className="mt-8 max-w-2xl space-y-5 text-[1.08rem] leading-relaxed text-ink-soft">
               <p>
-                Lovy Bee is an independent Indian brand built around two collections. Skin care &amp; Beauty brings together hydrocolloid acne patches and dedicated beauty accessories. Lifestyle includes 3D-printed lamps, controller stands, home decor, creator tools and everyday storage keychains.
+                Lovy Bee is an independent Indian brand built around two collections. Skin care &amp; Beauty brings together acne patches and Korean nail designs. Lifestyle includes 3D-printed lamps, controller stands, dashboard idols and motorsport decor.
               </p>
               <p>
                   Browse the collections, compare finishes and save favourites in this browser.
@@ -44,9 +44,9 @@ export default function AboutPage() {
                 <div className="bezel-inner-sm aspect-[4/5] bg-paper-deep">
                   <img
                     src={assetUrl(
-                      "/images/products/3d-creations/lamps-lighting/botanical-leaf-lamp-01.webp"
+                      "/images/catalogue/lamp-blue-01.webp"
                     )}
-                    alt="Botanical Leaf Translucent Table Lamp lit on wood tabletop"
+                    alt="Blue Spiral Vase lamp"
                     className="h-full w-full object-cover"
                   />
                 </div>
@@ -55,9 +55,9 @@ export default function AboutPage() {
                 <div className="bezel-inner-sm aspect-[4/5] bg-paper-deep">
                   <img
                     src={assetUrl(
-                      "/images/products/beauty-lifestyle/mini-storage-keychains/butterfly-mini-storage-keychain-lavender.webp"
+                      "/images/catalogue/lbkn04-01.webp"
                     )}
-                    alt="Butterfly Embossed Mini Storage Keychain in Lavender"
+                    alt="Butterfly Korean nails"
                     className="h-full w-full object-cover"
                   />
                 </div>
@@ -73,7 +73,7 @@ export default function AboutPage() {
           {orderedCategories.map((cat) => {
             const is3D = cat.slug === "lifestyle";
             return (
-              <Reveal key={cat.slug}>
+              <div key={cat.slug}>
                 <div className={is3D ? "bezel-outer-dark h-full" : "bezel-outer h-full"}>
                   <div
                     className={`flex h-full flex-col justify-between p-6 sm:p-10 ${
@@ -84,7 +84,7 @@ export default function AboutPage() {
                   >
                     <div>
                       <span className="eyebrow-pill">
-                        {countByCategory(cat.slug)} pieces
+                        <CatalogueCount category={cat.slug}/>
                       </span>
                       <h2 className="mt-5 text-4xl sm:text-5xl">{cat.name}</h2>
                       <p
@@ -108,14 +108,14 @@ export default function AboutPage() {
                     </div>
                   </div>
                 </div>
-              </Reveal>
+              </div>
             );
           })}
         </div>
       </section>
 
       <section className="mx-auto max-w-[88rem] px-4 py-12 sm:px-8">
-        <Reveal>
+        <div>
           <div className="grid items-center gap-8 lg:grid-cols-12">
             <h2 className="text-4xl leading-tight sm:text-5xl lg:col-span-7">
               Questions about a piece?
@@ -146,7 +146,7 @@ export default function AboutPage() {
               </div>
             </div>
           </div>
-        </Reveal>
+        </div>
       </section>
     </div>
   );

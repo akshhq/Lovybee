@@ -16,6 +16,17 @@ test("stage settings disallow real domain / malformed URLs",()=>{
  assert.equal(liveConfig("staging-read",origin+"/secret"),null);
  assert.equal(liveConfig("staging-read","http://staging.lovybee.test"),null);
 });
+test("cards use matching Woo sale prices and valid review aggregates only",()=>{
+ const item={...base,on_sale:true,prices:{...base.prices,regular_price:"99900",sale_price:"84900"},average_rating:"4.50",review_count:7};
+ const snapshot=normalizeCatalogue(config,[item],[],new Set());
+ assert.deepEqual(snapshot.products[0].rating,{average:4.5,count:7});
+ assert.equal(snapshot.offers["woo-101|"].regularPrice?.paise,99900);
+ for(const stale of [{...item,on_sale:false,review_count:0},{...item,prices:{...item.prices,sale_price:"84000"},average_rating:"6.0"},base]){
+   const data=normalizeCatalogue(config,[stale],[],new Set());
+   assert.equal(data.products[0].rating,undefined);
+   assert.equal(data.offers["woo-101|"].regularPrice,undefined);
+ }
+});
 test("public catalogue maps exact live IDs, variants, money, stock and safe media",()=>{
  const data=normalizeCatalogue(config,[base,lamp],[blue,white],new Set([101]));
  assert.equal(data.products.length,2);
@@ -71,4 +82,28 @@ test("runtime checkout builds only from fresh SKU and exact numeric identity",as
   const q=await quoteCart(snap.shop,[{slug:"woo-101",option:"",quantity:2},{slug:"woo-201",option:"202",quantity:1}],true);
   assert.equal(q.subtotal.paise,219700);assert.equal(new URL(q.checkoutUrl!).searchParams.get("products"),"101:2,202:1");assert.equal(calls.length,3);
  }finally{globalThis.fetch=old;}
+});
+
+test("ambiguous SKU case and malformed replies cannot enable checkout",()=>{
+ const duplicate=normalizeCatalogue(config,[base,{...base,id:105,sku:base.sku.toLowerCase()}],[],new Set());
+ assert.equal(Object.keys(duplicate.shop.mapping).length,0);
+ const hidden=normalizeCatalogue(config,[{...lamp,is_in_stock:false}],[blue,white],new Set());
+ assert.deepEqual(Object.keys(hidden.offers),[]);
+ const signed=normalizeCatalogue(config,[{...base,images:[{src:base.images[0].src+"?key=secret"}]}],[],new Set());
+ assert.equal(signed.products.length,0);
+});
+test("variation SKUs are searchable independently of titles",()=>{
+ const snap=normalizeCatalogue(config,[lamp],[blue,white],new Set());
+ assert.equal(filterProducts({query:blue.sku},snap.products)[0].wooId,201);
+});
+
+
+import {parseShelves,selectShelves} from "./shelves";
+test("rankings use only published catalogue IDs in server order",()=>{
+ const products=normalizeCatalogue(config,[base,lamp],[blue,white],new Set()).products;
+ const result=selectShelves(products,parseShelves({best:[101,201],arrivals:[900,201,101]}));
+ assert.deepEqual(result.arrivals.map(p=>p.wooId),[201,101]);
+ assert.deepEqual(result.best.map(p=>p.wooId),[101,201]);
+ assert.deepEqual(selectShelves(products,{best:[101,999],arrivals:[]}).best,[]);
+ assert.deepEqual(parseShelves({best:[101,101],arrivals:["201"]}),{best:[],arrivals:[]});
 });

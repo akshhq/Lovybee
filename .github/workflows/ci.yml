@@ -50,7 +50,7 @@ jobs:
 
       - name: Build static export
         env:
-          NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL || 'https://lovybee.co.in' }}
+          NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL || 'https://lovybee.com' }}
           NEXT_PUBLIC_CONTACT_FORM_ENDPOINT: ""
         run: npm run build:release
 

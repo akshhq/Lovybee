@@ -16,6 +16,7 @@ export interface ProductImage {
   src: string;
   alt: string;
   label?: string;
+  artwork?: boolean;
 }
 
 export interface ProductVariant {
@@ -47,7 +48,11 @@ export interface Product {
   keyFeatures: string[];
   specifications?: ProductSpec[];
   usageInfo?: string;
-  optionalPrice?: string;
+  listedPrice?: number;
+  rating?: { average: number; count: number };
+  thumbnail?: string;
+  choiceLabel?: string;
+  relatedChoices?: {slug:string;label:string}[];
   badge?: string;
   amazonUrl?: string;
   flipkartUrl?: string;

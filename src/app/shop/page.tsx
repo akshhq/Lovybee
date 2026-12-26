@@ -1,13 +1,13 @@
 import { Suspense } from "react";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { CatalogExplorer } from "@/components/CatalogExplorer";
-import { CatalogueCount } from "@/components/CatalogueCount";
+
 import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata = buildPageMetadata({
   title: "All pieces",
   description:
-    "Every Lovy Bee product: 3D-printed lamps, controller stands and desk pieces, plus acne patches and keychains.",
+    "Every Lovy Bee product: 3D-printed lamps, controller stands and desk pieces, plus acne patches and Korean nails.",
   path: "/shop/",
 });
 
@@ -19,13 +19,13 @@ export default function ShopAllPage() {
 
       <header className="mb-6 mt-4 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <span className="eyebrow-pill">Complete Catalogue</span>
+
           <h1 className="mt-4 text-[clamp(2.4rem,5vw,4rem)] leading-[0.95] tracking-[-0.025em]">
-            All <CatalogueCount/> pieces
+            All Pieces
           </h1>
         </div>
         <p className="max-w-sm leading-relaxed text-ink-soft">
-          Browse photos and finishes. Open a piece to see its ordering options or save it to your wishlist.
+          Explore both collections, compare finishes and save your favourites.
         </p>
       </header>
 

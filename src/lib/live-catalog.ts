@@ -14,6 +14,7 @@ export const live=liveConfig(process.env.NEXT_PUBLIC_WOO_CATALOG_MODE,process.en
 export type CatalogSnapshot={products:Product[];shop:WooSettings;offers:Record<string,Offer>;fetchedAt:number};
 type Term={slug:string;name:string};
 type Raw=ProductResponse & {
+  average_rating?:string; review_count?:number;
   name:string;summary?:string;short_description?:string;description?:string;
   images?:{src:string;alt?:string;name?:string}[];categories?:Term[];tags?:Term[];
   date_created?:string;attributes?:{name:string;terms?:Term[]}[];
@@ -30,7 +31,7 @@ export function plain(value:unknown,limit=1500):string{
 function imageList(raw:Raw,origin:string):ProductImage[]{
   if(!Array.isArray(raw.images))return [];
   return raw.images.slice(0,40).flatMap(i=>{
-    try { const u=new URL(i.src);if(u.origin!==origin||u.protocol!=="https:"||u.username||u.password||!u.pathname.startsWith("/wp-content/uploads/")||!/\.(?:webp|jpe?g|png|avif)$/i.test(u.pathname))return [];
+    try { const u=new URL(i.src);if(u.origin!==origin||u.protocol!=="https:"||u.username||u.password||u.search||u.hash||!u.pathname.startsWith("/wp-content/uploads/")||!/\.(?:webp|jpe?g|png|avif)$/i.test(u.pathname))return [];
       return [{src:u.href,alt:plain(i.alt||raw.name,160),label:plain(i.name,100)}];
     }catch{return [];}
   });
@@ -47,7 +48,7 @@ export function normalizeCatalogue(config:LiveConfig,parents:Raw[],variations:Ra
   const products:Product[]=[],lookup:Record<string,Product>=Object.create(null),mapping:Record<string,Mapping>=Object.create(null),offers:Record<string,Offer>=Object.create(null);
   const shop:WooSettings={origin:config.origin,mapping,products:lookup};
   const ids=new Set<number>(),skuCounts=new Map<string,number>();
-  for(const r of [...parents,...variations])if(validSku(r?.sku))skuCounts.set(r.sku,(skuCounts.get(r.sku)??0)+1);
+  for(const r of [...parents,...variations])if(validSku(r?.sku))skuCounts.set(r.sku.toLowerCase(),(skuCounts.get(r.sku.toLowerCase())??0)+1);
   for(const r of parents){
     if(!r||!validId(r.id)||ids.has(r.id))throw Error("Duplicate or invalid product");
     ids.add(r.id);
@@ -56,15 +57,17 @@ export function normalizeCatalogue(config:LiveConfig,parents:Raw[],variations:Ra
     if(!group||!name||!images.length)continue;
     const slug="woo-"+r.id;
     const variants:NonNullable<Product["variants"]>=[];
+    const average=typeof r.average_rating==="string" && /^\d(\.\d{1,2})?$/.test(r.average_rating) ? Number(r.average_rating) : 0;
     const parent:Product={...group,id:slug,slug,wooId:r.id,wooSlug:r.slug,sku:validSku(r.sku)?r.sku:undefined,name,
+      rating:average>=1 && average<=5 && validId(r.review_count) ? {average,count:r.review_count} : undefined,
       shortDescription:plain(r.short_description||r.summary,500),detailedDescription:plain(r.description||r.short_description,5000),
       featuredImage:images[0],images,keyFeatures:[],featured:featuredIds.has(r.id),visible:true,
-      dateAdded:"",lastUpdated:"",keywords:[...(Array.isArray(r.tags)?r.tags.flatMap(t=>[plain(t.name,100),plain(t.slug,100)]).filter(Boolean):[]),
+      dateAdded:typeof r.date_created==="string" && /^\d{4}-\d{2}-\d{2}T/.test(r.date_created)?r.date_created:"",lastUpdated:"",keywords:[...(Array.isArray(r.tags)?r.tags.flatMap(t=>[plain(t.name,100),plain(t.slug,100)]).filter(Boolean):[]),
         ...(Array.isArray(r.attributes)?r.attributes.flatMap(a=>[plain(a.name,80),...(Array.isArray(a.terms)?a.terms.map(t=>plain(t.name,100)):[])]):[])],optionLabel:"Option"};
     parent.facets=Object.fromEntries((Array.isArray(r.attributes)?r.attributes:[]).slice(0,10).flatMap(a=>{const name=plain(a.name,80);const values=Array.isArray(a.terms)?a.terms.slice(0,50).map(t=>plain(t.name,100)).filter(Boolean):[];return name&&values.length?[[name,values]]:[];}));
     lookup[slug]=parent;
     function insert(raw:Raw,option:string,attributeKey?:string){
-      if(!validSku(raw.sku)||skuCounts.get(raw.sku)!==1)return;
+      if(!validSku(raw.sku)||skuCounts.get(raw.sku.toLowerCase())!==1)return;
       const m:Mapping={id:raw.id,parentId:r.id,sku:raw.sku,...(attributeKey?{attributes:attributeKey}:{})};
       try{const offer=parseOffer(shop,{slug,option},m,raw);mapping[slug+"|"+option]=m;offers[slug+"|"+option]=offer;}catch{/* bad currency/identity fails closed */}
     }
@@ -82,6 +85,8 @@ export function normalizeCatalogue(config:LiveConfig,parents:Raw[],variations:Ra
         let imageIndex:number|undefined;
         if(variantPhotos.length){imageIndex=images.findIndex(i=>i.src===variantPhotos[0].src);if(imageIndex===-1){imageIndex=images.length;images.push(variantPhotos[0]);}}
         variants.push({id:option,name:label,imageIndex});
+        parent.keywords?.push(label,...(validSku(child.sku)?[child.sku]:[]));
+        if(r.is_purchasable===false||r.is_in_stock===false||r.is_on_backorder===true)continue;
         insert(child,option,signature);
       }
       if(!variants.length){delete lookup[slug];continue;}

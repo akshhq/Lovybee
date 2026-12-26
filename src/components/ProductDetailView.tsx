@@ -19,7 +19,7 @@ import styles from "./ProductDetail.module.css";
 interface ProductDetailViewProps {
   product: Product;
   relatedProducts: Product[];
-  frames: string[];
+  frames: Record<string,string[]>;
 }
 
 function VariantLink({ product, select }: {
@@ -36,7 +36,7 @@ function VariantLink({ product, select }: {
 export function ProductDetailView({ product, relatedProducts, frames }: ProductDetailViewProps) {
   const category = categoryConfigs[product.category];
   const type = getSubcategoryName(product.subcategory);
-  const is3D = product.category === "lifestyle" && /^lb-3d-/.test(product.id);
+  const is3D = product.category === "lifestyle";
   const [photo, setPhoto] = useState<{ option?: string; index: number }>();
   const [artworkOpen, setArtworkOpen] = useState(false);
   const [choice, setChoice] = useState(product.variants?.[0]?.id);
@@ -61,9 +61,9 @@ export function ProductDetailView({ product, relatedProducts, frames }: ProductD
       key={variant?.id ?? product.id}
       images={images}
       productName={product.name}
-      activeIndex={photo && photo.option === choice ? photo.index : initialPhoto}
+      activeIndex={photo && photo.option === choice && photo.index < images.length ? photo.index : initialPhoto}
       onSelectIndex={index => setPhoto({ option: choice, index })}
-      frames={is3D && photos.length ? frames : []}
+      frames={is3D && photos.length ? frames[product.id+(variant?"/"+variant.id:"")]??[] : []}
     />
   );
 
@@ -95,6 +95,17 @@ export function ProductDetailView({ product, relatedProducts, frames }: ProductD
         <div className={styles.order}>
           <p className={styles.summary}>{product.shortDescription}</p>
 
+          {product.relatedChoices && (
+            <nav aria-label={product.choiceLabel}>
+              <p className="label mb-2">{product.choiceLabel}</p>
+              <div className="flex flex-wrap gap-2">
+                {product.relatedChoices.map(({slug,label}) => (
+                  <Link key={slug} href={"/products/"+slug+"/"} className={styles.option}
+                    aria-current={slug === product.slug ? "page" : undefined}>{label}</Link>
+                ))}
+              </div>
+            </nav>
+          )}
           {product.variants?.length ? (
             <fieldset>
               <legend className="label mb-2">
@@ -139,7 +150,8 @@ export function ProductDetailView({ product, relatedProducts, frames }: ProductD
       <section className={styles.details} aria-labelledby="product-details">
         <div>
           <h2 id="product-details">Product Details</h2>
-          <p>{product.detailedDescription}</p>
+          {product.sku && <p>SKU · {product.sku}</p>}
+          {product.detailedDescription !== product.shortDescription && <p>{product.detailedDescription}</p>}
           <ul>
             {product.keyFeatures.map((feature) => <li key={feature}>{feature}</li>)}
           </ul>
@@ -149,8 +161,9 @@ export function ProductDetailView({ product, relatedProducts, frames }: ProductD
               <p>{product.usageInfo}</p>
             </>
           )}
+          <p className="mt-5"><Link href="/contact/" className="underline underline-offset-4">Ask about delivery and returns</Link></p>
           {is3D && (
-            <Link className={styles.custom} href="/contact/">
+            <Link className={styles.custom} href="/contact/?type=custom">
               Request a Custom 3D Print <ArrowRight />
             </Link>
           )}

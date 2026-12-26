@@ -9,6 +9,7 @@ interface PageMetadataOptions {
   description: string;
   path: string;
   image?: string;
+  imageAlt?: string;
 }
 
 export function buildCanonicalUrl(path: string): string {
@@ -21,6 +22,7 @@ export function buildPageMetadata({
   description,
   path,
   image = siteConfig.brand.logo.src,
+  imageAlt,
 }: PageMetadataOptions): Metadata {
   const canonical = buildCanonicalUrl(path);
   const absoluteImage = image.startsWith("http") ? image : `${siteConfig.siteUrl}${image}`;
@@ -40,7 +42,7 @@ export function buildPageMetadata({
       images: [
         {
           url: absoluteImage,
-          alt: title,
+          alt: imageAlt ?? siteConfig.brand.logo.alt,
         },
       ],
     },
@@ -90,10 +92,8 @@ export function buildProductJsonLd(product: Product) {
     name: product.name,
     description: product.detailedDescription,
     category: categoryName,
-    brand: {
-      "@type": "Brand",
-      name: siteConfig.brand.name,
-    },
+    ...(product.sku ? {sku:product.sku} : {}),
+
     image: product.images.filter(isProductPhoto).map((img) => `${siteConfig.siteUrl}${img.src}`),
     url: buildCanonicalUrl(`/products/${product.slug}/`),
     ...(offers.length > 0 ? { offers } : {}),

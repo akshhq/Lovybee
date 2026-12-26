@@ -9,6 +9,7 @@ import { categoryConfigs, collectionHref } from "@/config/categories";
 import { primaryNavigation } from "@/config/navigation";
 import { siteConfig } from "@/config/site";
 import { assetUrl } from "@/lib/assets";
+import { useCatalog } from "./LiveCatalog";
 import { ShoppingNav, AccountNav } from "./Shopping";
 
 interface OverlayState {
@@ -20,6 +21,7 @@ interface OverlayState {
 const AGENCY_EASE: [number, number, number, number] = [0.32, 0.72, 0, 1];
 
 export function Navbar() {
+  const {products} = useCatalog();
   const pathname = usePathname();
   const router = useRouter();
   const [ui, setUi] = useState<OverlayState>({ path: pathname, menu: false, search: false });
@@ -40,15 +42,21 @@ export function Navbar() {
   }, [searchOpen]);
 
   useEffect(() => {
+    const content = document.querySelectorAll("body main, body footer");
+    if(menuOpen) content.forEach(node=>node.setAttribute("inert",""));
     document.body.style.overflow = menuOpen ? "hidden" : "";
     return () => {
+      content.forEach(node=>node.removeAttribute("inert"));
       document.body.style.overflow = "";
     };
   }, [menuOpen]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") closeAll();
+      if (e.key === "Escape") {
+        document.querySelector<HTMLButtonElement>('header button[aria-expanded="true"]')?.focus();
+        closeAll();
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -63,8 +71,8 @@ export function Navbar() {
   };
 
   return (
-    <header className="sticky top-4 z-40 px-4 pointer-events-none sm:top-5 sm:px-6">
-      <div className="mx-auto flex w-full max-w-[78rem] items-center justify-between gap-3 pointer-events-auto rounded-full bg-paper/82 px-2.5 py-2 backdrop-blur-2xl ring-1 ring-ink/8 shadow-[0_12px_36px_-14px_rgba(23,17,15,0.14)] sm:px-3.5">
+    <header className="sticky top-0 z-40 px-2 pointer-events-none py-2 sm:py-3 sm:px-6">
+      <div className="mx-auto flex w-full max-w-[78rem] items-center justify-between gap-1 pointer-events-auto rounded-full bg-paper/95 px-1.5 py-1.5 backdrop-blur-2xl ring-1 ring-ink/8 shadow-[0_12px_36px_-14px_rgba(23,17,15,0.14)] sm:px-3.5">
         <Link
           href="/"
           aria-label={`${siteConfig.brand.name} home`}
@@ -79,7 +87,7 @@ export function Navbar() {
               className="h-full w-full object-cover"
             />
           </span>
-          <span className="hidden min-[365px]:inline font-display text-[1.1rem] leading-none tracking-tight sm:text-[1.45rem]">
+          <span className="hidden min-[410px]:inline font-display text-[1.1rem] leading-none tracking-tight sm:text-[1.45rem]">
             Lovy Bee
           </span>
         </Link>
@@ -104,14 +112,14 @@ export function Navbar() {
           })}
         </nav>
 
-        <div className="flex items-center gap-1 sm:gap-1.5">
+        <div className="flex items-center gap-0 sm:gap-1">
           <button
             type="button"
             onClick={toggleSearch}
             aria-expanded={searchOpen}
             aria-controls="site-search"
             aria-label={searchOpen ? "Close search" : "Open search"}
-            className={`flex h-9 items-center gap-2 rounded-full px-2.5 sm:px-3.5 text-[0.8125rem] font-medium transition-all duration-300 ease-[var(--ease-agency)] cursor-pointer ${
+            className={`flex h-11 min-w-11 justify-center items-center gap-2 rounded-full px-2.5 sm:px-3.5 text-[0.8125rem] font-medium transition-all duration-300 ease-[var(--ease-agency)] cursor-pointer ${
               searchOpen
                 ? "bg-ink text-paper"
                 : "bg-ink/[0.05] text-ink hover:bg-ink/[0.1]"
@@ -125,15 +133,7 @@ export function Navbar() {
             <span className="hidden sm:inline">Search</span>
           </button>
 
-          <a
-            href={siteConfig.social.instagramUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hidden h-9 items-center gap-1.5 rounded-full bg-ink/[0.05] px-3.5 text-[0.8125rem] font-medium text-ink transition-all duration-300 ease-[var(--ease-agency)] hover:bg-berry hover:text-paper xl:inline-flex"
-          >
-            <span>Instagram</span>
-            <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.35} aria-hidden="true" />
-          </a>
+
 
           <ShoppingNav onOpen={closeAll} />
           <AccountNav />
@@ -143,7 +143,7 @@ export function Navbar() {
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
             aria-label={menuOpen ? "Close menu" : "Open menu"}
-            className="relative flex h-9 w-9 items-center justify-center rounded-full bg-ink text-paper transition-transform duration-300 ease-[var(--ease-agency)] active:scale-95 lg:hidden"
+            className="relative flex h-11 w-11 items-center justify-center rounded-full bg-ink text-paper transition-transform duration-300 ease-[var(--ease-agency)] active:scale-95 lg:hidden"
           >
             <span className="sr-only">{menuOpen ? "Close menu" : "Open menu"}</span>
             <span
@@ -189,11 +189,11 @@ export function Navbar() {
                 </label>
                 <input
                   id="nav-search-input"
-                  ref={searchInputRef}
+                  ref={searchInputRef} maxLength={120}
                   type="search"
                   value={searchValue}
                   onChange={(e) => setSearchValue(e.target.value)}
-                  placeholder="Search lamps, PS5 stands, patches, keychains…"
+                  placeholder="Search lamps, PS5 stands, patches, Korean nails…"
                   className="field border-0 shadow-none font-display text-xl sm:text-2xl focus:shadow-none"
                 />
                 <button type="submit" className="btn shrink-0 self-end sm:self-auto">
@@ -218,6 +218,7 @@ export function Navbar() {
             transition={{ duration: 0.32, ease: AGENCY_EASE }}
             className="on-dark pointer-events-auto fixed inset-0 z-30 overflow-y-auto bg-[#14110F]/92 px-5 pb-12 pt-24 backdrop-blur-3xl sm:px-8 lg:hidden"
           >
+            <button type="button" className="absolute right-5 top-5 btn btn-glow" onClick={closeAll}>Close <X/></button>
             <nav aria-label="Mobile" className="mx-auto max-w-2xl">
               <ul className="space-y-2">
                 {primaryNavigation.map((item, idx) => {
@@ -249,7 +250,7 @@ export function Navbar() {
                       </Link>
                       {cat && (
                         <ul className="mt-3 flex flex-wrap gap-2">
-                          {cat.subcategories.map((sub) => (
+                          {cat.subcategories.filter(sub=>products.some(p=>p.subcategory===sub.slug)).map((sub) => (
                             <li key={sub.slug}>
                               <Link
                                 href={collectionHref(cat.slug, sub.slug)}

@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { searchCases } from "./search-cases.test";
+import { existsSync } from "node:fs";
 import { galleryImages, isProductPhoto } from "./productMedia";
 import { getTurntableFrames } from "./turntable";
 import { collectionHref, collectionLabels, orderedCategories } from "../config/categories";
@@ -22,35 +24,43 @@ test("gallery puts the main view first and retains original variant image refere
       if (variant.imageIndex !== undefined) assert.ok(images.includes(product.images[variant.imageIndex]));
     }
   }
-  const spiral = getProductBySlug("spiral-swirl-3d-printed-lamp")!;
+  const spiral = getProductBySlug("spiral-vase-3d-lamp-blue")!;
   const reversed = { ...spiral, images: [...spiral.images].reverse() };
-  assert.deepEqual(galleryImages(reversed), spiral.images);
+  assert.equal(galleryImages(reversed)[0].src, spiral.featuredImage.src);
 });
 
 test("only complete, approved 3D frame sets enable a turntable", () => {
-  const lamp = getProductBySlug("mountain-peak-ambient-lamp")!;
-  const beauty = getProductBySlug("embossed-mini-storage-keychain")!;
-  const counts = { [lamp.id]: 12, [beauty.id]: 12 };
+  const lamp = getProductBySlug("spiral-vase-3d-lamp-blue")!;
+  const beauty = getProductBySlug("korean-nails-butterfly")!;
+  const counts = { [lamp.id]: 24, [beauty.id]: 24 };
   assert.deepEqual(getTurntableFrames(beauty, counts, () => true), []);
   assert.deepEqual(getTurntableFrames(lamp, {}, () => true), []);
   assert.deepEqual(getTurntableFrames(lamp, counts, (url) => !url.endsWith("/008.webp")), []);
+  const keyed = {[lamp.id+"/blue"]:36};
+  assert.equal(getTurntableFrames(lamp,keyed,()=>true,"blue").length,36);
+  assert.deepEqual(getTurntableFrames(lamp,keyed,()=>true,"white"),[]);
+  assert.deepEqual(getTurntableFrames(lamp,counts,()=>true,"blue"),[]);
+  assert.deepEqual(getTurntableFrames(lamp,{[lamp.id]:23},()=>true),[]);
   const frames = getTurntableFrames(lamp, counts, () => true);
-  assert.equal(frames.length, 12);
-  assert.equal(frames[0], "/images/turntables/lb-3d-002/001.webp");
-  assert.equal(frames.at(-1), "/images/turntables/lb-3d-002/012.webp");
+  assert.equal(frames.length, 24);
+  assert.equal(frames[0], "/images/turntables/lamp-blue/001.webp");
+  assert.equal(frames.at(-1), "/images/turntables/lamp-blue/024.webp");
 });
 
 test("catalog returns visible products and non-empty featured subset", () => {
   const visible = getVisibleProducts();
-  assert.equal(visible.length, 14, `expected 14 visible products, got ${visible.length}`);
+  assert.equal(visible.length, 19);
   const featured = getFeaturedProducts();
   assert.ok(featured.length > 0);
   assert.ok(featured.every((p) => p.featured && p.visible));
 
-  const miniKeychain = getProductBySlug("embossed-mini-storage-keychain");
-  assert.ok(miniKeychain, "expected unified embossed-mini-storage-keychain product");
-  assert.equal(miniKeychain.variants?.length, 3);
-  assert.equal(miniKeychain.images.length, 3);
+  assert.equal(new Set(visible.flatMap(p=>p.sku??[])).size,16);
+  assert.equal(visible.filter(p=>p.listedPrice!==undefined).length,17);
+  assert.ok(visible.every(p=>!p.variants && !p.wooId));
+  for(const p of visible){
+    for(const choice of p.relatedChoices??[])assert.ok(getProductBySlug(choice.slug));
+    assert.ok(p.thumbnail && existsSync("public"+p.thumbnail));
+  }
 });
 
 test("filterProducts supports category, subcategory, search query, and sorting", () => {
@@ -61,7 +71,7 @@ test("filterProducts supports category, subcategory, search query, and sorting",
   assert.equal(lamps.length, 3);
   assert.ok(lamps.every((p) => p.category === "lifestyle" && p.subcategory === "lamps-lighting"));
 
-  const acneSearch = filterProducts({ query: "hydrocolloid" });
+  const acneSearch = filterProducts({ query: "pimple patch" });
   assert.equal(acneSearch.length, 2);
 
   const asc = filterProducts({ sort: "name-asc" });
@@ -71,8 +81,8 @@ test("filterProducts supports category, subcategory, search query, and sorting",
 });
 
 test("getProductBySlug and getRelatedProducts work for valid slugs", () => {
-  const lamp = getProductBySlug("botanical-leaf-translucent-table-lamp");
-  if (!lamp) throw new Error("Expected botanical lamp product");
+  const lamp = getProductBySlug("spiral-vase-3d-lamp-white");
+  if (!lamp) throw new Error("Expected spiral lamp product");
   const related = getRelatedProducts(lamp, 4);
   assert.ok(related.length > 0);
   assert.ok(related.every((item) => item.id !== lamp.id && item.category === lamp.category));
@@ -82,7 +92,7 @@ test("getActiveSubcategories only returns subcategories with visible products", 
   const beautySubs = getActiveSubcategories("skin-care-beauty");
   assert.deepEqual(
     beautySubs.map((s) => s.slug),
-    ["acne-patches", "lip-balm-eyeliner-holders"]
+    ["acne-patches", "korean-nails"]
   );
 });
 
@@ -114,20 +124,22 @@ test("hasMarketplaceUrl honestly reports false when URLs are empty", () => {
 
 test("campaign artwork and collages stay out of primary photos", () => {
   const products = getVisibleProducts();
-  const artworkOnly = products.filter((p) => !p.images.some(isProductPhoto));
-  assert.deepEqual(artworkOnly.map((p) => p.id), [
-    "lb-3d-008", "lb-3d-009", "lb-bl-001", "lb-bl-003", "lb-bl-004",
-  ]);
-  const spiral = getProductBySlug("spiral-swirl-3d-printed-lamp");
-  assert.ok(spiral);
-  assert.ok(isProductPhoto(spiral.featuredImage));
-  assert.equal(isProductPhoto(spiral.images[1]), false);
+  assert.equal(products.flatMap(p=>p.images).length,82);
+  for(const p of products){
+    assert.ok(isProductPhoto(p.featuredImage));
+    let artwork=false;
+    for(const image of galleryImages(p)){
+      assert.ok(existsSync("public"+image.src));
+      if(!isProductPhoto(image))artwork=true;
+      else assert.equal(artwork,false);
+    }
+  }
+  assert.equal(filterProducts({category:"skin-care-beauty"}).length,7);
+  assert.equal(filterProducts({category:"lifestyle"}).length,12);
 });
 
-test("new categories classify every product once, with general storage in Lifestyle", () => {
-  assert.deepEqual(orderedCategories.map(c=>c.name), ["Skin care & Beauty","Lifestyle"]);
-  assert.equal(filterProducts({category:"skin-care-beauty"}).length,4);
-  assert.equal(filterProducts({category:"lifestyle"}).length,10);
-  assert.equal(getProductBySlug("embossed-mini-storage-keychain")?.category,"lifestyle");
-  assert.equal(getProductBySlug("butterfly-lip-balm-eyeliner-holder-keychain")?.category,"skin-care-beauty");
-});
+for(const {query,expected} of searchCases){
+  test("catalogue search "+query,()=>{
+    assert.deepEqual(filterProducts({query}).map(p=>p.id).sort(),[...expected].sort());
+  });
+}

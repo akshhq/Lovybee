@@ -218,3 +218,9 @@ export function getSwatchGroups(): SwatchGroup[] {
         .map((v) => ({ name: v.name, hex: v.swatchHex as string })),
     }));
 }
+
+// Curated subset of Home Décor. Preserve category identity and existing deep links.
+export function isDashboardIdol(product:Product) {
+  return product.subcategory==="home-decor" && !!product.sku &&
+    ["LBSEATHNMN","LB3DHNMN","LBNKB","LBKTH"].includes(product.sku);
+}

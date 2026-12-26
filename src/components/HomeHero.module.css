@@ -18,25 +18,7 @@
   flex: 0 0 100%;
 }
 
-.slide picture, .slide picture img {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-/* Clip the original Invisible Circle photograph along the edges of the box. */
-.pack {
-  position: absolute;
-  width: 15.5%;
-  bottom: 13%;
-  left: 61.6%;
-  filter: drop-shadow(4px 6px 5px #67261d42);
-}
-
-.pack img {
-  clip-path: polygon(19.4% 5%, 27.7% 2%, 81% 6.3%, 81% 93.7%, 27.8% 97.8%, 19.4% 95%);
-}
-
+.slide picture, .slide picture img { width:100%; height:100%; display:block; object-fit:contain; }
 .brand {
   position: absolute;
   inset: 46% 0 auto;
@@ -51,7 +33,7 @@
 /* The source logo is square. Expose just the wordmark and butterfly. */
 .mark {
   position: relative;
-  width: 26%;
+  width: 25%;
   aspect-ratio: 660 / 265;
   overflow: hidden;
   clip-path: polygon(0 0, 96% 0, 100% 20%, 100% 100%, 0 100%);
@@ -113,7 +95,7 @@
 .controls button:not(.dot):hover { background: white; }
 .controls svg { width: 22px; height: 22px; }
 
-.controls .dot { width: 30px; }
+.controls .dot { width: 35px; }
 .dot::before {
   content: "";
   width: 8px;
@@ -134,15 +116,16 @@
 }
 
 @media (max-width: 1050px) {
-  .controls button:not(.dot) { position: static; background: transparent; }
+  .controls button:not(.dot) { position: static; background:#fffaf0cc; }
 }
 
 @media (max-width: 700px) {
   .hero { aspect-ratio: 1; }
-  .brand { top: 21%; gap: 3vw; }
-  .mark { width: 48%; }
-  .pack { width: 28%; left: 41.5%; bottom: 15%; }
-  .controls { padding-bottom: 1%; gap: 2px; }
+  .brand { top: 20%; }
+  .mark { width: 45%; }
+  .shop { min-height: 42px; }
+  .brand { gap: 1.8vw; }
+  .controls { padding-bottom: 0; gap: 2px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

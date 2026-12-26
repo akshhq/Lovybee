@@ -1,9 +1,13 @@
+"use client";
+import { useCatalog } from "./LiveCatalog";
 import { ArrowUpRight } from "@/components/BrandIcons";
 import Link from "next/link";
 import { footerPageLinks, footerShelves } from "@/config/navigation";
 import { siteConfig } from "@/config/site";
 
 export function Footer() {
+  const {products} = useCatalog();
+  const shelves = footerShelves(new Set(products.map(p => p.subcategory)));
   return (
     <footer className="lamp-room on-dark relative overflow-hidden rounded-t-[2.25rem]">
       <div className="mx-auto max-w-[88rem] px-5 pt-12 sm:px-8 lg:pt-16">
@@ -33,7 +37,7 @@ export function Footer() {
           </div>
 
           <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:col-span-8">
-            {footerShelves.map((shelf) => (
+            {shelves.map((shelf) => (
               <nav key={shelf.href} aria-label={shelf.label}>
                 <h2 className="label text-glow">
                   <Link href={shelf.href} className="hover:text-paper transition-colors">
@@ -56,7 +60,7 @@ export function Footer() {
             ))}
 
             <nav aria-label="Pages" className="col-span-2 sm:col-span-1">
-              <h2 className="label text-glow">Pages</h2>
+              <h2 className="label text-glow">Help &amp; information</h2>
               <ul className="mt-4 space-y-3 text-[0.95rem]">
                 {footerPageLinks.map((link) => (
                   <li key={link.href}>
@@ -77,14 +81,13 @@ export function Footer() {
           <p>
             © {siteConfig.copyrightYear} {siteConfig.brand.name}
           </p>
-          <p>{siteConfig.marketplaces.disclaimer}</p>
+          <p><Link href="/contact/" className="underline underline-offset-4">Customer support</Link></p>
         </div>
       </div>
 
       <p
         aria-hidden="true"
-        className="layered layered-blush pointer-events-none mt-6 select-none whitespace-nowrap text-center font-display text-[clamp(3rem,12vw,10rem)] leading-[0.78] tracking-[-0.04em] opacity-85"
-        style={{ marginBottom: "-0.1em" }}
+        className="layered layered-blush pointer-events-none mt-6 select-none whitespace-nowrap text-center font-display text-[clamp(3rem,12vw,10rem)] leading-[1.08] tracking-[-0.04em] opacity-85"
       >
         Lovy Bee
       </p>

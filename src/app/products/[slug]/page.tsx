@@ -9,7 +9,7 @@ import {
 } from "@/lib/catalog";
 import { buildPageMetadata, buildProductJsonLd } from "@/lib/seo";
 import { isProductPhoto } from "@/lib/productMedia";
-import { getTurntableFrames } from "@/lib/turntable";
+import { getFrameRegistry } from "@/lib/turntable";
 
 export const dynamicParams = false;
 
@@ -39,6 +39,7 @@ export async function generateMetadata({
     description: product.shortDescription,
     path: `/products/${product.slug}/`,
     image: product.images.find(isProductPhoto)?.src,
+    imageAlt: product.featuredImage.alt,
   });
 }
 
@@ -59,7 +60,7 @@ export default async function ProductDetailPage({
 
   return (
     <>
-      <LiveProduct oldSlug={slug} original={live?undefined:product} related={live?[]:related} frames={live?[]:getTurntableFrames(product)}/>
+      <LiveProduct oldSlug={slug} originalSku={product.sku} original={live?undefined:product} related={live?[]:related} frames={getFrameRegistry()}/>
       {!live&&<script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd).replace(/</g, "\\u003c") }}

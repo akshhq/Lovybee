@@ -2,7 +2,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { getVisibleProducts } from "./catalog";
 import { testStore, quoteCart, readOffer, keyFor, validQuantity, money } from "./woocommerce";
-const product=getVisibleProducts().find(p=>p.slug==="spiral-swirl-3d-printed-lamp")!;
+const product={...getVisibleProducts().find(p=>p.id==="lamp-blue")!,variants:[
+ {id:"spiral-blue",name:"Blue"},{id:"spiral-white",name:"White"}
+]};
+const fixtures={[product.slug]:product};
 const blue={slug:product.slug,option:"spiral-blue"};
 const white={slug:product.slug,option:"spiral-white"};
 const origin="https://staging.example.test";
@@ -10,7 +13,7 @@ const mapping={
  [keyFor(blue)]:{id:102,parentId:100,sku:"SPIRAL-BLUE"},
  [keyFor(white)]:{id:103,parentId:100,sku:"SPIRAL-WHITE"},
 };
-const config=testStore("test-checkout-link",origin,JSON.stringify(mapping))!;
+const config=testStore("test-checkout-link",origin,JSON.stringify(mapping),fixtures)!;
 const parent={id:100,slug:product.slug,type:"variable",is_password_protected:false,variations:[{id:102,attributes:[{name:"Colour",value:"Blue"}]},{id:103,attributes:[{name:"Colour",value:"White"}]}]};
 const variant=(id:number,sku:string)=>({
  id,sku,parent:100,type:"variation",is_password_protected:false,is_purchasable:true,is_in_stock:true,
@@ -19,10 +22,10 @@ const variant=(id:number,sku:string)=>({
 });
 test("test configuration refuses production, ambiguous mapping, credentials and bad local variants",()=>{
  assert.ok(config);
- for(const mode of ["live","test",""])assert.equal(testStore(mode,origin,JSON.stringify(mapping)),null);
- for(const bad of ["https://store.lovybee.com","http://staging.example.test",origin+"/path","https://user@staging.example.test","https://staging.example.test:8443"])assert.equal(testStore("test-checkout-link",bad,JSON.stringify(mapping)),null);
- assert.equal(testStore("test-checkout-link",origin,JSON.stringify({...mapping,["unknown|"]:{id:1,parentId:1,sku:"x"}})),null);
- assert.equal(testStore("test-checkout-link",origin,JSON.stringify({...mapping,[keyFor(white)]:mapping[keyFor(blue)]})),null);
+ for(const mode of ["live","test",""])assert.equal(testStore(mode,origin,JSON.stringify(mapping),fixtures),null);
+ for(const bad of ["https://store.lovybee.com","http://staging.example.test",origin+"/path","https://user@staging.example.test","https://staging.example.test:8443"])assert.equal(testStore("test-checkout-link",bad,JSON.stringify(mapping),fixtures),null);
+ assert.equal(testStore("test-checkout-link",origin,JSON.stringify({...mapping,["unknown|"]:{id:1,parentId:1,sku:"x"}}),fixtures),null);
+ assert.equal(testStore("test-checkout-link",origin,JSON.stringify({...mapping,[keyFor(white)]:mapping[keyFor(blue)]}),fixtures),null);
  for(const n of [0,-1,1.5,100,Infinity])assert.equal(validQuantity(n),false);
 });
 test("tokenless read and multi-line hosted checkout send only verified IDs and quantities",async t=>{

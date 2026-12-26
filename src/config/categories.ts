@@ -9,7 +9,7 @@ export const collectionLabels: Record<SubcategorySlug, string> = {
   "gaming-accessories": "Gaming Accessories",
   "home-decor": "Home Décor",
   "functional-accessories": "Functional Accessories",
-  "acne-patches": "Skincare",
+  "acne-patches": "Acne Patches",
   "korean-nails": "Korean Nails",
   "lip-balm-eyeliner-holders": "Holders",
   keychains: "Keychains",
@@ -23,18 +23,18 @@ export const categoryConfigs: Record<PrimaryCategorySlug, CategoryConfig> = {
     eyebrow: "Collection",
     headline: "Thoughtful pieces for everyday living.",
     shortDescription:
-      "3D-printed lamps, controller stands, decorative pieces, creator accessories and everyday keychains.",
+      "3D-printed lamps, controller stands, dashboard idols and motorsport decor.",
     editorialDescription:
-      "Explore sculptural lighting, gaming and desk accessories, home decor, creator tools and mini storage keychains.",
-    coverImage: "/images/products/3d-creations/lamps-lighting/mountain-peak-lamp-02.webp",
-    coverAlt: "Mountain Peak lamp glowing on a wooden table",
+      "Explore sculptural lighting, gaming and desk accessories, dashboard idols and motorsport decor.",
+    coverImage: "/images/catalogue/lamp-blue-01.webp",
+    coverAlt: "Blue Spiral Vase 3D Lamp",
     href: "/lifestyle/",
     subcategories: [
       {
         slug: "lamps-lighting",
         name: "Lamps & Lighting",
         category: "lifestyle",
-        description: "Translucent table lamps with leaf, mountain and spiral textures.",
+        description: "Spiral vase lamps in blue, white and transparent finishes.",
       },
       {
         slug: "gaming-accessories",
@@ -46,7 +46,7 @@ export const categoryConfigs: Record<PrimaryCategorySlug, CategoryConfig> = {
         slug: "home-decor",
         name: "Home Décor",
         category: "lifestyle",
-        description: "A motorsport silhouette wall clock.",
+        description: "Dashboard idols, a racing stand and a silhouette clock.",
       },
       {
         slug: "functional-accessories",
@@ -69,19 +69,19 @@ export const categoryConfigs: Record<PrimaryCategorySlug, CategoryConfig> = {
     eyebrow: "Collection",
     headline: "Everyday skincare and beauty essentials.",
     shortDescription:
-      "Hydrocolloid acne patches and dedicated beauty accessories, including lip balm and eyeliner holders.",
+      "Acne patches and Korean nail designs.",
     editorialDescription:
-      "Discover hydrocolloid spot covers in invisible circle and star-and-heart shapes, plus convenient holders for lip balm and eyeliner.",
+      "Explore pimple patches and decorative nails in pastel, chocolate and butterfly designs.",
     coverImage:
-      "/images/products/beauty-lifestyle/acne-patches/acne-patches-invisible-box.webp",
-    coverAlt: "Lovy Bee Invisible Circle Acne Patches box",
+      "/images/catalogue/lbppph-01.webp",
+    coverAlt: "Heart and star acne patches",
     href: "/skin-care-beauty/",
     subcategories: [
       {
         slug: "acne-patches",
         name: "Acne & Pimple Patches",
         category: "skin-care-beauty",
-        description: "36-patch packs: Star & Heart, or Invisible Circle.",
+        description: "Pimple patches in pink packaging.",
       },
       {
         slug: "korean-nails",

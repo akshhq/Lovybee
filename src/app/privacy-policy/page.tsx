@@ -24,7 +24,7 @@ export default function PrivacyPolicyPage() {
 
           <section className="space-y-2 leading-relaxed">
             <h2 className="font-display text-2xl">
-              1. Wishlist, cart and checkout
+              Wishlist, cart and checkout
             </h2>
             <p>
               This browser stores your saved product choices and cart quantities. Remove items
@@ -37,7 +37,7 @@ export default function PrivacyPolicyPage() {
 
           <section className="space-y-2 leading-relaxed">
             <h2 className="font-display text-2xl">
-              2. External Marketplaces
+              External Marketplaces
             </h2>
             <p>
               When you click a marketplace link (such as Amazon or Flipkart) or visit our
@@ -48,7 +48,7 @@ export default function PrivacyPolicyPage() {
 
           <section className="space-y-2 leading-relaxed">
             <h2 className="font-display text-2xl">
-              3. Contact Enquiries
+              Contact Enquiries
             </h2>
             <p>
               If you submit an enquiry using an enabled contact channel, your name, email

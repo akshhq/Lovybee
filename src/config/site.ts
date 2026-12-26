@@ -4,13 +4,13 @@ export const siteConfig = {
     wordmark: "LovyBêe™",
     tagline: "Love Your Skin. Be Your Best.",
     shortDescription:
-      "Independent Indian brand offering Skin care & Beauty essentials and Lifestyle products, including 3D-printed lamps, desk pieces and keychains.",
+      "Independent Indian brand offering Skin care & Beauty essentials and Lifestyle products, including 3D-printed lamps, desk pieces and controller stands.",
     logo: {
       src: "/images/brand/lovybee-logo.webp",
       alt: "Lovy Bee official circular logo with butterfly emblem",
     },
   },
-  siteUrl: (process.env.NEXT_PUBLIC_SITE_URL || "https://lovybee.co.in").replace(/\/+$/, ""),
+  siteUrl: (process.env.NEXT_PUBLIC_SITE_URL || "https://lovybee.com").replace(/\/+$/, ""),
   social: {
     instagramHandle: "@lovybee.co.in",
     instagramUrl: "https://www.instagram.com/lovybee.co.in/",
