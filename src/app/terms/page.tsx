@@ -1,10 +1,14 @@
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { JsonLd } from "@/components/JsonLd";
 import { siteConfig } from "@/config/site";
-import { buildPageMetadata } from "@/lib/seo";
+import { buildPageMetadata, buildWebPageJsonLd } from "@/lib/seo";
+
+const termsDescription =
+  "Terms of Use and marketplace purchase disclaimer for Lovy Bee.";
 
 export const metadata = buildPageMetadata({
   title: "Terms of Use",
-  description: "Terms of Use and marketplace purchase disclaimer for Lovy Bee.",
+  description: termsDescription,
   path: "/terms/",
 });
 
@@ -56,6 +60,18 @@ export default function TermsPage() {
           </article>
         </div>
       </div>
+      <JsonLd
+        data={buildWebPageJsonLd({
+          type: "WebPage",
+          name: "Terms of Use — Lovy Bee",
+          description: termsDescription,
+          path: "/terms/",
+          breadcrumbs: [
+            { name: "Home", path: "/" },
+            { name: "Terms of Use", path: "/terms/" },
+          ],
+        })}
+      />
     </div>
   );
 }

@@ -8,6 +8,7 @@ import { categoryConfigs, collectionHref } from "@/config/categories";
 import { assetUrl } from "@/lib/assets";
 import { getSubcategoryName } from "@/lib/catalog";
 import { galleryImages, isProductPhoto } from "@/lib/productMedia";
+import { buildContextualImageAlt } from "@/lib/seo";
 import type { Product } from "@/types/catalog";
 import { ArrowRight } from "./BrandIcons";
 import { Breadcrumbs } from "./Breadcrumbs";
@@ -44,6 +45,9 @@ export function ProductDetailView({ product, relatedProducts, frames }: ProductD
   const images = galleryImages(product);
   const photos = images.filter(isProductPhoto);
   const detail = photos.at(-1);
+  const detailAlt = detail
+    ? buildContextualImageAlt(detail, images.indexOf(detail), images.length, images)
+    : "";
   const specs = product.specifications?.filter((spec) => spec.label !== "Colours" || !product.variants?.length);
   const fallback = (
     <MarketplaceButtons
@@ -181,7 +185,7 @@ export function ProductDetailView({ product, relatedProducts, frames }: ProductD
           ) : null}
           {photos.length > 1 && detail && (
             <figure>
-              <img src={assetUrl(detail.src)} alt={detail.alt} loading="lazy" />
+              <img src={assetUrl(detail.src)} alt={detailAlt} loading="lazy" />
               {detail.label && <figcaption className="label">{detail.label}</figcaption>}
             </figure>
           )}

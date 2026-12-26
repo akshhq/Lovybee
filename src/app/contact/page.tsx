@@ -1,13 +1,33 @@
 import { ArrowUpRight } from "@/components/BrandIcons";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ContactForm } from "@/components/ContactForm";
+import { JsonLd } from "@/components/JsonLd";
 import { siteConfig } from "@/config/site";
-import { buildPageMetadata } from "@/lib/seo";
+import { buildFaqJsonLd, buildPageMetadata, buildWebPageJsonLd } from "@/lib/seo";
+
+const contactDescription =
+  "Ask Lovy Bee about a product, a colour, a custom 3D print or a bulk order.";
+
+const contactFaq = [
+  {
+    question: "What should I include in a custom 3D printing enquiry?",
+    answer:
+      "Include dimensions, quantity, your deadline and any reference images so Lovy Bee can discuss what is possible.",
+  },
+  {
+    question: "Where do I get help with an Amazon or Flipkart order?",
+    answer:
+      "Orders placed on Amazon or Flipkart are handled by that marketplace. For order status, shipping, replacements or returns, contact that marketplace's support team.",
+  },
+  {
+    question: "How can I reach Lovy Bee directly?",
+    answer: `You can message Lovy Bee on Instagram (${siteConfig.social.instagramHandle}) or use the enquiry form on this page.`,
+  },
+];
 
 export const metadata = buildPageMetadata({
   title: "Contact",
-  description:
-    "Ask Lovy Bee about a product, a colour, a custom 3D print or a bulk order.",
+  description: contactDescription,
   path: "/contact/",
 });
 
@@ -110,6 +130,37 @@ export default function ContactPage() {
           <ContactForm />
         </div>
       </div>
+
+      <section aria-labelledby="contact-faq" className="mt-14 max-w-3xl">
+        <h2 id="contact-faq" className="text-3xl leading-tight sm:text-4xl">
+          Enquiry questions
+        </h2>
+        <div className="mt-6 divide-y divide-ink/10 border-y border-ink/10">
+          {contactFaq.map((item) => (
+            <details key={item.question} className="group py-4">
+              <summary className="cursor-pointer list-none font-display text-xl text-ink marker:hidden flex items-center justify-between gap-4">
+                <span>{item.question}</span>
+                <span aria-hidden="true" className="text-ink-soft transition-transform group-open:rotate-45">+</span>
+              </summary>
+              <p className="mt-3 max-w-2xl leading-relaxed text-ink-soft">{item.answer}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      <JsonLd
+        data={buildWebPageJsonLd({
+          type: "ContactPage",
+          name: "Contact — Lovy Bee",
+          description: contactDescription,
+          path: "/contact/",
+          breadcrumbs: [
+            { name: "Home", path: "/" },
+            { name: "Contact", path: "/contact/" },
+          ],
+        })}
+      />
+      <JsonLd data={buildFaqJsonLd("/contact/", contactFaq)} />
     </div>
   );
 }

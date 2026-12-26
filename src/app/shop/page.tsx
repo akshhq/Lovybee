@@ -1,17 +1,27 @@
 import { Suspense } from "react";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { CatalogExplorer } from "@/components/CatalogExplorer";
+import { JsonLd } from "@/components/JsonLd";
+import { getVisibleProducts } from "@/lib/catalog";
+import { buildCollectionJsonLd, buildPageMetadata } from "@/lib/seo";
 
-import { buildPageMetadata } from "@/lib/seo";
+const shopTitle = "All pieces";
+const shopDescription =
+  "Every Lovy Bee product: 3D-printed lamps, controller stands and desk pieces, plus acne patches and Korean nails.";
 
 export const metadata = buildPageMetadata({
-  title: "All pieces",
-  description:
-    "Every Lovy Bee product: 3D-printed lamps, controller stands and desk pieces, plus acne patches and Korean nails.",
+  title: shopTitle,
+  description: shopDescription,
   path: "/shop/",
 });
 
 export default function ShopAllPage() {
+  const products = getVisibleProducts();
+  const latestModified = products
+    .map((product) => product.lastUpdated)
+    .filter((value): value is string => Boolean(value))
+    .sort()
+    .at(-1);
 
   return (
     <div className="mx-auto max-w-[88rem] px-4 pb-16 pt-5 sm:px-8">
@@ -19,7 +29,6 @@ export default function ShopAllPage() {
 
       <header className="mb-6 mt-4 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-
           <h1 className="mt-4 text-[clamp(2.4rem,5vw,4rem)] leading-[0.95] tracking-[-0.025em]">
             All Pieces
           </h1>
@@ -32,6 +41,20 @@ export default function ShopAllPage() {
       <Suspense fallback={<div className="h-96 animate-pulse rounded-[2rem] bg-paper-deep" />}>
         <CatalogExplorer />
       </Suspense>
+
+      <JsonLd
+        data={buildCollectionJsonLd({
+          name: "All Pieces — Lovy Bee",
+          description: shopDescription,
+          path: "/shop/",
+          products,
+          breadcrumbs: [
+            { name: "Home", path: "/" },
+            { name: "All pieces", path: "/shop/" },
+          ],
+          dateModified: latestModified,
+        })}
+      />
     </div>
   );
 }

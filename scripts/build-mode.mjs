@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { resolve } from "node:path";
 const mode=process.argv[2];
 if(!["local","release","staging"].includes(mode))throw Error("Use local, release or staging.");
-const env={...process.env,NEXT_PUBLIC_LOVYBEE_LOCAL_SAMPLE:mode==="local"?"1":"0",NEXT_PUBLIC_WOO_MODE:"",NEXT_PUBLIC_WOO_TEST_ORIGIN:"",NEXT_PUBLIC_WOO_TEST_MAP:"",NEXT_PUBLIC_CONTACT_FORM_ENDPOINT:"",NEXT_PUBLIC_WOO_CATALOG_MODE:"",NEXT_PUBLIC_WOO_CATALOG_ORIGIN:""};
+const env={...process.env,NEXT_PUBLIC_LOVYBEE_LOCAL_SAMPLE:mode==="local"?"1":"0",NEXT_PUBLIC_WOO_MODE:"",NEXT_PUBLIC_WOO_TEST_ORIGIN:"",NEXT_PUBLIC_WOO_TEST_MAP:"",NEXT_PUBLIC_CONTACT_FORM_ENDPOINT:"",NEXT_PUBLIC_WOO_CATALOG_MODE:"",NEXT_PUBLIC_WOO_CATALOG_ORIGIN:"",NEXT_PUBLIC_ALLOW_INDEXING:mode==="release"?(process.env.NEXT_PUBLIC_ALLOW_INDEXING??"1"):"0"};
 if(mode==="staging"){
   const origin=process.env.NEXT_PUBLIC_WOO_CATALOG_ORIGIN,kind=process.env.NEXT_PUBLIC_WOO_CATALOG_MODE;
   if(!origin||!["staging-read","staging-checkout"].includes(kind))throw Error("Set an explicit staging catalogue origin and mode.");

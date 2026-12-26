@@ -1,9 +1,13 @@
 import { Breadcrumbs } from "@/components/Breadcrumbs";
-import { buildPageMetadata } from "@/lib/seo";
+import { JsonLd } from "@/components/JsonLd";
+import { buildPageMetadata, buildWebPageJsonLd } from "@/lib/seo";
+
+const privacyDescription =
+  "Privacy Policy for the Lovy Bee digital product catalogue website.";
 
 export const metadata = buildPageMetadata({
   title: "Privacy Policy",
-  description: "Privacy Policy for the Lovy Bee digital product catalogue website.",
+  description: privacyDescription,
   path: "/privacy-policy/",
 });
 
@@ -59,6 +63,18 @@ export default function PrivacyPolicyPage() {
           </article>
         </div>
       </div>
+      <JsonLd
+        data={buildWebPageJsonLd({
+          type: "WebPage",
+          name: "Privacy Policy — Lovy Bee",
+          description: privacyDescription,
+          path: "/privacy-policy/",
+          breadcrumbs: [
+            { name: "Home", path: "/" },
+            { name: "Privacy Policy", path: "/privacy-policy/" },
+          ],
+        })}
+      />
     </div>
   );
 }

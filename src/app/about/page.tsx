@@ -6,12 +6,33 @@ import { orderedCategories } from "@/config/categories";
 import { siteConfig } from "@/config/site";
 import { assetUrl } from "@/lib/assets";
 import { CatalogueCount } from "@/components/CatalogueCount";
-import { buildPageMetadata } from "@/lib/seo";
+import { JsonLd } from "@/components/JsonLd";
+import { buildFaqJsonLd, buildPageMetadata, buildWebPageJsonLd } from "@/lib/seo";
+
+const aboutDescription =
+  "Lovy Bee is an independent Indian brand with two collections: Skin care & Beauty and Lifestyle, including 3D-printed objects.";
+
+const aboutFaq = [
+  {
+    question: "What does Lovy Bee sell?",
+    answer:
+      "Lovy Bee is an independent Indian brand with two collections: Skin care & Beauty (acne patches and Korean nail designs) and Lifestyle (3D-printed lamps, PlayStation controller stands, dashboard idols and motorsport decor).",
+  },
+  {
+    question: "How do I buy Lovy Bee products?",
+    answer:
+      "Browse the collections on this website, save favourites in your browser and check each product page for available ordering options. Where online ordering is enabled, WooCommerce handles checkout; orders placed on Amazon or Flipkart are handled by that marketplace.",
+  },
+  {
+    question: "Can I request a custom 3D-printed product?",
+    answer:
+      "Yes. Use the custom 3D print option on the contact page and share dimensions, quantity, deadline and any reference images so Lovy Bee can confirm what is possible.",
+  },
+];
 
 export const metadata = buildPageMetadata({
   title: "About",
-  description:
-    "Lovy Bee is an independent Indian brand with two collections: Skin care & Beauty and Lifestyle, including 3D-printed objects.",
+  description: aboutDescription,
   path: "/about/",
 });
 
@@ -114,6 +135,23 @@ export default function AboutPage() {
         </div>
       </section>
 
+      <section aria-labelledby="about-faq" className="mx-auto max-w-[88rem] px-4 py-12 sm:px-8">
+        <h2 id="about-faq" className="text-3xl leading-tight sm:text-4xl">
+          Common questions
+        </h2>
+        <div className="mt-6 max-w-3xl divide-y divide-ink/10 border-y border-ink/10">
+          {aboutFaq.map((item) => (
+            <details key={item.question} className="group py-4">
+              <summary className="cursor-pointer list-none font-display text-xl text-ink marker:hidden flex items-center justify-between gap-4">
+                <span>{item.question}</span>
+                <span aria-hidden="true" className="text-ink-soft transition-transform group-open:rotate-45">+</span>
+              </summary>
+              <p className="mt-3 max-w-2xl leading-relaxed text-ink-soft">{item.answer}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
       <section className="mx-auto max-w-[88rem] px-4 py-12 sm:px-8">
         <div>
           <div className="grid items-center gap-8 lg:grid-cols-12">
@@ -148,6 +186,20 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
+
+      <JsonLd
+        data={buildWebPageJsonLd({
+          type: "AboutPage",
+          name: "About — Lovy Bee",
+          description: aboutDescription,
+          path: "/about/",
+          breadcrumbs: [
+            { name: "Home", path: "/" },
+            { name: "About", path: "/about/" },
+          ],
+        })}
+      />
+      <JsonLd data={buildFaqJsonLd("/about/", aboutFaq)} />
     </div>
   );
 }

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { assetUrl } from "@/lib/assets";
+import { buildContextualImageAlt } from "@/lib/seo";
 import type { ProductImage } from "@/types/catalog";
 import { ChevronLeft, ChevronRight, CloseIcon, ExpandIcon } from "./BrandIcons";
 import styles from "./ProductDetail.module.css";
@@ -31,6 +32,7 @@ export function ProductGallery({
   const current = images[activeIndex];
   const count = rotating ? frames.length : images.length;
   const index = frame ?? activeIndex;
+  const currentAlt = buildContextualImageAlt(current, activeIndex, images.length, images);
 
   useEffect(() => {
     const row = thumbnails.current;
@@ -142,7 +144,7 @@ export function ProductGallery({
               if (!event.detail || !dragged.current) dialog.current?.showModal();
             }}
           >
-            <img src={assetUrl(current.src)} alt={current.alt || productName} draggable={false} fetchPriority="high" />
+            <img src={assetUrl(current.src)} alt={currentAlt || productName} draggable={false} fetchPriority="high" />
             <span><ExpandIcon /></span>
           </button>
         )}
@@ -167,7 +169,7 @@ export function ProductGallery({
           </div>
         )}
         <span className="sr-only" aria-live="polite" aria-atomic="true">
-          <span className="sr-only">{rotating ? "Angle" : current.alt} </span>
+          <span className="sr-only">{rotating ? "Angle" : currentAlt} </span>
           Image {index + 1} of {count}
         </span>
         {arrows}
@@ -195,7 +197,7 @@ export function ProductGallery({
         <button type="button" aria-label="Close" onClick={() => dialog.current?.close()}>
           <CloseIcon />
         </button>
-        <img src={assetUrl(current.src)} alt={current.alt || productName} draggable={false} {...gestures} />
+        <img src={assetUrl(current.src)} alt={currentAlt || productName} draggable={false} {...gestures} />
         {arrows}
       </dialog>
     </div>

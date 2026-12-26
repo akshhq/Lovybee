@@ -67,4 +67,7 @@ jobs:
           test -f out/404.html
           test -f out/sitemap.xml
           test -f out/robots.txt
+          test -f out/llms.txt
+          test -f out/llms-full.txt
           node scripts/verify-static.mjs
+          npm run seo:validate

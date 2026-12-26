@@ -2,6 +2,7 @@ export const siteConfig = {
   brand: {
     name: "Lovy Bee",
     wordmark: "LovyBêe™",
+    alternateNames: ["LovyBee", "LovyBêe"],
     tagline: "Love Your Skin. Be Your Best.",
     shortDescription:
       "Independent Indian brand offering Skin care & Beauty essentials and Lifestyle products, including 3D-printed lamps, desk pieces and controller stands.",
@@ -11,6 +12,15 @@ export const siteConfig = {
     },
   },
   siteUrl: (process.env.NEXT_PUBLIC_SITE_URL || "https://lovybee.com").replace(/\/+$/, ""),
+  language: "en-IN",
+  locale: "en_IN",
+  country: "IN",
+  currency: "INR",
+  allowIndexing: process.env.NEXT_PUBLIC_ALLOW_INDEXING === "1",
+  verification: {
+    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || "",
+    bing: process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION || "",
+  },
   social: {
     instagramHandle: "@lovybee.co.in",
     instagramUrl: "https://www.instagram.com/lovybee.co.in/",

@@ -56,6 +56,13 @@ UPLOAD-FILE.md
 .eslintcache
 *.tsbuildinfo
 next-env.d.ts
+__pycache__/
+*.py[cod]
+.venv/
+playwright-report/
+test-results/
+lighthouse-*.json
+lighthouse-*.html
 
 # Local environment files (never commit secrets)
 .env
@@ -93,6 +100,8 @@ Desktop.ini
 *.bak
 *.tmp
 *.temp
+*.orig
+*.rej
 
 # Original client media and private creative drafts (optimized WebP is tracked)
 /media files/

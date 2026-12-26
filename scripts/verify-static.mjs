@@ -54,7 +54,7 @@ function visit(path) {
   }
   names.add(path.toLowerCase());
   if (!media.test(path) && !next.test(path) && !page.test(path)
-    && !["robots.txt", "sitemap.xml", "404.html"].includes(path)) failures.add("unexpected file");
+    && !["robots.txt", "sitemap.xml", "llms.txt", "llms-full.txt", "404.html"].includes(path)) failures.add("unexpected file");
   const data = readFileSync(file);
   const head = data.toString("latin1", 0, 12);
   if (path.endsWith(".webp") && !(head.startsWith("RIFF") && head.endsWith("WEBP"))

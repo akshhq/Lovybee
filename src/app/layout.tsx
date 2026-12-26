@@ -4,13 +4,14 @@ import "@fontsource-variable/hanken-grotesk/index.css";
 import "@fontsource/dm-mono/latin-400.css";
 import "@fontsource/dm-mono/latin-500.css";
 import { Footer } from "@/components/Footer";
+import { JsonLd } from "@/components/JsonLd";
 import { MotionProvider } from "@/components/MotionPrimitives";
 import { Navbar } from "@/components/Navbar";
 import { LiveCatalogProvider } from "@/components/LiveCatalog";
 import { ShoppingProvider } from "@/components/Shopping";
 import { siteConfig } from "@/config/site";
 import { assetUrl } from "@/lib/assets";
-import { buildOrganizationJsonLd } from "@/lib/seo";
+import { buildRootJsonLd } from "@/lib/seo";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -27,7 +28,16 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: siteConfig.brand.name,
-    locale: "en_IN",
+    locale: siteConfig.locale,
+    images: [
+      {
+        url: siteConfig.brand.logo.src,
+        alt: siteConfig.brand.logo.alt,
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
     images: [
       {
         url: siteConfig.brand.logo.src,
@@ -36,9 +46,26 @@ export const metadata: Metadata = {
     ],
   },
   robots: {
-    index: false,
-    follow: false,
+    index: siteConfig.allowIndexing,
+    follow: siteConfig.allowIndexing,
+    googleBot: {
+      index: siteConfig.allowIndexing,
+      follow: siteConfig.allowIndexing,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
   },
+  ...(siteConfig.verification.google || siteConfig.verification.bing
+    ? {
+        verification: {
+          ...(siteConfig.verification.google ? { google: siteConfig.verification.google } : {}),
+          ...(siteConfig.verification.bing
+            ? { other: { "msvalidate.01": siteConfig.verification.bing } }
+            : {}),
+        },
+      }
+    : {}),
 };
 
 export const viewport: Viewport = {
@@ -52,7 +79,7 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const organizationJsonLd = buildOrganizationJsonLd();
+  const rootJsonLd = buildRootJsonLd();
 
   return (
     <html lang="en" data-scroll-behavior="smooth">
@@ -75,10 +102,7 @@ export default function RootLayout({
           </ShoppingProvider></LiveCatalogProvider>
         </MotionProvider>
 
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd).replace(/</g, "\\u003c") }}
-        />
+        <JsonLd data={rootJsonLd} />
       </body>
     </html>
   );

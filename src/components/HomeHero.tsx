@@ -60,6 +60,7 @@ export function HomeHero() {
       <div className={styles.brand}>
         <h1 className={styles.mark}>
           <img src={assetUrl(siteConfig.brand.logo.src)} alt={siteConfig.brand.name} draggable={false} />
+          <span className="sr-only"> — Skin care &amp; Beauty and Lifestyle</span>
         </h1>
         <Link className={styles.shop} href="/shop/">Shop all products <ArrowRight /></Link>
       </div>
