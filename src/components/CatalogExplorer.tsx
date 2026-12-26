@@ -5,13 +5,11 @@ import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { orderedCategories, resolveCategoryFilter } from "@/config/categories";
 import {
-  countByCategory,
-  countBySubcategory,
   filterProducts,
   getActiveSubcategories,
-  getVisibleProducts,
 } from "@/lib/catalog";
 import type { PrimaryCategorySlug, SortOption, SubcategorySlug } from "@/types/catalog";
+import { useCatalog, CatalogueStatus } from "./LiveCatalog";
 import { ProductGrid } from "./ProductGrid";
 
 interface CatalogExplorerProps {
@@ -93,17 +91,24 @@ function CatalogExplorerInner({
   const [sort, setSort] = useState<SortOption>("featured");
   const [filtersOpen, setFiltersOpen] = useState(false);
 
+  const {products,enabled,snapshot}=useCatalog();
+  const [availability,setAvailability]=useState("all");
+  const [maxPrice,setMaxPrice]=useState("");
+  const [facet,setFacet]=useState("");
+  const [facetValue,setFacetValue]=useState("");
   const effectiveCategory = lockedCategory ?? category;
 
   const availableSubcategories = useMemo(
-    () => getActiveSubcategories(effectiveCategory),
-    [effectiveCategory]
+    () => getActiveSubcategories(effectiveCategory,products),
+    [effectiveCategory,products]
   );
 
   const validSubcategory = availableSubcategories.some((s) => s.slug === subcategory)
     ? subcategory
     : "all";
 
+  const facetOptions=Array.from(new Set(products.filter(p=>effectiveCategory==="all"||p.category===effectiveCategory).flatMap(p=>Object.keys(p.facets??{})))).slice(0,12);
+  const facetValues=Array.from(new Set(products.flatMap(p=>p.facets?.[facet]??[]))).slice(0,100);
   const results = useMemo(
     () =>
       filterProducts({
@@ -111,26 +116,33 @@ function CatalogExplorerInner({
         category: effectiveCategory,
         subcategory: validSubcategory,
         sort,
+      },products).filter(p=>{
+        if(!enabled)return true;
+        const offers=Object.entries(snapshot?.offers??{}).filter(([k])=>k.startsWith(p.slug+"|")).map(([,o])=>o);
+        if(availability==="in-stock"&&!offers.some(o=>o.available))return false;
+        if(maxPrice&&(!Number.isFinite(Number(maxPrice))||!offers.some(o=>o.price.paise<=Number(maxPrice)*100)))return false;
+        if(facet&&facetValue&&!p.facets?.[facet]?.includes(facetValue))return false;
+        return true;
       }),
-    [effectiveCategory, query, sort, validSubcategory]
+    [effectiveCategory, query, sort, validSubcategory,products,enabled,snapshot,availability,maxPrice,facet,facetValue]
   );
 
   const hasActiveFilters =
     Boolean(query.trim()) ||
     (!lockedCategory && effectiveCategory !== "all") ||
     validSubcategory !== "all" ||
-    sort !== "featured";
+    sort !== "featured" || availability !== "all" || Boolean(maxPrice) || Boolean(facetValue);
 
   const clearFilters = () => {
     setQuery("");
     if (!lockedCategory) setCategory("all");
     setSubcategory("all");
-    setSort("featured");
+    setSort("featured");setAvailability("all");setMaxPrice("");setFacet("");setFacetValue("");
   };
 
   const totalInScope = lockedCategory
-    ? countByCategory(lockedCategory)
-    : getVisibleProducts().length;
+    ? products.filter(p=>p.category===lockedCategory).length
+    : products.length;
 
   return (
     <div className="grid gap-4 lg:grid-cols-12 lg:gap-10">
@@ -190,7 +202,7 @@ function CatalogExplorerInner({
                         : "bg-white text-ink ring-1 ring-ink/10"
                     }`}
                   >
-                    All ({getVisibleProducts().length})
+                    All ({products.length})
                   </button>
                   {orderedCategories.map((cat) => (
                     <button
@@ -207,7 +219,7 @@ function CatalogExplorerInner({
                           : "bg-white text-ink ring-1 ring-ink/10"
                       }`}
                     >
-                      {cat.name} ({countByCategory(cat.slug)})
+                      {cat.name} ({products.filter(p=>p.category===cat.slug).length})
                     </button>
                   ))}
                 </div>
@@ -223,7 +235,7 @@ function CatalogExplorerInner({
                     <div className="space-y-1">
                       <FilterButton
                         active={effectiveCategory === "all"}
-                        count={getVisibleProducts().length}
+                        count={products.length}
                         onClick={() => {
                           setCategory("all");
                           setSubcategory("all");
@@ -235,7 +247,7 @@ function CatalogExplorerInner({
                         <FilterButton
                           key={cat.slug}
                           active={effectiveCategory === cat.slug}
-                          count={countByCategory(cat.slug)}
+                          count={products.filter(p=>p.category===cat.slug).length}
                           onClick={() => {
                             setCategory(cat.slug);
                             setSubcategory("all");
@@ -262,7 +274,7 @@ function CatalogExplorerInner({
                       <FilterButton
                         key={sub.slug}
                         active={validSubcategory === sub.slug}
-                        count={countBySubcategory(sub.slug)}
+                        count={products.filter(p=>p.subcategory===sub.slug).length}
                         onClick={() => setSubcategory(sub.slug)}
                       >
                         {sub.name}
@@ -271,6 +283,13 @@ function CatalogExplorerInner({
                   </div>
                 </div>
 
+                {enabled&&<div className="space-y-3">
+                  <label className="label block" htmlFor="catalog-stock">Availability</label>
+                  <select className="field" id="catalog-stock" value={availability} onChange={e=>setAvailability(e.target.value)}><option value="all">All products</option><option value="in-stock">In stock</option></select>
+                  <label className="label block" htmlFor="catalog-max">Maximum price (INR)</label>
+                  <input className="field" id="catalog-max" type="number" min="0" inputMode="numeric" value={maxPrice} onChange={e=>setMaxPrice(e.target.value)}/>
+                  {facetOptions.length>0&&<><label className="label block" htmlFor="catalog-attribute">Product attribute</label><select className="field" id="catalog-attribute" value={facet} onChange={e=>{setFacet(e.target.value);setFacetValue("");}}><option value="">All attributes</option>{facetOptions.map(a=><option key={a}>{a}</option>)}</select>{facet&&<select aria-label="Attribute value" className="field" value={facetValue} onChange={e=>setFacetValue(e.target.value)}><option value="">All values</option>{facetValues.map(v=><option key={v}>{v}</option>)}</select>}</>}
+                </div>}
                 <div>
                   <label htmlFor="catalog-sort" className="label mb-2 block text-ink-soft">
                     Sort
@@ -293,7 +312,7 @@ function CatalogExplorerInner({
         </div>
       </aside>
 
-      <div className="min-w-0 lg:col-span-9">
+      <div className="min-w-0 lg:col-span-9"><CatalogueStatus/>
         <div className="mb-4 flex items-center justify-between gap-4 rounded-2xl bg-paper-deep/75 px-5 py-3.5 ring-1 ring-ink/[0.06]">
           <p aria-live="polite" className="label text-ink">
             {results.length} {results.length === 1 ? "piece" : "pieces"}

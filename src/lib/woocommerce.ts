@@ -1,16 +1,17 @@
 import { getProductBySlug } from "./catalog";
+import type { Product } from "../types/catalog";
 
 export type Pick = { slug: string; option: string };
 export type Line = Pick & { quantity: number };
 export type Money = { paise: number };
-type Mapping = { id: number; parentId: number; sku: string };
-export type WooSettings = { origin: string; mapping: Record<string, Mapping> };
+export type Mapping = { id: number; parentId: number; sku: string; attributes?: string };
+export type WooSettings = { origin: string; mapping: Record<string, Mapping>; products?: Record<string,Product> };
 export type Offer = { price: Money; available: boolean; id: number; max: number };
 export type Quote = { subtotal: Money; fingerprint: string; offers: Record<string, Offer>; checkoutUrl?: string };
 export const keyFor = (p: Pick) => p.slug + "|" + p.option;
-export function validPick(p: Pick): boolean {
+export function validPick(p: Pick, products?: Record<string,Product>): boolean {
   if (!p || typeof p.slug !== "string" || typeof p.option !== "string") return false;
-  const product = getProductBySlug(p.slug);
+  const product = products ? products[p.slug] : getProductBySlug(p.slug);
   return !!product && (product.variants?.length
     ? product.variants.some(v => v.id === p.option) : p.option === "");
 }
@@ -43,7 +44,7 @@ export function money(m:Money) {
   if(!Number.isSafeInteger(m.paise)||m.paise<0)throw Error("Invalid price");
   return new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR"}).format(m.paise/100);
 }
-type ProductResponse = {
+export type ProductResponse = {
   id:number; parent:number; sku:string; slug:string; type:string; is_purchasable:boolean; is_in_stock:boolean; is_on_backorder?:boolean;
   variations?:{id:number;attributes:{name:string;value:string}[]}[];
   is_password_protected:boolean; low_stock_remaining?:number|null; sold_individually?:boolean;
@@ -56,14 +57,19 @@ async function get<T>(shop:WooSettings,path:string):Promise<T> {
   if(!r.ok)throw Error("Store unavailable");
   return r.json();
 }
-function parseOffer(shop:WooSettings,p:Pick,m:Mapping,item:ProductResponse):Offer {
+export function variationSignature(attributes: {name:string;value:string}[]|undefined): string {
+  if(!Array.isArray(attributes)||!attributes.length||attributes.some(a=>typeof a?.name!=="string"||typeof a?.value!=="string"||!a.value.trim()))return "";
+  return JSON.stringify(attributes.map(a=>[a.name.trim().toLowerCase(),a.value.trim().toLowerCase()]).sort((a,b)=>a[0].localeCompare(b[0])));
+}
+export function parseOffer(shop:WooSettings,p:Pick,m:Mapping,item:ProductResponse):Offer {
+  const expectedSlug=shop.products?.[p.slug]?.wooSlug??p.slug;
   if(!item||item.id!==m.id||item.sku!==m.sku || item.is_password_protected!==false
     || typeof item.is_purchasable!=="boolean"||typeof item.is_in_stock!=="boolean"
     ||item.prices?.currency_code!=="INR"||item.prices.currency_minor_unit!==2
     ||typeof item.prices.price!=="string"||!/^\d{1,12}$/.test(item.prices.price)) throw Error("Product mismatch");
   if(p.option) {
     if(item.type!=="variation"||item.parent!==m.parentId) throw Error("Variation parent mismatch");
-  }else if(item.type!=="simple"||item.parent!==0||item.slug!==p.slug)throw Error("Product mismatch");
+  }else if(item.type!=="simple"||item.parent!==0||item.slug!==expectedSlug)throw Error("Product mismatch");
   const price={paise:Number(item.prices.price)};
   // Restrict the pilot to ordinary integer quantities. WooCommerce still validates limits at its checkout.
   const min=item.add_to_cart?.minimum ?? 1, multiple=item.add_to_cart?.multiple_of ?? 1;
@@ -74,14 +80,14 @@ function parseOffer(shop:WooSettings,p:Pick,m:Mapping,item:ProductResponse):Offe
   return {id:m.id,price,max,available:item.is_purchasable&&item.is_in_stock&&item.is_on_backorder!==true&&max>=1&&min===1&&multiple===1};
 }
 export async function readOffer(shop:WooSettings,p:Pick):Promise<Offer|undefined>{
-  if(!validPick(p))throw Error("Invalid selection");
+  if(!validPick(p,shop.products))throw Error("Invalid selection");
   const m=shop.mapping[keyFor(p)];if(!m)return undefined;
   if(p.option){
     const parent=await get<ProductResponse>(shop,"products/"+m.parentId);
-    if(parent.id!==m.parentId||parent.slug!==p.slug||parent.type!=="variable"||parent.is_password_protected!==false)throw Error("Parent mismatch");
-    const chosen=getProductBySlug(p.slug)?.variants?.find(v=>v.id===p.option);
+    if(parent.id!==m.parentId||parent.slug!==(shop.products?.[p.slug]?.wooSlug??p.slug)||parent.type!=="variable"||parent.is_password_protected!==false)throw Error("Parent mismatch");
+    const chosen=(shop.products?.[p.slug]??getProductBySlug(p.slug))?.variants?.find(v=>v.id===p.option);
     const match=parent.variations?.find(v=>v.id===m.id);
-    if(!chosen||!match?.attributes?.some(a=>typeof a.value==="string"&&a.value.trim().toLowerCase()===chosen.name.trim().toLowerCase()))throw Error("Variation option mismatch");
+    if(!chosen||!match||(m.attributes ? variationSignature(match.attributes)!==m.attributes : !match.attributes?.some(a=>typeof a.value==="string"&&a.value.trim().toLowerCase()===chosen.name.trim().toLowerCase())))throw Error("Variation option mismatch");
     const query=new URLSearchParams({type:"variation",parent:String(m.parentId),include:String(m.id)});
     const items=await get<ProductResponse[]>(shop,"products?"+query.toString());
     if(!Array.isArray(items)||items.length!==1)throw Error("Variation unavailable");
@@ -91,7 +97,7 @@ export async function readOffer(shop:WooSettings,p:Pick):Promise<Offer|undefined
 }
 export async function quoteCart(shop:WooSettings,lines:Line[],checkout=false):Promise<Quote> {
   if(!lines.length||lines.length>40||new Set(lines.map(keyFor)).size!==lines.length
-    ||lines.some(l=>!validPick(l)||!validQuantity(l.quantity)||!shop.mapping[keyFor(l)]))throw Error("Invalid cart");
+    ||lines.some(l=>!validPick(l,shop.products)||!validQuantity(l.quantity)||!shop.mapping[keyFor(l)]))throw Error("Invalid cart");
   const resolved:{l:Line;offer:Offer|undefined}[]=[];
   for(let i=0;i<lines.length;i+=4)resolved.push(...await Promise.all(lines.slice(i,i+4).map(async l=>({l,offer:await readOffer(shop,l)}))));
   const offers:Record<string,Offer>=Object.create(null);

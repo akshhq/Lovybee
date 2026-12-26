@@ -9,6 +9,16 @@ import type {
   SubcategorySlug,
 } from "../types/catalog";
 
+export function normalizeSearch(value: string) {
+  return value.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").replace(/\bplay\s+station\b/g,"playstation").replace(/\bplaystation\s*(?:5|five)\b/g,"ps5").replace(/\bp\s*s\s*5\b/g,"ps5").replace(/\bp\s+s\b/g,"ps").trim().replace(/\s+/g," ");
+}
+export function productHref(product: Product, option?: string) {
+  const query = new URLSearchParams();
+  if (product.wooId) query.set("id",String(product.wooId));
+  if (option) query.set("variant",option);
+  return (product.wooId ? "/product/" : "/products/"+product.slug+"/") + (query.size ? "?"+query.toString() : "");
+}
+
 export interface CatalogFilterParams {
   query?: string;
   category?: PrimaryCategorySlug | "all";
@@ -34,9 +44,9 @@ export function getCategoryConfig(slug: PrimaryCategorySlug): CategoryConfig {
 }
 
 export function getActiveSubcategories(
-  category?: PrimaryCategorySlug | "all"
+  category?: PrimaryCategorySlug | "all",
+  visible = getVisibleProducts(),
 ): SubcategoryConfig[] {
-  const visible = getVisibleProducts();
   const activeSlugs = new Set(visible.map((p) => p.subcategory));
 
   const sourceCategories =
@@ -55,11 +65,11 @@ export function getSubcategoryName(slug: SubcategorySlug): string {
   return slug;
 }
 
-export function filterProducts(params: CatalogFilterParams): Product[] {
+export function filterProducts(params: CatalogFilterParams, items = getVisibleProducts()): Product[] {
   const { query = "", category = "all", subcategory = "all", sort = "featured" } = params;
-  const normalizedQuery = query.trim().toLowerCase();
+  const normalizedQuery = normalizeSearch(query);
 
-  const filtered = getVisibleProducts().filter((product) => {
+  const filtered = items.filter((product) => {
     if (category !== "all" && product.category !== category) {
       return false;
     }
@@ -71,6 +81,7 @@ export function filterProducts(params: CatalogFilterParams): Product[] {
       const catName = categoryConfigs[product.category].name.toLowerCase();
       const haystack = [
         product.name,
+        product.sku ?? "",
         product.shortDescription,
         product.detailedDescription,
         catName,
@@ -78,9 +89,12 @@ export function filterProducts(params: CatalogFilterParams): Product[] {
         ...(product.keywords ?? []),
         ...(product.availableColours ?? []),
       ]
-        .join(" ")
-        .toLowerCase();
-      if (!haystack.includes(normalizedQuery)) {
+        .map(normalizeSearch).join(" ");
+      // Match full tokens, not arbitrary substrings (PS must not match lips).
+      const words = new Set(haystack.split(" "));
+      if(words.has("ps5")){words.add("ps");words.add("playstation");}
+      if(words.has("playstation"))words.add("ps");
+      if (!normalizedQuery.split(" ").every(word => words.has(word))) {
         return false;
       }
     }

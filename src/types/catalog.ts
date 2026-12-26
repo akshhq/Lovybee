@@ -8,6 +8,7 @@ export type SubcategorySlug =
   | "home-decor"
   | "functional-accessories"
   | "acne-patches"
+  | "korean-nails"
   | "lip-balm-eyeliner-holders"
   | "keychains";
 
@@ -55,6 +56,11 @@ export interface Product {
   dateAdded: string;
   lastUpdated: string;
   keywords?: string[];
+  wooId?: number;
+  wooSlug?: string;
+  sku?: string;
+  optionLabel?: string;
+  facets?: Record<string,string[]>;
 }
 
 export interface SubcategoryConfig {

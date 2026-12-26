@@ -3,7 +3,7 @@ import Link from "next/link";
 import {useState} from "react";
 import {assetUrl} from "@/lib/assets";
 import {isProductPhoto,mainPhoto} from "@/lib/productMedia";
-import {getSubcategoryName} from "@/lib/catalog";
+import {getSubcategoryName,productHref} from "@/lib/catalog";
 import type {Product} from "@/types/catalog";
 import {CardPurchase,CardWish} from "./Shopping";
 import styles from "./ProductCard.module.css";
@@ -13,7 +13,7 @@ export function ProductCard({product}:{product:Product}){
   const variant=product.variants?.find(v=>v.id===selected);
   const chosenPhoto=variant?.imageIndex!==undefined?product.images[variant.imageIndex]:undefined;
   const photo=chosenPhoto&&isProductPhoto(chosenPhoto)?chosenPhoto:mainPhoto(product);
-  const href="/products/"+product.slug+"/"+(variant?"?variant="+encodeURIComponent(variant.id):"");
+  const href=productHref(product,variant?.id);
   return <article className={styles.card} data-category={product.category}>
     <div className={styles.visual}>
       {photo?<Link className={styles.imageLink} href={href} aria-label={product.name}>

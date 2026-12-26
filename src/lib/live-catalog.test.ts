@@ -1,0 +1,74 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {liveConfig,normalizeCatalogue,loadCatalogue,plain} from "./live-catalog";
+import {filterProducts,productHref} from "./catalog";
+import {quoteCart} from "./woocommerce";
+
+const origin="https://staging.lovybee.test",config={origin,checkout:true};
+const base={id:101,parent:0,sku:"LBGCPS5",slug:"ps5-controller-stand",type:"simple",name:"PS5 Controller Stand",is_password_protected:false,is_purchasable:true,is_in_stock:true,low_stock_remaining:7,prices:{price:"84900",currency_code:"INR",currency_minor_unit:2},images:[{src:origin+"/wp-content/uploads/stand.webp",alt:"Stand"}],categories:[{slug:"lifestyle",name:"Lifestyle"},{slug:"gaming-accessories",name:"Gaming"}],tags:[{slug:"play-station-5",name:"Play Station 5"},{slug:"gamepad-holder",name:"Gamepad holder"},{slug:"ps",name:"PS"}],short_description:"<p>Controller holder</p>"};
+const lamp={...base,id:201,sku:"",slug:"spiral-lamp",type:"variable",name:"Spiral lamp",tags:[],short_description:"Spiral lamp",categories:[{slug:"lifestyle",name:"Lifestyle"},{slug:"lamps-lighting",name:"Lamps"}],variations:[{id:202,attributes:[{name:"Colour",value:"Blue"}]},{id:203,attributes:[{name:"Colour",value:"White"}]}]};
+const blue={...base,parent:201,id:202,sku:"LAMP-BLUE",type:"variation",name:"Blue",slug:"spiral-lamp-blue",prices:{...base.prices,price:"49900"}};
+const white={...blue,id:203,sku:"LAMP-WHITE",name:"White",slug:"spiral-lamp-white",is_in_stock:false};
+
+test("stage settings disallow real domain / malformed URLs",()=>{
+ assert.deepEqual(liveConfig("staging-read",origin),{origin,checkout:false});
+ assert.equal(liveConfig("staging-checkout","https://store.lovybee.com"),null);
+ assert.equal(liveConfig("staging-read",origin+"/secret"),null);
+ assert.equal(liveConfig("staging-read","http://staging.lovybee.test"),null);
+});
+test("public catalogue maps exact live IDs, variants, money, stock and safe media",()=>{
+ const data=normalizeCatalogue(config,[base,lamp],[blue,white],new Set([101]));
+ assert.equal(data.products.length,2);
+ assert.equal(data.products[0].wooId,101);
+ assert.equal(productHref(data.products[0]),"/product/?id=101");
+ assert.equal(data.offers["woo-101|"].price.paise,84900);
+ assert.equal(data.offers["woo-201|202"].price.paise,49900);
+ assert.equal(data.offers["woo-201|203"].available,false);
+ assert.equal(data.shop.mapping["woo-201|202"].parentId,201);
+ assert.equal(data.products[1].variants?.[0].id,"202");
+ assert.equal(data.products[0].featured,true);
+ assert.equal(data.products[0].shortDescription,"Controller holder");
+});
+test("search normalizes PS variants, punctuation and case without substring matching",()=>{
+ const {products}=normalizeCatalogue(config,[base,lamp],[blue,white],new Set());
+ for(const q of ["PS","PS5","PS 5","P S 5","Play Station","Play Station 5","PlayStation5","PLAYSTATION 5","LBGCPS5","gamepad holder","controller stand"])
+  assert.deepEqual(filterProducts({query:q},products).map(p=>p.wooId),[101],q);
+ assert.equal(filterProducts({query:"lips"},products).length,0);
+});
+test("unpublished/password-protected, miscategorized and foreign-image items do not appear",()=>{
+ const wrong={...base,id:102,sku:"WRONG",images:[{src:"https://third-party.com/stand.webp",alt:""}]};
+ const locked={...base,id:103,sku:"LOCKED",is_password_protected:true};
+ const miscat={...base,id:104,sku:"MIS",categories:[]};
+ assert.equal(normalizeCatalogue(config,[wrong,locked,miscat],[],new Set()).products.length,0);
+ assert.equal(plain("<script>alert(1)</script><p>Safe &amp; sound</p>"),"Safe & sound");
+});
+test("unverified price, SKU collisions, unsupported variation do not enable purchase",()=>{
+ const wrong={...base,id:102,prices:{...base.prices,currency_code:"USD"}};
+ const d=normalizeCatalogue(config,[wrong],[],new Set());assert.equal(Object.keys(d.offers).length,0);
+ const dup=normalizeCatalogue(config,[base,{...base,id:103}],[],new Set());assert.equal(Object.keys(dup.shop.mapping).length,0);
+ const orphan=normalizeCatalogue(config,[lamp],[{...blue,parent:99}],new Set());assert.equal(orphan.products.length,0);
+});
+test("paginated Store API reads are anonymous and concurrent featured, then batched variations",async()=>{
+ const calls:string[]=[];
+ const fetcher:typeof fetch=async(input,init)=>{
+  const url=new URL(String(input));calls.push(url.href);assert.equal(init?.credentials,"omit");assert.equal(init?.redirect,"error");
+  const data=url.searchParams.get("type")==="variation"?[blue,white]:url.searchParams.get("featured")==="true"?[base]:[base,lamp];
+  return new Response(JSON.stringify(data),{headers:{"Content-Type":"application/json"}});
+ };
+ const d=await loadCatalogue(config,new AbortController().signal,fetcher);
+ assert.equal(d.products.length,2);assert.equal(calls.length,3);
+ assert.ok(calls.every(u=>u.startsWith(origin+"/wp-json/wc/store/v1/products?")));
+});
+test("runtime checkout builds only from fresh SKU and exact numeric identity",async()=>{
+ const snap=normalizeCatalogue(config,[base,lamp],[blue,white],new Set());
+ const old=globalThis.fetch; const calls:string[]=[];
+ try{
+  globalThis.fetch=async(input)=>{const url=new URL(String(input));calls.push(url.href);let response=base as unknown;
+    if(url.pathname.endsWith("/201"))response=lamp;
+    if(url.searchParams.get("type")==="variation")response=[blue];
+    return new Response(JSON.stringify(response),{headers:{"Content-Type":"application/json"}});
+  };
+  const q=await quoteCart(snap.shop,[{slug:"woo-101",option:"",quantity:2},{slug:"woo-201",option:"202",quantity:1}],true);
+  assert.equal(q.subtotal.paise,219700);assert.equal(new URL(q.checkoutUrl!).searchParams.get("products"),"101:2,202:1");assert.equal(calls.length,3);
+ }finally{globalThis.fetch=old;}
+});

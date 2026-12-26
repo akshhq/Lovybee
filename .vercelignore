@@ -25,3 +25,4 @@ node_modules/
 *.blend
 *.pem
 *.key
+/docs/SHIPKIA-IMPLEMENTATION.md

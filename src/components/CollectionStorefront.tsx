@@ -1,29 +1,26 @@
-import { existsSync } from "node:fs";
+"use client";
 import Link from "next/link";
 import { categoryConfigs, collectionHref, collectionLabels } from "@/config/categories";
-import { getVisibleProducts } from "@/lib/catalog";
+import { productHref } from "@/lib/catalog";
+import { useCatalog, CatalogueStatus } from "./LiveCatalog";
 import { mainPhoto } from "@/lib/productMedia";
 import type { PrimaryCategorySlug } from "@/types/catalog";
 import { CollectionGallery } from "./CollectionGallery";
 import styles from "./Collection.module.css";
 
-// Reuse the homepage thumbnails when available. Check only at static export.
-function previewFor(id: string, src: string) {
-  const preview = `/images/collection/${src.split("/").pop()}`;
-  const shortcut = `/images/home/${id}.webp`;
-  if (existsSync(`public${preview}`)) return preview;
-  return existsSync(`public${shortcut}`) ? shortcut : src;
-}
-
+const previews=new Set(["acne-patches-invisible-box.webp", "butterfly-mini-storage-keychain-lavender.webp", "mountain-peak-lamp-02.webp", "ps5-dual-controller-stand-controllers-studio.webp", "skull-controller-stand.webp", "spiral-swirl-lamp-01.webp"]);
+const shortcuts=new Set(["bloom-mobile", "bloom", "bronze", "lb-3d-001", "lb-3d-005", "lb-3d-007", "lilac", "motorsport-mobile", "motorsport", "peaks-mobile", "peaks"]);
+function previewFor(id:string,src:string){const name=src.split("/").pop()??"";return src.startsWith("https:")?src:previews.has(name)?"/images/collection/"+name:shortcuts.has(id)?"/images/home/"+id+".webp":src;}
 export function CollectionStorefront({ categorySlug }: { categorySlug: PrimaryCategorySlug }) {
   const category = categoryConfigs[categorySlug];
-  const items = getVisibleProducts()
+  const {products}=useCatalog();
+  const items = products
     .filter((p) => p.category === categorySlug)
     .map((p) => {
       const photo = mainPhoto(p);
       return {
         name: p.name,
-        href: `/products/${p.slug}/`,
+        href: productHref(p),
         type: collectionLabels[p.subcategory],
         description: p.shortDescription,
         photo: photo && { ...photo, preview: previewFor(p.id, photo.src) },
@@ -44,7 +41,7 @@ export function CollectionStorefront({ categorySlug }: { categorySlug: PrimaryCa
 
   return (
     <section className={styles.opening} data-theme={category.theme}>
-      <h1>{category.name}</h1>
+      <h1>{category.name}</h1><CatalogueStatus/>
       {sequence.length ? (
         <CollectionGallery items={sequence} collectionHref={href} />
       ) : (

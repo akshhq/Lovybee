@@ -98,7 +98,7 @@ export function ProductDetailView({ product, relatedProducts, frames }: ProductD
           {product.variants?.length ? (
             <fieldset>
               <legend className="label mb-2">
-                Colour <span className={styles.selection} aria-live="polite">{variant?.name}</span>
+                {product.optionLabel??"Colour"} <span className={styles.selection} aria-live="polite">{variant?.name}</span>
               </legend>
               <div className="flex flex-wrap gap-2">
                 {product.variants.map((option) => (

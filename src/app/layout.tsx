@@ -6,6 +6,7 @@ import "@fontsource/dm-mono/latin-500.css";
 import { Footer } from "@/components/Footer";
 import { MotionProvider } from "@/components/MotionPrimitives";
 import { Navbar } from "@/components/Navbar";
+import { LiveCatalogProvider } from "@/components/LiveCatalog";
 import { ShoppingProvider } from "@/components/Shopping";
 import { siteConfig } from "@/config/site";
 import { assetUrl } from "@/lib/assets";
@@ -65,13 +66,13 @@ export default function RootLayout({
         </a>
 
         <MotionProvider>
-          <ShoppingProvider>
+          <LiveCatalogProvider><ShoppingProvider>
             <Navbar />
             <main id="main-content" className="flex-1">
               {children}
             </main>
             <Footer />
-          </ShoppingProvider>
+          </ShoppingProvider></LiveCatalogProvider>
         </MotionProvider>
 
         <script

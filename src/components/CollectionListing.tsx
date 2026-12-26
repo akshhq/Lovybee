@@ -3,7 +3,8 @@
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { categoryConfigs, collectionLabels } from "@/config/categories";
-import { getActiveSubcategories, getVisibleProducts } from "@/lib/catalog";
+import { getActiveSubcategories } from "@/lib/catalog";
+import { useCatalog, CatalogueStatus } from "./LiveCatalog";
 import { mainPhoto } from "@/lib/productMedia";
 import type { PrimaryCategorySlug } from "@/types/catalog";
 import { ProductCard } from "./ProductCard";
@@ -12,10 +13,11 @@ import styles from "./Collection.module.css";
 type Props = { categorySlug: PrimaryCategorySlug };
 
 function ListingContent({ categorySlug, selected }: Props & { selected?: string | null }) {
-  const products = getVisibleProducts().filter((product) => product.category === categorySlug);
+  const {products:all}=useCatalog();
+  const products = all.filter((product) => product.category === categorySlug);
   const filters = [
     { slug: "all", label: "All", count: products.length },
-    ...getActiveSubcategories(categorySlug).map(({ slug }) => ({
+    ...getActiveSubcategories(categorySlug,all).map(({ slug }) => ({
       slug,
       label: collectionLabels[slug],
       count: products.filter((product) => product.subcategory === slug).length,
@@ -71,7 +73,7 @@ export function CollectionListing({ categorySlug }: Props) {
   const category = categoryConfigs[categorySlug];
   return (
     <section className={styles.listing} data-theme={category.theme}>
-      <h1>{category.name}</h1>
+      <h1>{category.name}</h1><CatalogueStatus/>
       {/* Export the complete list so the filters and links are present before hydration. */}
       <Suspense fallback={<ListingContent categorySlug={categorySlug} />}>
         <FilteredListing categorySlug={categorySlug} />

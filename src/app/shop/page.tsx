@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { CatalogExplorer } from "@/components/CatalogExplorer";
-import { getVisibleProducts } from "@/lib/catalog";
+import { CatalogueCount } from "@/components/CatalogueCount";
 import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata = buildPageMetadata({
@@ -12,7 +12,6 @@ export const metadata = buildPageMetadata({
 });
 
 export default function ShopAllPage() {
-  const total = getVisibleProducts().length;
 
   return (
     <div className="mx-auto max-w-[88rem] px-4 pb-16 pt-5 sm:px-8">
@@ -22,7 +21,7 @@ export default function ShopAllPage() {
         <div>
           <span className="eyebrow-pill">Complete Catalogue</span>
           <h1 className="mt-4 text-[clamp(2.4rem,5vw,4rem)] leading-[0.95] tracking-[-0.025em]">
-            All <span className="layered">{total}</span> pieces
+            All <CatalogueCount/> pieces
           </h1>
         </div>
         <p className="max-w-sm leading-relaxed text-ink-soft">

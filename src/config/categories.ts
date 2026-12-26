@@ -10,6 +10,7 @@ export const collectionLabels: Record<SubcategorySlug, string> = {
   "home-decor": "Home Décor",
   "functional-accessories": "Functional Accessories",
   "acne-patches": "Skincare",
+  "korean-nails": "Korean Nails",
   "lip-balm-eyeliner-holders": "Holders",
   keychains: "Keychains",
 };
@@ -81,6 +82,12 @@ export const categoryConfigs: Record<PrimaryCategorySlug, CategoryConfig> = {
         name: "Acne & Pimple Patches",
         category: "skin-care-beauty",
         description: "36-patch packs: Star & Heart, or Invisible Circle.",
+      },
+      {
+        slug: "korean-nails",
+        name: "Korean Nails",
+        category: "skin-care-beauty",
+        description: "Decorative nail designs.",
       },
       {
         slug: "lip-balm-eyeliner-holders",
