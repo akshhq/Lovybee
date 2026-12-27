@@ -253,6 +253,20 @@ def release_test(page,base,width):
             scanned+=1
             if result: issues.append([path,result])
     go("/")
+    print_card=page.locator('section[aria-labelledby="custom"]')
+    expect(print_card.locator("img")).to_have_attribute("src","/images/catalogue/lamp-white-02.webp")
+    expect(print_card.locator("a")).to_have_attribute("href","/contact/?type=custom")
+    if width<768:
+        footer=page.locator("footer")
+        for summary in footer.locator("summary").all():
+            summary.focus()
+            if not summary.evaluate("s=>s.parentElement.open"):
+                page.keyboard.press("Enter")
+            assert summary.evaluate("s=>s.parentElement.open")
+        expect(footer.get_by_role("link",name="Terms of Use",exact=True).first).to_be_visible()
+        button("Back to top").click()
+        expect(page.locator("#storefront-home")).to_be_focused()
+        page.wait_for_function("window.scrollY<2")
     button("Next slide").click()
     expect(page.locator('button[aria-current=true][aria-label^="Show slide"]')).to_have_attribute("aria-label",re.compile("slide 2"))
     page.keyboard.press("ArrowLeft")
@@ -341,6 +355,10 @@ def release_test(page,base,width):
         expect(page.locator("main article")).to_have_count(n)
         expect(page.locator("#catalog-search")).to_have_value(term)
     go("/products/spiral-vase-3d-lamp-blue/")
+    button("Next photo").click()
+    expect(button("Photo 2")).to_have_attribute("aria-current","true")
+    button("Previous photo").click()
+    expect(button("Photo 1")).to_have_attribute("aria-current","true")
     swipe(page,button("Open the photo full screen"))
     expect(button("Photo 2")).to_have_attribute("aria-current","true")
     button("Photo 1").click()

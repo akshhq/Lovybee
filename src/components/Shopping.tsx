@@ -326,8 +326,8 @@ export function CardPurchase({slug,option,href,hasChoices}:Pick & {href:string;h
     </Link>}
   </div>;
 }
-export function ProductPurchase({slug,option,fallback}:{slug:string;option:string;fallback:ReactNode}){
-  const {ready,preview,busy,lines,change,store,catalog}=useShop();
+export function ProductPurchase({slug,option,fallback,children}:{slug:string;option:string;fallback:ReactNode;children:ReactNode}){
+  const {ready,preview,busy,lines,change,store,catalog,lookup}=useShop();
   const [qty,setQty]=useState(1),[pilotOffer,setOffer]=useState<Offer>(),[failed,setFailed]=useState(false),[attempt,setAttempt]=useState(0);
   const item={slug,option},mapped=!!store?.mapping[keyFor(item)];
   const offer=live?catalog.snapshot?.offers[keyFor(item)]:pilotOffer;
@@ -340,16 +340,64 @@ export function ProductPurchase({slug,option,fallback}:{slug:string;option:strin
   },[slug,option,mapped,attempt,store]);
   const {buyNow,buying}=useBuyNow(item,qty,offer,()=>setFailed(true));
   const existing=lines.find(l=>keyFor(l)===keyFor(item))?.quantity??0,max=offer?.max??99,locked=!ready||busy||buying||failed;
-  if(!preview&&!mapped)return <>{!live&&!store&&<p><strong><ListedPrice slug={slug}/></strong> · Stock unconfirmed</p>}{live&&offer&&<p role="status"><strong>{money(offer.price)}</strong> · {offer.available?"Available":"Unavailable"}</p>}{fallback}<p className="mt-2 text-sm">Online checkout is unavailable. <Link href="/contact/" className="underline">Ask about this item</Link></p></>;
+  const product=lookup(slug);
+  const listed=!live&&!store ? product?.listedPrice : undefined;
+  const price=preview?sampleMoney():offer?money(offer.price):listed!==undefined?money({paise:Math.round(listed*100)}):null;
+  const discount=offer?.regularPrice ? Math.floor(100*(offer.regularPrice.paise-offer.price.paise)/offer.regularPrice.paise) : 0;
+  const checkout=preview||mapped;
+  const available=preview||!!offer?.available;
+  const enquiry="/contact/?item="+encodeURIComponent(slug)+(option?"&variant="+encodeURIComponent(option):"");
+  const controls=useRef<HTMLDivElement>(null);
+  const [compact,setCompact]=useState(false);
+  useEffect(()=>{
+    const target=controls.current;
+    if(!target || !window.IntersectionObserver)return;
+    const footer=document.querySelector("footer");
+    function sync(){
+      const past=target!.getBoundingClientRect().bottom<0;
+      setCompact(past&&(!footer||footer.getBoundingClientRect().top>=window.innerHeight));
+    }
+    const observer=new IntersectionObserver(sync);
+    observer.observe(target);
+    if(footer)observer.observe(footer);
+    // A page jump can skip the controls entirely without crossing an observer threshold.
+    document.addEventListener("scrollend",sync);
+    return ()=>{
+      observer.disconnect();
+      document.removeEventListener("scrollend",sync);
+    };
+  },[]);
   return <div className={styles.buy}>
-    <p className="label">Price</p>
-    <p role="status">{preview?<><strong>{sampleMoney()}</strong></>:failed?"Unable to verify price or stock.":!offer?"Checking price and stock…":<><strong>{money(offer.price)}</strong> · {offer.available?"Available":"Unavailable"}</>}</p>
-    {(preview||offer?.available)&&<><Quantity value={qty} max={max} disabled={locked} set={setQty}/><div className={styles.actions}>
-      <button className="btn" disabled={locked||qty+existing>max} onClick={()=>change(item,qty,true)}>Add to cart</button>
-      <button className="btn" disabled={locked||qty>max} onClick={buyNow}>{buying?"Checking…":"Buy now"}</button></div>
-      </>}
-    {failed&&<button className="underline" onClick={()=>{setFailed(false);if(live)catalog.retry();else setAttempt(x=>x+1);}}>Check again</button>}
-    {preview&&fallback}
+    <div role="status" className={styles.productPrice}>
+      {offer?.regularPrice&&<del>{money(offer.regularPrice)}</del>}
+      <strong>{price??(!live&&!store?"Price on enquiry":failed||!mapped?"Price unavailable":"Checking price…")}</strong>
+      {discount>0&&<span>{discount}% off</span>}
+      {offer&&<small>{offer.available?"Available":"Unavailable"}</small>}
+    </div>
+    {children}
+    <div ref={controls} className={styles.productActions}>
+      {checkout&&available && <div className={styles.purchaseRow}>
+        <Quantity value={qty} max={max} disabled={locked} set={setQty}/>
+        <button className={styles.addItem} disabled={locked||qty+existing>max} onClick={()=>change(item,qty,true)}>
+          <Icon heart={false}/> Add to cart
+        </button>
+        <button className={styles.primary} disabled={locked||qty>max} onClick={buyNow}>{buying?"Checking…":"Buy now"}</button>
+      </div>}
+      {(!checkout||preview)&&fallback}
+      {!checkout&&<Link className={styles.primary} href={enquiry}>Ask about this item</Link>}
+      <SaveChoice slug={slug} option={option}/>
+      {!checkout && <p className={styles.availability}>{!live&&!store?"Contact us to confirm stock. ":""}Online checkout is unavailable.</p>}
+      {failed&&<button className="underline" onClick={()=>{setFailed(false);if(live)catalog.retry();else setAttempt(x=>x+1);}}>Check again</button>}
+    </div>
+    {compact&&product&&<div className={styles.mobileDock}>
+      <img src={assetUrl(product.thumbnail??product.featuredImage.src)} alt="" width={46} height={46}/>
+      <div><p>{product.name}</p>{price&&<b>{price}</b>}</div>
+      {!checkout?<Link href={enquiry}>Enquire</Link>:<button type="button" onClick={()=>{
+        const first=controls.current?.querySelector<HTMLElement>("button:not(:disabled)");
+        controls.current?.scrollIntoView({block:"center"});
+        first?.focus({preventScroll:true});
+      }}>Options</button>}
+    </div>}
   </div>;
 }
 export function AccountPage(){

@@ -74,6 +74,7 @@ export function Navbar() {
     <header className="sticky top-0 z-40 px-2 pointer-events-none py-2 sm:py-3 sm:px-6">
       <div className="mx-auto flex w-full max-w-[78rem] items-center justify-between gap-1 pointer-events-auto rounded-full bg-paper/95 px-1.5 py-1.5 backdrop-blur-2xl ring-1 ring-ink/8 shadow-[0_12px_36px_-14px_rgba(23,17,15,0.14)] sm:px-3.5">
         <Link
+          id="storefront-home"
           href="/"
           aria-label={`${siteConfig.brand.name} home`}
           className="flex shrink-0 items-center gap-2.5 rounded-full pl-1 pr-2 py-0.5 transition-opacity duration-300 ease-[var(--ease-agency)] hover:opacity-80"

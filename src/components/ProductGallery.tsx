@@ -148,6 +148,8 @@ export function ProductGallery({
             <span><ExpandIcon /></span>
           </button>
         )}
+        {arrows}
+        {count>1 && <span className={styles.counter} aria-hidden="true">{index+1} / {count}</span>}
       </div>
 
       <div className={styles.strip}>
@@ -172,7 +174,6 @@ export function ProductGallery({
           <span className="sr-only">{rotating ? "Angle" : currentAlt} </span>
           Image {index + 1} of {count}
         </span>
-        {arrows}
       </div>
 
       {frames.length > 1 && !failed && (

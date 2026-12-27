@@ -1,51 +1,220 @@
 "use client";
-import { useCatalog } from "./LiveCatalog";
-import { ArrowUpRight } from "@/components/BrandIcons";
+
 import Link from "next/link";
+import { ArrowUpRight } from "@/components/BrandIcons";
 import { footerPageLinks, footerShelves } from "@/config/navigation";
 import { siteConfig } from "@/config/site";
+import { assetUrl } from "@/lib/assets";
+import { useCatalog } from "./LiveCatalog";
+
+function scrollToTop() {
+  document.getElementById("storefront-home")?.focus({preventScroll:true});
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.scrollTo({top:0, behavior:reduced ? "instant" : "smooth"});
+}
 
 export function Footer() {
-  const {products} = useCatalog();
-  const shelves = footerShelves(new Set(products.map(p => p.subcategory)));
-  return (
-    <footer className="lamp-room on-dark relative overflow-hidden rounded-t-[2.25rem]">
-      <div className="mx-auto max-w-[88rem] px-5 pt-12 sm:px-8 lg:pt-16">
-        <div className="grid gap-8 lg:grid-cols-12">
-          <div className="lg:col-span-4">
-            <p className="font-display text-3xl leading-tight text-paper sm:text-4xl">
-              Little things.
-              <br />
-              Lovely living.
-            </p>
-            <p className="mt-5 max-w-xs text-[0.95rem] leading-relaxed text-paper/75">
-              {siteConfig.brand.shortDescription}
-            </p>
-            <div className="mt-7">
-              <a
-                href={siteConfig.social.instagramUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-glow group"
-              >
-                <span>{siteConfig.social.instagramHandle}</span>
-                <span className="btn-disc" aria-hidden="true">
-                  <ArrowUpRight className="h-4 w-4" strokeWidth={1.35} />
-                </span>
-              </a>
-            </div>
-          </div>
+  const { products } = useCatalog();
+  const shelves = footerShelves(new Set(products.map((p) => p.subcategory)));
 
-          <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:col-span-8">
-            {shelves.map((shelf) => (
-              <nav key={shelf.href} aria-label={shelf.label}>
-                <h2 className="label text-glow">
-                  <Link href={shelf.href} className="hover:text-paper transition-colors">
-                    {shelf.label}
-                  </Link>
-                </h2>
-                <ul className="mt-4 space-y-3 text-[0.95rem]">
+  return (
+    <footer className="on-dark relative overflow-hidden rounded-t-[2rem] bg-ink text-paper md:rounded-t-[2.25rem]">
+      {/* Mobile footer */}
+      <div className="px-5 pb-8 pt-9 md:hidden">
+        <div>
+          <Link href="/" aria-label={`${siteConfig.brand.name} home`} className="inline-block rounded-full">
+            <img
+              src={assetUrl(siteConfig.brand.logo.src)}
+              alt={siteConfig.brand.logo.alt}
+              width={44}
+              height={44}
+              loading="lazy"
+              className="h-11 w-11 rounded-full bg-blush/95 object-cover ring-1 ring-white/15"
+            />
+          </Link>
+          <p className="mt-5 text-balance font-display text-[2rem] leading-[1.08] tracking-[-0.02em] text-paper">
+            Little things. Lovely living.
+          </p>
+          <p className="mt-3 max-w-sm text-[0.95rem] leading-relaxed text-[#C8BEB6]">
+            {siteConfig.brand.shortDescription}
+          </p>
+        </div>
+
+        <div className="mt-7 flex flex-col gap-3">
+          <a
+            href={siteConfig.social.instagramUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-glow px-5 py-3 text-[0.95rem] font-medium text-ink transition-colors hover:bg-[#ffbe58] active:scale-[0.99]"
+          >
+            <span>Follow {siteConfig.social.instagramHandle}</span>
+            <ArrowUpRight className="h-4 w-4 shrink-0" strokeWidth={1.6} />
+          </a>
+          <Link
+            href="/contact/?type=custom"
+            className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-white/28 px-5 py-3 text-[0.95rem] font-medium text-paper transition-colors hover:border-white/50 hover:bg-white/[0.06] active:scale-[0.99]"
+          >
+            <span>Custom 3D Print</span>
+            <ArrowUpRight className="h-4 w-4 shrink-0" strokeWidth={1.5} />
+          </Link>
+        </div>
+
+        <div className="mt-8 divide-y divide-white/[0.14] border-y border-white/[0.14]">
+          {shelves.map((shelf, index) => (
+            <details key={shelf.href} open={index === 0} className="group">
+              <summary className="flex min-h-[3.25rem] cursor-pointer list-none items-center justify-between gap-4 py-3 text-[1rem] font-medium text-paper marker:hidden [&::-webkit-details-marker]:hidden">
+                <span>{shelf.label}</span>
+                <span aria-hidden="true" className="text-xl font-light leading-none text-paper/80">
+                  <span className="group-open:hidden">+</span>
+                  <span className="hidden group-open:inline">−</span>
+                </span>
+              </summary>
+              <nav aria-label={`${shelf.label} mobile`} className="pb-4">
+                <ul className="space-y-1 text-[0.95rem]">
                   {shelf.children.map((link) => (
+                    <li key={link.href}>
+                      <Link
+                        href={link.href}
+                        className="flex min-h-10 items-center text-[#C8BEB6] transition-colors hover:text-glow"
+                      >
+                        {link.label}
+                      </Link>
+                    </li>
+                  ))}
+                  <li>
+                    <Link
+                      href={shelf.href}
+                      className="flex min-h-10 items-center gap-1.5 text-glow transition-colors hover:text-paper"
+                    >
+                      <span>Browse collection<span className="sr-only"> · {shelf.label}</span></span>
+                      <span aria-hidden="true">→</span>
+                    </Link>
+                  </li>
+                </ul>
+              </nav>
+            </details>
+          ))}
+
+          <details className="group">
+            <summary className="flex min-h-[3.25rem] cursor-pointer list-none items-center justify-between gap-4 py-3 text-[1rem] font-medium text-paper marker:hidden [&::-webkit-details-marker]:hidden">
+              <span>Help &amp; Information</span>
+              <span aria-hidden="true" className="text-xl font-light leading-none text-paper/80">
+                <span className="group-open:hidden">+</span>
+                <span className="hidden group-open:inline">−</span>
+              </span>
+            </summary>
+            <nav aria-label="Help and information mobile" className="pb-4">
+              <ul className="space-y-1 text-[0.95rem]">
+                {footerPageLinks.map((link) => (
+                  <li key={link.href}>
+                    <Link
+                      href={link.href}
+                      className="flex min-h-10 items-center text-[#C8BEB6] transition-colors hover:text-glow"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </details>
+        </div>
+
+        <nav aria-label="Quick links mobile" className="mt-4 flex flex-wrap items-center gap-x-2.5 gap-y-2 text-[0.9rem] text-[#C8BEB6] [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center">
+          <Link href="/shop/" className="transition-colors hover:text-paper">
+            All Pieces
+          </Link>
+          <span aria-hidden="true" className="text-white/30">·</span>
+          <Link href="/account/" className="transition-colors hover:text-paper">
+            My Account
+          </Link>
+          <span aria-hidden="true" className="text-white/30">·</span>
+          <Link href="/contact/" className="transition-colors hover:text-paper">
+            Contact
+          </Link>
+        </nav>
+
+        <div className="mt-6 flex flex-wrap items-end justify-between gap-4">
+          <div className="space-y-1 text-[0.82rem] leading-snug text-paper/60">
+            <p>
+              © {siteConfig.copyrightYear} {siteConfig.brand.name} · {siteConfig.contact.locationLabel}
+            </p>
+            <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <Link href="/privacy-policy/" className="underline-offset-4 hover:text-paper hover:underline">
+                Privacy Policy
+              </Link>
+              <span aria-hidden="true" className="text-white/30">·</span>
+              <Link href="/terms/" className="underline-offset-4 hover:text-paper hover:underline">
+                Terms of Use
+              </Link>
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={scrollToTop}
+            className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border border-white/22 px-4 py-2 text-[0.82rem] font-medium text-paper transition-colors hover:border-white/45 hover:bg-white/[0.06]"
+          >
+            <span>Back to top</span>
+            <span aria-hidden="true">↑</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Desktop footer */}
+      <div className="lamp-room hidden md:block">
+        <div className="mx-auto max-w-[88rem] px-5 pt-12 sm:px-8 lg:pt-16">
+          <div className="grid gap-8 lg:grid-cols-12">
+            <div className="lg:col-span-4">
+              <p className="font-display text-3xl leading-tight text-paper sm:text-4xl">
+                Little things.
+                <br />
+                Lovely living.
+              </p>
+              <p className="mt-5 max-w-xs text-[0.95rem] leading-relaxed text-paper/75">
+                {siteConfig.brand.shortDescription}
+              </p>
+              <div className="mt-7">
+                <a
+                  href={siteConfig.social.instagramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-glow group"
+                >
+                  <span>{siteConfig.social.instagramHandle}</span>
+                  <span className="btn-disc" aria-hidden="true">
+                    <ArrowUpRight className="h-4 w-4" strokeWidth={1.35} />
+                  </span>
+                </a>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:col-span-8">
+              {shelves.map((shelf) => (
+                <nav key={shelf.href} aria-label={shelf.label}>
+                  <h2 className="label text-glow">
+                    <Link href={shelf.href} className="transition-colors hover:text-paper">
+                      {shelf.label}
+                    </Link>
+                  </h2>
+                  <ul className="mt-4 space-y-3 text-[0.95rem]">
+                    {shelf.children.map((link) => (
+                      <li key={link.href}>
+                        <Link
+                          href={link.href}
+                          className="text-paper/75 transition-colors duration-300 ease-[var(--ease-agency)] hover:text-glow"
+                        >
+                          {link.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </nav>
+              ))}
+
+              <nav aria-label="Pages" className="col-span-2 sm:col-span-1">
+                <h2 className="label text-glow">Help &amp; information</h2>
+                <ul className="mt-4 space-y-3 text-[0.95rem]">
+                  {footerPageLinks.map((link) => (
                     <li key={link.href}>
                       <Link
                         href={link.href}
@@ -57,40 +226,28 @@ export function Footer() {
                   ))}
                 </ul>
               </nav>
-            ))}
+            </div>
+          </div>
 
-            <nav aria-label="Pages" className="col-span-2 sm:col-span-1">
-              <h2 className="label text-glow">Help &amp; information</h2>
-              <ul className="mt-4 space-y-3 text-[0.95rem]">
-                {footerPageLinks.map((link) => (
-                  <li key={link.href}>
-                    <Link
-                      href={link.href}
-                      className="text-paper/75 transition-colors duration-300 ease-[var(--ease-agency)] hover:text-glow"
-                    >
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
+          <div className="label mt-10 flex flex-col gap-3 border-t border-white/10 pt-6 text-paper/60 sm:flex-row sm:justify-between">
+            <p>
+              © {siteConfig.copyrightYear} {siteConfig.brand.name}
+            </p>
+            <p>
+              <Link href="/contact/" className="underline underline-offset-4">
+                Customer support
+              </Link>
+            </p>
           </div>
         </div>
 
-        <div className="label mt-10 flex flex-col gap-3 border-t border-white/10 pt-6 text-paper/60 sm:flex-row sm:justify-between">
-          <p>
-            © {siteConfig.copyrightYear} {siteConfig.brand.name}
-          </p>
-          <p><Link href="/contact/" className="underline underline-offset-4">Customer support</Link></p>
-        </div>
+        <p
+          aria-hidden="true"
+          className="layered layered-blush pointer-events-none mt-6 select-none whitespace-nowrap text-center font-display text-[clamp(3rem,12vw,10rem)] leading-[1.08] tracking-[-0.04em] opacity-85"
+        >
+          Lovy Bee
+        </p>
       </div>
-
-      <p
-        aria-hidden="true"
-        className="layered layered-blush pointer-events-none mt-6 select-none whitespace-nowrap text-center font-display text-[clamp(3rem,12vw,10rem)] leading-[1.08] tracking-[-0.04em] opacity-85"
-      >
-        Lovy Bee
-      </p>
     </footer>
   );
 }

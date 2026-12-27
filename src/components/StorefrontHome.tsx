@@ -135,10 +135,10 @@ export function StorefrontHome() {
           />
           <div>
             <p className="label">Custom 3D printing</p>
-            <h2 id="custom">Have a design in mind?</h2>
-            <p>Tell us about your idea. Include dimensions, quantity, your deadline and any reference images so we can discuss what’s possible.</p>
-            <Link className="btn" href="/contact/?type=custom">
-              Request a Custom Product <span className="btn-disc"><ArrowRight /></span>
+            <h2 id="custom">Your idea, <span>in three dimensions.</span></h2>
+            <p>Share a sketch, a reference or a few words about your idea. Tell us the size, quantity and deadline so we can explore what’s possible.</p>
+            <Link className="btn btn-glow" href="/contact/?type=custom">
+              Request a custom print <span className="btn-disc"><ArrowRight /></span>
             </Link>
           </div>
         </section>

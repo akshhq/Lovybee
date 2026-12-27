@@ -3,6 +3,7 @@
 import { ArrowRight, ArrowUpRight } from "@/components/BrandIcons";
 import { Suspense, useState } from "react";
 import { siteConfig } from "@/config/site";
+import { useCatalog } from "./LiveCatalog";
 
 import {useSearchParams} from "next/navigation";
 
@@ -31,11 +32,19 @@ export function ContactForm() {
   return <Suspense fallback={<p role="status">Loading enquiry form…</p>}><Enquiry/></Suspense>;
 }
 function Enquiry(){
-  const custom=useSearchParams().get("type")==="custom";
-  return <EnquiryFields key={String(custom)} custom={custom}/>;
+  const params=useSearchParams();
+  const custom=params.get("type")==="custom";
+  const {products}=useCatalog();
+  const product=products.find(p=>p.slug===params.get("item"));
+  const option=product?.variants?.find(v=>v.id===params.get("variant"));
+  const subject=product ? [product.name,option?.name].filter(Boolean).join(" · ") : "";
+  return <EnquiryFields key={params.toString()} custom={custom} subject={subject}/>;
 }
-function EnquiryFields({custom}:{custom:boolean}){
-  const [form, setForm] = useState<FormState>({...initialState,enquiryType:custom?"Custom 3D Creation":initialState.enquiryType});
+function EnquiryFields({custom,subject}:{custom:boolean;subject:string}){
+  const [form, setForm] = useState<FormState>({...initialState,
+    enquiryType:custom?"Custom 3D Creation":initialState.enquiryType,
+    message:subject?(custom?"I’d like to customise ":"I’m interested in ")+subject+". ":"",
+  });
   const printing=form.enquiryType==="Custom 3D Creation";
   const [draft,setDraft]=useState("");
   const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({});

@@ -64,11 +64,9 @@
 .row p, .row button, .total p { font-size: .92rem; }
 .row .actions { margin-top: .5rem; }
 .actions { flex-wrap: wrap; }
-.buy, .total { display: grid; gap: .7rem; }
-.buy strong, .total strong { font: 1.3rem var(--font-display); }
-.buy .actions button, .total button { justify-content: center; padding-inline: 1.1rem; flex: 1; white-space: nowrap; }
-.buy .actions button:first-child { --btn-bg: var(--tone); --btn-bg-hover: var(--accent); }
-.buy .actions button:last-child { --btn-bg: var(--wash); --btn-fg: var(--tone); --btn-bg-hover: #ead6bf; }
+.total { display: grid; gap: .7rem; }
+.total strong { font: 1.3rem var(--font-display); }
+.total button { justify-content: center; padding-inline: 1.1rem; flex: 1; white-space: nowrap; }
 .quantity { width: fit-content; border-radius: 2rem; gap: .35rem; border: 1px solid #44261338; }
 .quantity button { font-size: 1.2rem; width: 2.55rem; height: 2.55rem; border-radius: 100%; }
 .quantity output { min-width: 1.35rem; text-align: center; }
@@ -152,3 +150,42 @@
 .account .pageLinks { margin-block:1.5rem; }
 .empty {background:linear-gradient(115deg,#fff9ef,#fcf2f6); border:1px solid #4a2b2215; border-radius:1.6rem; padding:clamp(1.2rem,4vw,3.5rem);}
 @media(max-width:360px){.nav{min-width:39px;}.shoppingPage h1{font-size:2rem;}.cardWish{width:38px;height:38px;}}
+
+/* Product offer and actions */
+.buy {display:grid;gap:1.05rem;grid-template-columns:minmax(0,1fr);}
+.buy fieldset {min-width:0;}
+.productPrice {display:flex;align-items:center;flex-wrap:wrap;gap:.4rem .8rem;color:var(--accent);}
+.productPrice strong {font-size:clamp(1.5rem,2.25vw,2.15rem);font-weight:800;line-height:1.12;}
+.productPrice del,.productPrice small {color:var(--color-ink-soft);}
+.productPrice span {border-radius:1rem;background:var(--wash);font-weight:700;padding:.25rem .7rem;}
+.purchaseRow {display:grid;grid-template-columns:auto minmax(0,1fr);gap:.85rem;}
+.buy .quantity {min-height:52px;background:#fffdf9;border:1px solid var(--line);border-radius:.9rem;}
+.buy .quantity button {width:44px;min-height:44px;}
+.primary,.addItem,.buy .save {
+  display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;
+  border-radius:.95rem;gap:.6rem;padding:.65rem 1rem;line-height:1.2;font-size:1.02rem;
+  font-weight:700;cursor:pointer;border:1px solid var(--accent);
+}
+.primary {grid-column:1/-1;background:var(--accent);color:white;}
+.addItem,.buy .save {background:#fffdf9;color:var(--accent);}
+.buy .save {margin-top:.8rem;}
+.buy .save[aria-pressed=true],.buy .save:hover,.addItem:hover {background:var(--wash);}
+.primary:hover {background:var(--tone);}
+.availability {font-size:.9rem;color:var(--color-ink-soft);margin-top:.85rem;}
+.mobileDock {display:none;}
+@media(max-width:54.99rem) {
+  .mobileDock {
+    position:fixed;z-index:22;inset:auto 0 0;display:flex;align-items:center;
+    gap:.8rem;padding:.65rem 4% calc(.65rem + env(safe-area-inset-bottom));
+    background:#fffdf9;border-top:1px solid var(--line);box-shadow:0 -5px 24px #24161112;
+  }
+  .mobileDock img {width:44px;height:44px;object-fit:contain;background:white;border-radius:.65rem;}
+  .mobileDock div {flex:1;min-width:0;}
+  .mobileDock p {font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .mobileDock :is(button,a) {display:flex;align-items:center;background:var(--accent);color:white;min-height:44px;border-radius:3rem;padding:0 1.2rem;font-weight:650;}
+  .purchaseRow {gap:.65rem;}
+  .addItem {padding-inline:.3rem;}
+  .buy .quantity {gap:0;}
+}
+@media(max-width:23rem){.addItem svg{display:none;}}
+@media(max-height:29rem){.mobileDock{display:none;}}

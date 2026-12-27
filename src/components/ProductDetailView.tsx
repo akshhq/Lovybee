@@ -3,12 +3,10 @@
 import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { ProductPurchase, SaveChoice } from "./Shopping";
+import { ProductPurchase } from "./Shopping";
 import { categoryConfigs, collectionHref } from "@/config/categories";
-import { assetUrl } from "@/lib/assets";
 import { getSubcategoryName } from "@/lib/catalog";
 import { galleryImages, isProductPhoto } from "@/lib/productMedia";
-import { buildContextualImageAlt } from "@/lib/seo";
 import type { Product } from "@/types/catalog";
 import { ArrowRight } from "./BrandIcons";
 import { Breadcrumbs } from "./Breadcrumbs";
@@ -44,10 +42,6 @@ export function ProductDetailView({ product, relatedProducts, frames }: ProductD
   const variant = product.variants?.find(v => v.id === choice) ?? product.variants?.[0];
   const images = galleryImages(product);
   const photos = images.filter(isProductPhoto);
-  const detail = photos.at(-1);
-  const detailAlt = detail
-    ? buildContextualImageAlt(detail, images.indexOf(detail), images.length, images)
-    : "";
   const specs = product.specifications?.filter((spec) => spec.label !== "Colours" || !product.variants?.length);
   const fallback = (
     <MarketplaceButtons
@@ -82,11 +76,6 @@ export function ProductDetailView({ product, relatedProducts, frames }: ProductD
       ]} />
 
       <section className={styles.intro}>
-        <header className={styles.heading}>
-          <p className="label">{type}</p>
-          <h1>{product.name}</h1>
-        </header>
-
         <div className={styles.media}>
           {photos.length > 0 ? <>{gallery}{variant && !exactPhoto && <p className={styles.photoNote}>Representative product photo. Selected finish: {variant.name}.</p>}</> : (
             <details className={styles.artwork} onToggle={(event) => setArtworkOpen(event.currentTarget.open)}>
@@ -97,98 +86,97 @@ export function ProductDetailView({ product, relatedProducts, frames }: ProductD
         </div>
 
         <div className={styles.order}>
-          <p className={styles.summary}>{product.shortDescription}</p>
-
-          {product.relatedChoices && (
-            <nav aria-label={product.choiceLabel}>
-              <p className="label mb-2">{product.choiceLabel}</p>
-              <div className="flex flex-wrap gap-2">
-                {product.relatedChoices.map(({slug,label}) => (
-                  <Link key={slug} href={"/products/"+slug+"/"} className={styles.option}
-                    aria-current={slug === product.slug ? "page" : undefined}>{label}</Link>
-                ))}
-              </div>
-            </nav>
-          )}
-          {product.variants?.length ? (
-            <fieldset>
-              <legend className="label mb-2">
-                {product.optionLabel??"Colour"} <span className={styles.selection} aria-live="polite">{variant?.name}</span>
-              </legend>
-              <div className="flex flex-wrap gap-2">
-                {product.variants.map((option) => (
-                  <button
-                    key={option.id}
-                    type="button"
-                    className={styles.option}
-                    aria-pressed={option.id === variant?.id}
-                    aria-label={option.name}
-                    title={option.name}
-                    onClick={() => {
-                      setChoice(option.id);
-                      setPhoto(undefined);
-                      const url = new URL(window.location.href);
-                      url.searchParams.set("variant", option.id);
-                      window.history.replaceState(null, "", url);
-                    }}
-                  >
-                    {option.swatchHex && (
-                      <span aria-hidden="true" style={{ backgroundColor: option.swatchHex }} />
-                    )}
-                    <span className={option.swatchHex ? styles.swatchName : undefined}>{option.name}</span>
-                  </button>
-                ))}
-              </div>
-            </fieldset>
-          ) : product.availableColours?.length ? (
-            <p><span className="label mr-3">Finish</span>{product.availableColours.join(", ")}</p>
-          ) : null}
-
-          <div className={styles.purchase}>
-            <ProductPurchase key={variant?.id ?? product.slug} slug={product.slug} option={variant?.id ?? ""} fallback={fallback} />
-            <SaveChoice slug={product.slug} option={variant?.id ?? ""} />
-          </div>
-        </div>
-      </section>
-
-      <section className={styles.details} aria-labelledby="product-details">
-        <div>
-          <h2 id="product-details">Product Details</h2>
-          {product.sku && <p>SKU · {product.sku}</p>}
-          {product.detailedDescription !== product.shortDescription && <p>{product.detailedDescription}</p>}
-          <ul>
-            {product.keyFeatures.map((feature) => <li key={feature}>{feature}</li>)}
-          </ul>
-          {product.usageInfo && (
-            <>
-              <h3 className="label mt-7 mb-2">Use &amp; care</h3>
-              <p>{product.usageInfo}</p>
-            </>
-          )}
-          <p className="mt-5"><Link href="/contact/" className="underline underline-offset-4">Ask about delivery and returns</Link></p>
-          {is3D && (
-            <Link className={styles.custom} href="/contact/?type=custom">
-              Request a Custom 3D Print <ArrowRight />
-            </Link>
-          )}
-        </div>
-        <div className={styles.notes}>
-          {specs?.length ? (
-            <dl>
-              {specs.map(({ label, value }) => (
-                <div key={label}>
-                  <dt>{label}</dt>
-                  <dd>{value}</dd>
+          <header className={styles.heading}>
+            <Link href={collectionHref(product.category,product.subcategory)} className="label">{type}</Link>
+            <h1>{product.name}</h1>
+            {product.rating && (
+              <p className={styles.rating}>
+                <span aria-hidden="true">★</span> {product.rating.average} / 5 · {product.rating.count} {product.rating.count===1?"review":"reviews"}
+              </p>
+            )}
+          </header>
+          <ProductPurchase key={variant?.id ?? product.slug} slug={product.slug} option={variant?.id ?? ""} fallback={fallback}>
+            {product.relatedChoices && (
+              <nav aria-label={product.choiceLabel}>
+                <p className="label mb-2">{product.choiceLabel}</p>
+                <div className="flex flex-wrap gap-2">
+                  {product.relatedChoices.map(({slug,label}) => (
+                    <Link key={slug} href={"/products/"+slug+"/"} className={styles.option}
+                      aria-current={slug === product.slug ? "page" : undefined}>{label}</Link>
+                  ))}
                 </div>
-              ))}
-            </dl>
-          ) : null}
-          {photos.length > 1 && detail && (
-            <figure>
-              <img src={assetUrl(detail.src)} alt={detailAlt} loading="lazy" />
-              {detail.label && <figcaption className="label">{detail.label}</figcaption>}
-            </figure>
+              </nav>
+            )}
+            {product.variants?.length ? (
+              <fieldset>
+                <legend className="label mb-2">
+                  {product.optionLabel??"Colour"} <span className={styles.selection} aria-live="polite">{variant?.name}</span>
+                </legend>
+                <div className="flex flex-wrap gap-2">
+                  {product.variants.map((option) => (
+                    <button
+                      key={option.id}
+                      type="button"
+                      className={styles.option}
+                      aria-pressed={option.id === variant?.id}
+                      aria-label={option.name}
+                      title={option.name}
+                      onClick={() => {
+                        setChoice(option.id);
+                        setPhoto(undefined);
+                        const url = new URL(window.location.href);
+                        url.searchParams.set("variant", option.id);
+                        window.history.replaceState(null, "", url);
+                      }}
+                    >
+                      {option.swatchHex && (
+                        <span aria-hidden="true" style={{ backgroundColor: option.swatchHex }} />
+                      )}
+                      <span className={option.swatchHex ? styles.swatchName : undefined}>{option.name}</span>
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+            ) : product.availableColours?.length ? (
+              <p><span className="label mr-3">Finish</span>{product.availableColours.join(", ")}</p>
+            ) : null}
+          </ProductPurchase>
+
+          <p className={styles.summary}>{product.shortDescription}</p>
+          {product.keyFeatures.length>0 && (
+            <ul className={styles.features}>
+              {product.keyFeatures.map(feature=><li key={feature}>{feature}</li>)}
+            </ul>
           )}
+          <section className={styles.details} aria-label="More information">
+            {(product.sku || specs?.length || (product.detailedDescription && product.detailedDescription!==product.shortDescription)) && (
+              <details open>
+                <summary>Product Details</summary>
+                {product.detailedDescription!==product.shortDescription && <p>{product.detailedDescription}</p>}
+                <dl>
+                  {specs?.map(({label,value})=>(
+                    <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+                  ))}
+                  {product.sku && <div><dt>SKU</dt><dd>{product.sku}</dd></div>}
+                </dl>
+              </details>
+            )}
+            {product.usageInfo && <details>
+              <summary>Use &amp; care</summary>
+              <p>{product.usageInfo}</p>
+            </details>}
+            <details>
+              <summary>Delivery &amp; returns</summary>
+              <p><Link href={"/contact/?item="+encodeURIComponent(product.slug)}>Ask us about delivery to your PIN code and return options for this item.</Link></p>
+            </details>
+            {is3D && <details>
+              <summary>Custom 3D printing</summary>
+              <p>Tell us the size, quantity and finish you have in mind so we can check what’s possible.</p>
+              <Link className={styles.custom} href={"/contact/?type=custom&item="+encodeURIComponent(product.slug)}>
+                Request a Custom 3D Print <ArrowRight />
+              </Link>
+            </details>}
+          </section>
         </div>
       </section>
 

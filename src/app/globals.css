@@ -425,5 +425,5 @@ html { scroll-padding-top: 6.5rem; }
 body :is(a,button,summary,input,select,textarea):focus-visible {
   outline: 3px solid #82224a; outline-offset: 3px; box-shadow: 0 0 0 3px #fff;
 }
-.on-dark :is(a,button):focus-visible {outline-color:#ffca75; box-shadow:0 0 0 3px #22140f;}
+.on-dark :is(a,button,summary):focus-visible {outline-color:#ffca75; box-shadow:0 0 0 3px #22140f;}
 @media(max-width:640px){input,select,textarea,.field {font-size:16px;}}
