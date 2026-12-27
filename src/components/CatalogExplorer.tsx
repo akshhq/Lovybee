@@ -120,7 +120,7 @@ export function CatalogExplorer({lockedCategory,renderGallery}:Props) {
   const searchString=params.toString();
   return <div className={styles.catalogue} data-theme={section==="skin-care-beauty"?"beauty":"3d"}
     data-shop={section==="skin-care-beauty"?"beauty":"lifestyle"} data-gallery={!!renderGallery}>
-    <FilterBar query={query} order={order} count={ready?results.length:undefined} arrivals={arrivals}
+    {!renderGallery && <FilterBar query={query} order={order} count={ready?results.length:undefined} arrivals={arrivals}
       showPrices={showPrices} best={!!best.length}
       onSearch={q=>change({q},true)} onSort={sort=>change({sort})}>
       {!lockedCategory && <FilterMenu label="Collection" active={activeCategory}>
@@ -162,7 +162,7 @@ export function CatalogExplorer({lockedCategory,renderGallery}:Props) {
             onClick={()=>change({attribute:key,value:v})}>{v}</button>)}
         </fieldset>)}
       </FilterMenu>}
-    </FilterBar>
+    </FilterBar>}
     {active && <div className={styles.resultsLine}>
       {arrivals&&<span>Fresh Arrivals</span>}
       {activeCategory&&<span>{orderedCategories.find(c=>c.slug===category)?.name}</span>}

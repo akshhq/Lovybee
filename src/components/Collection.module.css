@@ -229,7 +229,6 @@
 .listing h1 {color:var(--strong);}
 .catalogue { max-width:88rem; margin:clamp(1.4rem,3vw,3rem) auto 0; }
 .catalogue[data-gallery=true] { max-width:96rem; margin-top:1.45rem; }
-.catalogue[data-gallery=true] > :first-child { margin-inline:4%; }
 .grid {
   display:grid;
   grid-template-columns:repeat(4,minmax(0,1fr));
