@@ -119,12 +119,15 @@ def stage_test(page, base, width):
     go("/cart/")
     expect(page.locator("main output")).to_have_text("2")
     expect(page.locator("main")).to_contain_text("White")
-    expect(button("Continue to test checkout")).to_be_enabled()
+    expect(page.get_by_role("link",name="Proceed to checkout")).to_be_visible()
     button("Increase quantity").click()
     expect(page.locator("main")).to_contain_text("1,497.00")
     page.screenshot(path=REPORT/f"{width}-cart-filled.jpg",quality=80)
     button("Decrease quantity").click()
+    page.get_by_role("link",name="Proceed to checkout").click()
     expect(button("Continue to test checkout")).to_be_enabled()
+    expect(page.locator("main")).to_contain_text("White")
+    page.screenshot(path=REPORT/f"{width}-review.jpg",quality=80)
     # Price changes invalidate the reviewed subtotal. No navigation until rechecked.
     options[1]["prices"]=dict(lamp["prices"],price="50000")
     button("Continue to test checkout").click()
@@ -138,10 +141,12 @@ def stage_test(page, base, width):
     assert len(handoffs)==1
     options[1]["is_in_stock"]=True
     button("Retry cart").click()
+    page.get_by_label("Coupon code (optional)").fill("TEST-10")
     with page.expect_response(STAGE+"/checkout-link/**"):
         button("Continue to test checkout").click()
-    assert handoffs[1:]==[{"products":["203:2"]}],handoffs
+    assert handoffs[1:]==[{"products":["203:2"],"coupon":["TEST-10"]}],handoffs
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    go("/cart/")
     button("Remove").click()
     expect(page.locator("main")).to_contain_text("cart is empty")
     go("/wishlist/")
@@ -214,7 +219,7 @@ def release_test(page,base,width):
     def go(path):
         response=page.goto(base+path,wait_until="domcontentloaded")
         assert response.ok,path
-        expect(button("Wishlist")).to_be_enabled()
+        expect(page.get_by_title("Wishlist",exact=True)).to_be_enabled()
     def check_view(path):
         page.evaluate("""async () => {await document.fonts.ready; await Promise.all([...document.images].map(async i=>{
           i.loading='eager';await i.decode();
@@ -381,10 +386,37 @@ def release_test(page,base,width):
     other.route("**/*",lambda r:r.continue_() if r.request.url.startswith(base+"/") else r.abort())
     other.goto(base+"/wishlist/")
     expect(other.locator("main")).to_contain_text("White")
+    button("Add to enquiry bag").click()
+    expect(page.locator("dialog[open]")).to_contain_text("White")
+    page.keyboard.press("Escape")
     button("Remove").click()
     expect(page.locator("main")).to_contain_text("wishlist is empty")
     expect(other.locator("main")).to_contain_text("wishlist is empty")
     other.close()
+    button("Cart, 1 item").click()
+    panel=page.locator("dialog[open]")
+    expect(panel).to_contain_text("White")
+    expect(panel).to_contain_text("On enquiry")
+    panel.get_by_role("button",name="Increase quantity").click()
+    expect(panel.locator("output")).to_have_text("2")
+    page.keyboard.press("Escape")
+    expect(button("Cart, 2 items")).to_be_visible()
+    go("/cart/")
+    expect(page.locator("main output")).to_have_text("2")
+    page.locator("main summary").click()
+    page.locator("main").get_by_label("Enquiry note").fill("Please confirm the finishes.")
+    page.get_by_role("link",name="Review enquiry").click()
+    expect(page.locator("main h1")).to_have_text("Review your enquiry")
+    expect(page.locator("main")).to_contain_text("Qty 2")
+    page.locator("main summary").click()
+    expect(page.locator("main summary")).to_contain_text("On enquiry")
+    page.get_by_role("link",name="Continue to enquiry").click()
+    expect(page.locator("#message")).to_have_value(re.compile("2 × .*White.*Please confirm the finishes",re.S))
+    assert "finishes" not in page.url
+    assert "finishes" not in page.evaluate("JSON.stringify(localStorage)")
+    go("/cart/")
+    button("Clear cart").click()
+    expect(page.locator("main")).to_contain_text("cart is empty")
     go("/contact/?type=custom")
     expect(page.locator("#enquiryType")).to_have_value("Custom 3D Creation")
     button("Prepare message").click()

@@ -4,6 +4,7 @@ import { ArrowRight, ArrowUpRight } from "@/components/BrandIcons";
 import { Suspense, useState } from "react";
 import { siteConfig } from "@/config/site";
 import { useCatalog } from "./LiveCatalog";
+import { useEnquiryBag } from "./Shopping";
 
 import {useSearchParams} from "next/navigation";
 
@@ -38,12 +39,14 @@ function Enquiry(){
   const product=products.find(p=>p.slug===params.get("item"));
   const option=product?.variants?.find(v=>v.id===params.get("variant"));
   const subject=product ? [product.name,option?.name].filter(Boolean).join(" · ") : "";
-  return <EnquiryFields key={params.toString()} custom={custom} subject={subject}/>;
+  const bag=useEnquiryBag();
+  if(params.get("type")==="bag"&&bag===null)return <p role="status">Loading your bag…</p>;
+  return <EnquiryFields key={params.toString()} custom={custom} subject={subject} bag={params.get("type")==="bag"?bag:null}/>;
 }
-function EnquiryFields({custom,subject}:{custom:boolean;subject:string}){
+function EnquiryFields({custom,subject,bag}:{custom:boolean;subject:string;bag:string|null}){
   const [form, setForm] = useState<FormState>({...initialState,
     enquiryType:custom?"Custom 3D Creation":initialState.enquiryType,
-    message:subject?(custom?"I’d like to customise ":"I’m interested in ")+subject+". ":"",
+    message:bag||(subject?(custom?"I’d like to customise ":"I’m interested in ")+subject+". ":""),
   });
   const printing=form.enquiryType==="Custom 3D Creation";
   const [draft,setDraft]=useState("");

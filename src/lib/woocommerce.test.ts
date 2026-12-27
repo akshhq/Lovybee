@@ -44,6 +44,15 @@ test("tokenless read and multi-line hosted checkout send only verified IDs and q
  assert.equal(mock.mock.callCount(),4);
  assert.throws(()=>money({paise:-1}));
 });
+test("optional coupons are sent only to hosted checkout and never reduce the local quote",async t=>{
+ const mock=t.mock.method(globalThis,"fetch",async(url:string)=>Response.json(url.endsWith("/products/100")?parent:[variant(102,"SPIRAL-BLUE")]));
+ const items=[{...blue,quantity:1}];
+ for(const code of ["1&products=123","invalid code","x".repeat(65)])await assert.rejects(quoteCart(config,items,true,code));
+ assert.equal(mock.mock.callCount(),0);
+ const q=await quoteCart(config,items,true,"TEST-10");
+ assert.deepEqual(Object.fromEntries(new URL(q.checkoutUrl!).searchParams),{products:"102:1",coupon:"TEST-10"});
+ assert.equal(q.subtotal.paise,40000);
+});
 test("reject stock, price, parent and identity mismatches; reject bad quantity before making requests",async t=>{
  let item=variant(102,"SPIRAL-BLUE"), parentData=parent;
  const mock=t.mock.method(globalThis,"fetch",async(url:string)=>Response.json(url.endsWith("/products/100")?parentData:[item]));

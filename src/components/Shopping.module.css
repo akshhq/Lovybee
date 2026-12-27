@@ -30,23 +30,35 @@
 }
 .save:hover, .save[aria-pressed=true], .row a:hover { color: var(--color-berry); }
 .panel {
-  margin: auto;
-  width: min(30rem, calc(100% - 1.5rem));
-  max-height: 86dvh;
+  margin: 0 0 0 auto;
+  width: min(29rem, 100%);
+  max-width: 100%;
+  height: 100dvh;
+  max-height: none;
   overscroll-behavior: contain;
-  border-radius: 1.65rem;
+  border: 0;
   background: var(--color-paper);
   color: var(--color-ink);
 }
-.panel::backdrop { background: rgb(38 21 16 / 46%); }
-.panel > div { padding: clamp(1.15rem, 4vw, 2rem); }
+.panel::backdrop { background: rgb(38 21 16 / 42%); backdrop-filter:blur(4px); }
+.panel > div {
+  --gut:clamp(.85rem,4vw,1.5rem);
+  padding:0 var(--gut) env(safe-area-inset-bottom);
+  display:flex; flex-direction:column; height:100%;
+  background:var(--paper-contours),linear-gradient(145deg,#fbe3db 0%,#fff8ee 35%,#fffdf9 75%);
+}
+:global(html):has(.panel[open]) {overflow:hidden;}
+@media(prefers-reduced-motion:no-preference){
+  .panel[open] {animation:openBag .24s ease-out;}
+  @keyframes openBag {from{transform:translateX(100%);}}
+}
 .panel header, .actions, .quantity, .row {
   display: flex;
   align-items: center;
   gap: .8rem;
 }
-.panel header { justify-content: space-between; margin-bottom: .5rem; }
-.panel h2 { font-size: 2rem; }
+.panel header { justify-content: space-between; padding:1rem 0; border-bottom:1px solid #44261325; }
+.panel h2 { display:flex; align-items:center; gap:.65rem; font:1.65rem var(--font-display); }
 .row, .total {
   margin-top: 1.15rem;
   padding-top: 1.15rem;
@@ -114,6 +126,9 @@
 .wishCards .actions { margin-top:auto; }
 .wishCards .actions .btn { min-height:40px; padding:8px 10px; }
 .lineInfo { flex:1; min-width:0; }
+.lineInfo>a {display:block;line-height:1.35;}
+.unitPrice {margin-top:.25rem;color:var(--color-ink-soft);}
+.row .remove {min-height:36px;}
 .linePrice { font-weight:650; margin-top:6px; }
 .linePrice small { font-size:11px; color:var(--color-ink-soft); font-weight:400; }
 .lineTotal { flex:none; font-size:14px; }
@@ -189,3 +204,78 @@
 }
 @media(max-width:23rem){.addItem svg{display:none;}}
 @media(max-height:29rem){.mobileDock{display:none;}}
+
+/* Bag drawer and guest review */
+.bagTools,.reviewLinks,.reviewTop,.receipt summary,.nextStep {
+  display:flex; align-items:center; justify-content:space-between; gap:.6rem;
+}
+.bagTools,.continue,.reviewTop a,.reviewLinks {font-size:.88rem; font-weight:600; color:#70314a;}
+.bagTools a,.continue,.reviewLinks a,.reviewTop a {display:flex;align-items:center;min-height:44px;gap:.5rem;text-decoration:underline;text-underline-offset:4px;}
+.continue {align-self:center;flex:none;}
+.panel .shoppingBody {margin:0;display:flex;flex-direction:column;flex:1;min-height:0;gap:0;}
+.panel .lines {overflow-y:auto;overscroll-behavior:contain;flex:1;padding-bottom:1rem;}
+.panel .row:first-child {margin-top:0;border:0;padding-top:.5rem;}
+.panel .summary {
+  border:0;border-radius:0;gap:.6rem;margin:0 calc(-1 * var(--gut));
+  padding:1rem var(--gut);background:#fffaf4;border-block:1px solid #532c251c;
+  box-shadow:0 -8px 25px #572c2309;max-height:50dvh;overflow:auto;
+}
+.panel .summaryTotal {padding:0;border:0;}
+.summaryTotal {flex-wrap:wrap;}
+.note summary,.receipt summary {cursor:pointer;font-weight:650;}
+.note summary {font-size:.94rem;padding:.45rem 0;}
+.note textarea,.reviewAction input {
+  display:block; width:100%;resize:vertical;background:white;border:1px solid #996f625e;
+  padding:.65rem .85rem;border-radius:.75rem;font-size:1rem;font-weight:400;margin:.35rem 0;
+}
+.summary:has(.note) {gap:.6rem;}
+.summary>div:empty {display:none;}
+.nextStep {
+  justify-content:center;min-height:52px;padding:.7rem 1rem;width:100%;
+  background:#572b21;color:#fffaf4;font-weight:700;border-radius:1rem;cursor:pointer;
+}
+.nextStep span {font-size:1.4rem;line-height:1;}
+.nextStep:hover {background:#82314f;}
+.review {
+  width:min(35rem,100% - 1.5rem);margin:clamp(1rem,4vw,3rem) auto;
+  background:var(--paper-contours),linear-gradient(155deg,#ffe2df,#fff5e6 34%,#fffaf4 80%);
+  border:1px solid #5c2a1a20;border-radius:1.6rem;padding:clamp(.9rem,4vw,2rem) clamp(.9rem,4vw,2rem) .65rem;
+  box-shadow:0 20px 55px #59280c0d;
+}
+.reviewTop img {border-radius:50%;width:3.5rem;}
+.review h1 {font:clamp(1.85rem,4vw,2.5rem)/1.15 var(--font-display);margin:.8rem 0 1.35rem;}
+.receipt,.reviewAction {background:#fffefd;border:1px solid #67371f24;border-radius:1.05rem;padding:0 1rem;}
+.receipt summary {list-style:none;flex-wrap:wrap;padding:.95rem 0;font-size:.95rem;}
+.receipt summary::-webkit-details-marker {display:none;}
+.receipt summary::after {content:"";height:.55rem;width:.55rem;border-right:2px solid;border-bottom:2px solid;transform:rotate(45deg);margin:0 .2rem .2rem;}
+.receipt[open] summary::after {transform:rotate(225deg);margin-top:.35rem;}
+.receipt summary strong {margin-left:auto;color:#852655;}
+.receipt[open] summary strong {visibility:hidden;}
+.receiptItem {display:flex;gap:.8rem;align-items:center;font-size:.92rem;padding:.85rem 0;border-top:1px solid #67371f20;}
+.receiptItem img {width:3.65rem;height:3.65rem;object-fit:contain;border-radius:.6rem;}
+.receiptItem div {flex:1;min-width:0;overflow-wrap:anywhere;}
+.receiptItem strong {text-align:right;max-width:42%;}
+.receipt .summaryTotal {padding:.9rem 0;align-items:center;}
+.reviewAction {margin-top:.9rem;padding-block:1.1rem;display:grid;gap:.65rem;}
+.reviewAction h2 {font:1.45rem/1.18 var(--font-display);}
+.reviewAction label {font-weight:650;}
+.reviewAction blockquote {white-space:pre-line;overflow-wrap:anywhere;padding:.75rem;background:#fff2ed;border-radius:.6rem;}
+.review p {font-size:.92rem;color:var(--color-ink-soft);}
+.reviewLinks {justify-content:center;gap:1.5rem;margin-top:.55rem;}
+@media(max-width:580px){
+  .row:has(.lineTotal),.panel .row {display:grid;grid-template-columns:auto minmax(0,1fr);gap:.6rem;}
+  .row .lineTotal {grid-column:1;grid-row:2;align-self:start;font-size:.8rem;}
+  .row .lineInfo {grid-column:2;grid-row:1/4;}
+  .row .quantity {gap:0;}
+  .row .actions {gap:.4rem;}
+  .receiptItem {display:grid;grid-template-columns:auto minmax(0,1fr);gap:.35rem .65rem;}
+  .receiptItem img {grid-row:span 2;}
+  .receiptItem strong {grid-column:2;text-align:left;max-width:none;}
+  .receipt[open] summary strong {display:none;}
+  .receipt,.reviewAction {padding-inline:.8rem;}
+}
+@media(max-height:560px){
+  .panel>div {height:auto;min-height:100%;}
+  .panel .summary {max-height:none;}
+  .panel .lines {overflow:visible;}
+}

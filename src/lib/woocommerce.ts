@@ -103,7 +103,8 @@ export async function readOffer(shop:WooSettings,p:Pick):Promise<Offer|undefined
   }
   return parseOffer(shop,p,m,await get<ProductResponse>(shop,"products/"+m.id));
 }
-export async function quoteCart(shop:WooSettings,lines:Line[],checkout=false):Promise<Quote> {
+export async function quoteCart(shop:WooSettings,lines:Line[],checkout=false,coupon=""):Promise<Quote> {
+  if(coupon&&!/^[A-Za-z0-9_-]{1,64}$/.test(coupon))throw Error("Invalid coupon");
   if(!lines.length||lines.length>40||new Set(lines.map(keyFor)).size!==lines.length
     ||lines.some(l=>!validPick(l,shop.products)||!validQuantity(l.quantity)||!shop.mapping[keyFor(l)]))throw Error("Invalid cart");
   const resolved:{l:Line;offer:Offer|undefined}[]=[];
@@ -122,6 +123,7 @@ export async function quoteCart(shop:WooSettings,lines:Line[],checkout=false):Pr
     // Official WooCommerce shareable checkout link; no prices, tokens, private IDs or customer details.
     const url=new URL("/checkout-link/",shop.origin);
     url.searchParams.set("products",resolved.map(({l,offer})=>offer!.id+":"+l.quantity).join(","));
+    if(coupon)url.searchParams.set("coupon",coupon);
     result.checkoutUrl=url.href;
   }
   return result;
