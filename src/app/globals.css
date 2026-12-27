@@ -398,15 +398,27 @@
   --paper-contours: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360'%3E%3Cg fill='none' stroke='%23b58b70' stroke-opacity='.10' stroke-width='.85'%3E%3Cpath d='M0 93C60 46 120 46 180 93S300 140 360 93'/%3E%3Cpath d='M0 106C60 59 120 59 180 106S300 153 360 106'/%3E%3Cpath d='M0 119C60 72 120 72 180 119S300 166 360 119'/%3E%3Cpath d='M0 277C60 230 120 230 180 277S300 324 360 277'/%3E%3Cpath d='M0 290C60 243 120 243 180 290S300 337 360 290'/%3E%3Cpath d='M0 303C60 256 120 256 180 303S300 350 360 303'/%3E%3C/g%3E%3C/svg%3E");
 }
 body {
-  background-color: var(--color-paper);
-  background-image: radial-gradient(ellipse at 10% 22%, rgba(247,220,230,.26), transparent 52%),
-    radial-gradient(ellipse at 92% 76%, rgba(239,224,197,.28), transparent 54%),
-    var(--paper-contours);
-  background-size: 100% 100%, 100% 100%, 420px 420px;
-  background-repeat: no-repeat, no-repeat, repeat;
+  --wave-size: 420px;
+  --canvas-top: #faf4eb;
+  --canvas-bottom: #ecdfce;
+  --glow: #ffb23e26;
+  --bloom: #f2b8cf30;
+  background-color: var(--canvas-top);
+  background-image: var(--paper-contours),
+    radial-gradient(ellipse 95% 78% at 91% 12%, var(--glow), transparent 65%),
+    radial-gradient(ellipse 80% 65% at 5% 54%, var(--bloom), transparent 70%),
+    linear-gradient(180deg, var(--canvas-top), var(--canvas-bottom));
+  background-size: var(--wave-size) var(--wave-size), 100% 100%, 100% 100%, 100% 100%;
+  background-repeat: repeat, no-repeat, no-repeat, no-repeat;
+}
+body:has(main [data-theme="beauty"]:is(section,article), main [data-shop="beauty"]) {
+  --canvas-top: #fff6f3;
+  --canvas-bottom: #f5dae4;
+  --glow: #c4a8ef50;
+  --bloom: #ee98b542;
 }
 @media (max-width: 640px) {
-  body { background-size: 100% 100%, 100% 100%, 350px 350px; }
+  body { --wave-size: 350px; }
 }
 
 html { scroll-padding-top: 6.5rem; }

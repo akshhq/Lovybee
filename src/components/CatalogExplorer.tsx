@@ -3,15 +3,16 @@
 import { useSyncExternalStore } from "react";
 import { useSearchParams } from "next/navigation";
 import { orderedCategories, collectionLabels, resolveCategoryFilter } from "@/config/categories";
-import { filterProducts, getActiveSubcategories } from "@/lib/catalog";
+import { filterProducts, getActiveSubcategories, isDashboardIdol } from "@/lib/catalog";
 import { selectShelves } from "@/lib/shelves";
 import type { PrimaryCategorySlug, Product } from "@/types/catalog";
 import { CatalogueStatus, useCatalog } from "./LiveCatalog";
 import { ProductCard } from "./ProductCard";
 import styles from "./Collection.module.css";
-import { isDashboardIdol } from "@/lib/catalog";
+import { FilterBar, FilterMenu } from "./FilterBar";
+import type { ReactNode } from "react";
 
-type Props = { lockedCategory?: PrimaryCategorySlug };
+type Props = { lockedCategory?: PrimaryCategorySlug; renderGallery?:(products:Product[],params:string,defaultOrder:boolean)=>ReactNode };
 
 function attributes(p:Product){
   const options=p.variants?.map(v=>v.name)??[];
@@ -30,7 +31,7 @@ function subscribe(listener:()=>void){
 }
 const getSearch=()=>window.location.search;
 
-export function CatalogExplorer({lockedCategory}:Props) {
+export function CatalogExplorer({lockedCategory,renderGallery}:Props) {
   const route=useSearchParams();
   const search=useSyncExternalStore(subscribe,getSearch,()=>route.toString());
   const params=new URLSearchParams(search);
@@ -44,28 +45,56 @@ export function CatalogExplorer({lockedCategory}:Props) {
   const idols=params.get("group")==="idols" && selected==="home-decor";
   const group=scope.filter(p=>idols?isDashboardIdol(p):!selected||p.subcategory===selected);
   const query=params.get("q")?.slice(0,120)??"";
-  const sort=params.get("sort");
-  const order=sort==="name-asc"||sort==="name-desc"?sort:"featured";
   const stock=!!snapshot && params.get("stock")==="yes";
-  const max=snapshot ? params.get("max")?.slice(0,8)??"" : "";
+  const showPrices=!!snapshot||(!enabled && scope.some(p=>p.listedPrice!==undefined));
+  function limit(key:string){
+    const raw=params.get(key)??"";
+    return showPrices && /^\d{1,8}$/.test(raw) ? raw : "";
+  }
+  const min=limit("min"), max=limit("max");
+  const best=selectShelves(source,shelves).best;
+  const sort=params.get("sort");
+  const order=sort==="name-asc"||sort==="name-desc"||
+    (showPrices && (sort==="price-asc"||sort==="price-desc"))||
+    (best.length && sort==="best") ? sort : "featured";
   const filters=new Map<string,Set<string>>();
   for(const p of group)for(const [key,values] of Object.entries(attributes(p))){
     if(!filters.has(key))filters.set(key,new Set());
     for(const value of values)filters.get(key)!.add(value);
   }
   const choices=[...filters].filter(([,values])=>values.size>1);
-  const facet=choices.find(([name])=>name===params.get("attribute"));
-  const value=params.get("value")??"";
-  const results=filterProducts({query,sort:order},group).filter(p=>{
-    if(facet && value && !attributes(p)[facet[0]]?.includes(value))return false;
-    if(!stock&&!max)return true;
-    return (p.variants?.length?p.variants:[{id:"",name:""}]).some(v=>{
-      if(facet?.[0]==="Option" && value && v.name!==value)return false;
+  const primary=choices.find(([name])=>/^colou?r$/i.test(name))??choices.find(([name])=>name==="Design");
+  // On the beauty collection the two product-type attributes repeat its two subcategories.
+  const extra=choices.filter(entry=>entry!==primary &&
+    !(category==="skin-care-beauty" && entry[0]==="Product type"));
+  const facet=choices.find(([name,values])=>name===params.get("attribute") && values.has(params.get("value")??""));
+  const value=facet ? params.get("value")! : "";
+  const matches=filterProducts({query,sort:order==="name-asc"||order==="name-desc"?order:"featured"},group);
+  const prices=new Map<Product,number>();
+  const results=matches.filter(p=>{
+    if(facet && !attributes(p)[facet[0]]?.includes(value))return false;
+    const amounts:number[]=[];
+    for(const v of p.variants?.length?p.variants:[{id:"",name:""}]){
+      if(facet?.[0]==="Option" && v.name!==value)continue;
       const offer=snapshot?.offers[p.slug+"|"+v.id];
-      return offer && (!stock||offer.available) && (!max||offer.price.paise<=Number(max)*100);
-    });
+      if(stock&&!offer?.available)continue;
+      const price=offer?offer.price.paise/100:enabled?undefined:p.listedPrice;
+      if(price!==undefined && (!min||price>=Number(min)) && (!max||price<=Number(max)))amounts.push(price);
+    }
+    if(amounts.length)prices.set(p,Math.min(...amounts));
+    return amounts.length>0||(!stock&&!min&&!max);
   });
-  if(arrivals && order==="featured")results.sort((a,b)=>source.indexOf(a)-source.indexOf(b));
+  if(order==="price-asc"||order==="price-desc"){
+    const direction=order==="price-asc"?1:-1;
+    results.sort((a,b)=>{
+      const left=prices.get(a),right=prices.get(b);
+      if(left===undefined||right===undefined)return Number(left===undefined)-Number(right===undefined);
+      return direction*(left-right);
+    });
+  } else if(order==="best"){
+    const rank=(p:Product)=>best.includes(p)?best.indexOf(p):best.length;
+    results.sort((a,b)=>rank(a)-rank(b));
+  } else if(arrivals && order==="featured")results.sort((a,b)=>source.indexOf(a)-source.indexOf(b));
 
   function change(values:Record<string,string>,replace=false){
     const url=new URL(window.location.href);
@@ -79,61 +108,75 @@ export function CatalogExplorer({lockedCategory}:Props) {
   }
 
   const clearType={subcategory:"",attribute:"",value:"",group:""};
-  const clear=()=>change({...clearType,category:"",max:"",stock:"",q:"",sort:"",shelf:""});
+  const clear=()=>change({...clearType,category:"",min:"",max:"",stock:"",q:"",sort:"",shelf:""});
   const ready=!enabled||status==="ready";
   const typeButton=(label:string,count:number,active:boolean,select:()=>void)=>
     <button key={label} type="button" aria-pressed={active} aria-controls="collection-results" onClick={select}>
       {label}<span aria-hidden="true">{count}</span>
     </button>;
-
-  return <div className={styles.catalogue} data-theme={lockedCategory?"":category==="skin-care-beauty"?"beauty":"3d"}>
-    <aside className={styles.filters} aria-label="Filter products">
-      {!lockedCategory && <div role="group" aria-label="Collection">
+  const activeCategory=!lockedCategory && category!=="all";
+  const active=!!(query||selected||facet||stock||min||max||order!=="featured"||arrivals||activeCategory);
+  const section=lockedCategory??category;
+  const searchString=params.toString();
+  return <div className={styles.catalogue} data-theme={section==="skin-care-beauty"?"beauty":"3d"}
+    data-shop={section==="skin-care-beauty"?"beauty":"lifestyle"} data-gallery={!!renderGallery}>
+    <FilterBar query={query} order={order} count={ready?results.length:undefined} arrivals={arrivals}
+      showPrices={showPrices} best={!!best.length}
+      onSearch={q=>change({q},true)} onSort={sort=>change({sort})}>
+      {!lockedCategory && <FilterMenu label="Collection" active={activeCategory}>
         {typeButton("All Pieces",source.length,category==="all",()=>change({...clearType,category:""}))}
         {orderedCategories.map(c=>{
           const count=source.filter(p=>p.category===c.slug).length;
           return count?typeButton(c.name,count,category===c.slug,()=>change({...clearType,category:c.slug})):null;
         })}
-      </div>}
-      <div role="group" aria-label="Product type">
+      </FilterMenu>}
+      <FilterMenu label="Product type" active={!!selected}>
         {typeButton("All",scope.length,!selected,()=>change(clearType))}
         {types.map(t=>typeButton(collectionLabels[t.slug],scope.filter(p=>p.subcategory===t.slug).length,
           !idols && t.slug===selected,()=>change({...clearType,subcategory:t.slug})))}
         {scope.some(isDashboardIdol)&&typeButton("Idols",scope.filter(isDashboardIdol).length,idols,
           ()=>change({...clearType,subcategory:"home-decor",group:"idols"}))}
-      </div>
-    </aside>
+      </FilterMenu>
+      {snapshot && <FilterMenu label="Availability" active={stock}>
+        <label><input type="checkbox" checked={stock} onChange={e=>change({stock:e.target.checked?"yes":""})}/> In stock</label>
+      </FilterMenu>}
+      {showPrices && <FilterMenu label="Price" active={!!(min||max)}>
+        {!enabled && <p>Filter by listed prices. Items priced on enquiry are excluded from a range.</p>}
+        <label>Minimum ₹<input type="number" min={0} max={99999999} inputMode="numeric" value={min}
+          onChange={e=>change({min:e.target.value},true)}/></label>
+        <label>Maximum ₹<input type="number" min={0} max={99999999} inputMode="numeric" value={max}
+          onChange={e=>change({max:e.target.value},true)}/></label>
+        <button type="button" onClick={()=>change({min:"",max:""})}>Clear price</button>
+        <button type="button">Done</button>
+      </FilterMenu>}
+      {primary && <FilterMenu label={primary[0]} active={facet===primary}>
+        <button type="button" aria-pressed={facet!==primary} onClick={()=>change({attribute:"",value:""})}>Any</button>
+        {[...primary[1]].map(v=><button key={v} type="button" aria-pressed={facet===primary&&v===value}
+          onClick={()=>change({attribute:primary[0],value:v})}>{v}</button>)}
+      </FilterMenu>}
+      {!!extra.length && <FilterMenu label="More" active={!!facet&&facet!==primary}>
+        <button type="button" aria-pressed={!facet||facet===primary} onClick={()=>change({attribute:"",value:""})}>Any</button>
+        {extra.map(([key,values])=><fieldset key={key}>
+          <legend>{key}</legend>
+          {[...values].map(v=><button key={v} type="button" aria-pressed={facet?.[0]===key&&v===value}
+            onClick={()=>change({attribute:key,value:v})}>{v}</button>)}
+        </fieldset>)}
+      </FilterMenu>}
+    </FilterBar>
+    {active && <div className={styles.resultsLine}>
+      {arrivals&&<span>Fresh Arrivals</span>}
+      {activeCategory&&<span>{orderedCategories.find(c=>c.slug===category)?.name}</span>}
+      {selected&&<span>{idols?"Idols":collectionLabels[selected]}</span>}
+      {facet&&<span>{facet[0]} · {value}</span>}
+      {stock&&<span>In stock</span>}
+      {(min||max)&&<span>{min?"₹"+min:"₹0"}{max?" – ₹"+max:"+"}</span>}
+      <button type="button" onClick={clear}>Reset filters</button>
+    </div>}
     <div id="collection-results" className="min-w-0">
-      <div className={styles.tools}>
-        <label>Search<input className="field mt-1" id="catalog-search" type="search" value={query}
-          placeholder="Name, type or SKU" maxLength={120} onChange={e=>change({q:e.target.value},true)} /></label>
-        <label>Sort<select id="catalog-sort" className="field mt-1" value={order} onChange={e=>change({sort:e.target.value})}>
-          <option value="featured">{arrivals?"Newest":"Featured"}</option>
-          <option value="name-asc">Name A–Z</option>
-          <option value="name-desc">Name Z–A</option>
-        </select></label>
-        {!!choices.length && <label>Filter by<select className="field mt-1" value={facet?.[0]??""} onChange={e=>change({attribute:e.target.value,value:""})}>
-          <option value="">All attributes</option>
-          {choices.map(([name])=><option key={name}>{name}</option>)}
-        </select></label>}
-        {facet&&<label>{facet[0]}<select className="field mt-1" value={value} onChange={e=>change({value:e.target.value})}>
-          <option value="">Any</option>
-          {[...facet[1]].map(v=><option key={v}>{v}</option>)}
-        </select></label>}
-        {snapshot&&<><label>Maximum ₹<input type="number" className="field mt-1" min={0} max={99999999}
-          value={max} onChange={e=>change({max:e.target.value},true)}/></label>
-          <label className="self-center"><input type="checkbox" checked={stock} onChange={e=>change({stock:e.target.checked?"yes":""})}/> In stock</label></>}
-      </div>
       <CatalogueStatus/>
-      {ready && <>
-        <div className={styles.resultsLine}>
-          <p role="status">{arrivals?"Fresh Arrivals · ":""}{results.length} {results.length===1?"product":"products"}</p>
-          {(query||selected||facet||stock||max||order!=="featured"||arrivals||(!lockedCategory&&category!=="all")) &&
-            <button type="button" onClick={clear}>Reset filters</button>}
-        </div>
-        {!results.length?<p className="py-8">{!source.length?"No products are available here yet.":"No matching products. Try a different search or filter."}</p>:
-          <div className={styles.grid}>{results.map(product=><ProductCard key={product.id} product={product}/>)}</div>}
-      </>}
+      {ready && (!results.length?<p className="py-8">{!source.length?"No products are available here yet.":"No matching products. Try a different search or filter."}</p>:
+        renderGallery ? renderGallery(results,searchString,order==="featured"&&!arrivals):
+        <div className={styles.grid}>{results.map(product=><ProductCard key={product.id} product={product}/>)}</div>)}
     </div>
   </div>;
 }
