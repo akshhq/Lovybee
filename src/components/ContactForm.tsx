@@ -49,7 +49,6 @@ function EnquiryFields({custom,subject,bag}:{custom:boolean;subject:string;bag:s
     message:bag||(subject?(custom?"I’d like to customise ":"I’m interested in ")+subject+". ":""),
   });
   const printing=form.enquiryType==="Custom 3D Creation";
-  const missingContact = !form.email.trim() && !form.phone.trim();
   const [draft,setDraft]=useState("");
   const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({});
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
@@ -65,9 +64,9 @@ function EnquiryFields({custom,subject,bag}:{custom:boolean;subject:string;bag:s
     if (form.fullName.trim().length < 2 || form.fullName.length > 120) {
       nextErrors.fullName = "Please enter your full name.";
     }
-    if (missingContact) {
-      nextErrors.email = "Enter an email address or a WhatsApp number.";
-    } else if (form.email.trim() && (form.email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim()))) {
+    if (!form.email.trim()) {
+      nextErrors.email = "Email is required.";
+    } else if (form.email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
       nextErrors.email = "Please enter a valid email address.";
     }
     if (form.phone.trim() && (!/^[+\d\s()-]{7,18}$/.test(form.phone.trim()) || !/^\d{7,15}$/.test(form.phone.replace(/\D/g,"")))) {
@@ -148,7 +147,7 @@ function EnquiryFields({custom,subject,bag}:{custom:boolean;subject:string;bag:s
         </div>
 
         {!formEnabled && <p className="text-ink-soft">Prepare your enquiry here, then copy it into an Instagram message. Nothing is sent automatically.</p>}
-        <p id="contact-help" className="text-sm text-ink-soft">At least one contact method is required. Enter your email address or WhatsApp number.</p>
+        <p id="contact-help" className="text-sm text-ink-soft">Email is required. Your WhatsApp number is optional.</p>
         <form method="post" onSubmit={handleSubmit} onChange={()=>{setDraft("");setStatus("idle");}} noValidate className="space-y-6">
           <div className="grid gap-6 sm:grid-cols-2">
             <div>
@@ -172,12 +171,13 @@ function EnquiryFields({custom,subject,bag}:{custom:boolean;subject:string;bag:s
 
             <div>
               <label htmlFor="email" className="label mb-2 block text-ink-soft">
-                Email
+                Email *
               </label>
               <input
                 id="email" aria-invalid={!!errors.email} aria-describedby={errors.email ? "contact-help email-error" : "contact-help"}
                 name="email"
                 type="email"
+                required
                 maxLength={254}
                 autoComplete="email"
                 disabled={status==="submitting"}
@@ -198,8 +198,8 @@ function EnquiryFields({custom,subject,bag}:{custom:boolean;subject:string;bag:s
                 Phone number (WhatsApp)
               </label>
               <input
-                id="phone" aria-invalid={!!errors.phone || (missingContact && !!errors.email)}
-                aria-describedby={errors.phone ? "contact-help phone-error" : missingContact && errors.email ? "contact-help email-error" : "contact-help"}
+                id="phone" aria-invalid={!!errors.phone}
+                aria-describedby={errors.phone ? "contact-help phone-error" : "contact-help"}
                 name="phone"
                 type="tel"
                 autoComplete="tel"
@@ -207,7 +207,7 @@ function EnquiryFields({custom,subject,bag}:{custom:boolean;subject:string;bag:s
                 value={form.phone}
                 onChange={(e) => {
                   setForm({ ...form, phone: e.target.value });
-                  setErrors({ ...errors, phone: undefined, email: missingContact ? undefined : errors.email });
+                  setErrors({ ...errors, phone: undefined });
                 }}
                 className="field"
               />
