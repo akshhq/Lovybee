@@ -49,6 +49,7 @@ function EnquiryFields({custom,subject,bag}:{custom:boolean;subject:string;bag:s
     message:bag||(subject?(custom?"I’d like to customise ":"I’m interested in ")+subject+". ":""),
   });
   const printing=form.enquiryType==="Custom 3D Creation";
+  const missingContact = !form.email.trim() && !form.phone.trim();
   const [draft,setDraft]=useState("");
   const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({});
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
@@ -64,11 +65,13 @@ function EnquiryFields({custom,subject,bag}:{custom:boolean;subject:string;bag:s
     if (form.fullName.trim().length < 2 || form.fullName.length > 120) {
       nextErrors.fullName = "Please enter your full name.";
     }
-    if (form.email.length > 254 || ((!form.phone.trim() || !!form.email.trim()) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim()))) {
-      nextErrors.email = "Enter an email or phone number.";
+    if (missingContact) {
+      nextErrors.email = "Enter an email address or a WhatsApp number.";
+    } else if (form.email.trim() && (form.email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim()))) {
+      nextErrors.email = "Please enter a valid email address.";
     }
     if (form.phone.trim() && (!/^[+\d\s()-]{7,18}$/.test(form.phone.trim()) || !/^\d{7,15}$/.test(form.phone.replace(/\D/g,"")))) {
-      nextErrors.phone = "Please enter a valid phone number or leave it blank.";
+      nextErrors.phone = "Please enter a valid phone number.";
     }
     if (form.message.trim().length < 10 || form.message.length > 3000) {
       nextErrors.message = "Please enter a message of at least 10 characters.";
@@ -145,7 +148,7 @@ function EnquiryFields({custom,subject,bag}:{custom:boolean;subject:string;bag:s
         </div>
 
         {!formEnabled && <p className="text-ink-soft">Prepare your enquiry here, then copy it into an Instagram message. Nothing is sent automatically.</p>}
-        <p className="text-sm text-ink-soft">Include an email address or phone number so we can reply.</p>
+        <p id="contact-help" className="text-sm text-ink-soft">At least one contact method is required. Enter your email address or WhatsApp number.</p>
         <form method="post" onSubmit={handleSubmit} onChange={()=>{setDraft("");setStatus("idle");}} noValidate className="space-y-6">
           <div className="grid gap-6 sm:grid-cols-2">
             <div>
@@ -172,14 +175,17 @@ function EnquiryFields({custom,subject,bag}:{custom:boolean;subject:string;bag:s
                 Email
               </label>
               <input
-                id="email" aria-invalid={!!errors.email} aria-describedby={errors.email ? "email-error" : undefined}
+                id="email" aria-invalid={!!errors.email} aria-describedby={errors.email ? "contact-help email-error" : "contact-help"}
                 name="email"
                 type="email"
                 maxLength={254}
                 autoComplete="email"
                 disabled={status==="submitting"}
                 value={form.email}
-                onChange={(e) => setForm({ ...form, email: e.target.value })}
+                onChange={(e) => {
+                  setForm({ ...form, email: e.target.value });
+                  setErrors({ ...errors, email: undefined });
+                }}
                 className="field"
               />
               {errors.email && <p id="email-error" role="alert" className={errorClass}>{errors.email}</p>}
@@ -189,16 +195,20 @@ function EnquiryFields({custom,subject,bag}:{custom:boolean;subject:string;bag:s
           <div className="grid gap-6 sm:grid-cols-2">
             <div>
               <label htmlFor="phone" className="label mb-2 block text-ink-soft">
-                Phone
+                Phone number (WhatsApp)
               </label>
               <input
-                id="phone" aria-invalid={!!errors.phone} aria-describedby={errors.phone ? "phone-error" : undefined}
+                id="phone" aria-invalid={!!errors.phone || (missingContact && !!errors.email)}
+                aria-describedby={errors.phone ? "contact-help phone-error" : missingContact && errors.email ? "contact-help email-error" : "contact-help"}
                 name="phone"
                 type="tel"
                 autoComplete="tel"
                 disabled={status==="submitting"}
                 value={form.phone}
-                onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                onChange={(e) => {
+                  setForm({ ...form, phone: e.target.value });
+                  setErrors({ ...errors, phone: undefined, email: missingContact ? undefined : errors.email });
+                }}
                 className="field"
               />
               {errors.phone && <p id="phone-error" role="alert" className={errorClass}>{errors.phone}</p>}
