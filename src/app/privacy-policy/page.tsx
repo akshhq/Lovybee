@@ -18,7 +18,7 @@ export default function PrivacyPolicyPage() {
         <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Privacy Policy" }]} />
 
         <div className="bezel-outer">
-          <article className="bezel-inner space-y-8 bg-[#FAF7F2] p-7 sm:p-12">
+          <article className="bezel-inner space-y-8 bg-paper p-7 sm:p-12">
             <div>
               <span className="eyebrow-pill">Draft for review</span>
               <h1 className="mt-4 text-[clamp(2.4rem,5.5vw,4rem)] leading-[0.95] tracking-[-0.03em]">

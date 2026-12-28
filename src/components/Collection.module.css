@@ -1,23 +1,23 @@
 .catalogue[data-theme="3d"], .opening[data-theme="3d"], .listing[data-theme="3d"] {
-  --base: #311714;
-  --halo: #99522a;
-  --light: #fcf2de;
-  --accent: #ffcf87;
-  --paper: #fcf5e9;
-  --tint: #efdfc9;
-  --ink: #442613;
+  --base: #481336;
+  --halo: #ab4023;
+  --light: #fff9e9;
+  --accent: var(--color-glow);
+  --paper: #fff9ed;
+  --tint: #ffd0a3;
+  --ink: #49153a;
   --strong: var(--color-bronze);
 }
 
 .catalogue[data-theme="beauty"], .opening[data-theme="beauty"], .listing[data-theme="beauty"] {
-  --base: #ffd6e4;
-  --halo: #e4ccfa;
-  --light: #4a1231;
-  --accent: #a01250;
-  --paper: #fff8f8;
-  --tint: #ffe2ef;
-  --ink: #4a1231;
-  --strong: #a01250;
+  --base: #ffc5df;
+  --halo: #d4baff;
+  --light: #3b104f;
+  --accent: #880a53;
+  --paper: #fff6fe;
+  --tint: #ffd8ef;
+  --ink: #3b104f;
+  --strong: #880a53;
 }
 
 .opening {
@@ -68,14 +68,14 @@
   border-radius: 4.8% / 4.6%;
   overflow: hidden;
   cursor: pointer;
-  box-shadow: 0 12px 26px -14px #210d0859;
+  box-shadow: 0 12px 26px -14px #43134659;
   background: white;
   transition: filter 420ms, box-shadow 450ms;
 }
 
 .card > button { filter: brightness(.8) saturate(.8); }
 .card > button:hover { filter: none; }
-.card > a { box-shadow: 0 18px 35px -16px #1607048c, 0 0 0 2px var(--accent); }
+.card > a { box-shadow: 0 18px 35px -16px #31104480, 0 0 0 2px var(--accent); }
 .card img {
   width: 100%;
   height: 100%;
@@ -188,6 +188,8 @@
   color: var(--base);
 }
 
+.opening[data-theme=beauty] .fullLink {color:white; background:var(--color-berry);}
+.opening[data-theme=beauty] .fullLink:hover {background:var(--color-plum);}
 .controls button:hover, .fullLink:hover { background: var(--light); color: var(--base); }
 .productLink:hover { color: var(--light); }
 
@@ -249,7 +251,7 @@
 .introCopy { max-width:54ch; text-wrap:balance; padding-inline:1rem; margin:.8rem auto 0; line-height:1.5; }
 .opening { background-image:var(--paper-contours),radial-gradient(ellipse at 50% 36%,var(--halo),var(--base) 74%); background-size:440px,cover; }
 .card img { background:white; }
-.card[data-offset="0"] > a { box-shadow: 0 28px 38px -21px #1f090b70; }
+.card[data-offset="0"] > a { box-shadow: 0 28px 38px -21px #390e3e72; }
 .productLink { padding:0 1.25rem; border:1px solid; border-radius:2rem; text-decoration:none; }
 .details h2 { letter-spacing:-.028em; }
 

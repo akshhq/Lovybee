@@ -53,9 +53,7 @@ export function StorefrontHome() {
   const {products:source,shelves}=useCatalog();
   const products = source.filter((p) => isProductPhoto(p.featuredImage));
   const {arrivals} = selectShelves(products,shelves);
-  const groups = orderedCategories.map(collection => ({
-    collection, categories: getActiveSubcategories(collection.slug, products),
-  })).filter(group => group.categories.length);
+  const categories = getActiveSubcategories("all",products);
 
   return (
     <div className={styles.home}>
@@ -94,25 +92,17 @@ export function StorefrontHome() {
         )}
 
 
-        {groups.length > 0 && (
+        {categories.length > 0 && (
           <section aria-labelledby="types">
             <h2 id="types">Shop by Category</h2>
-            <div className={styles.categories}>
-              {groups.map(({ collection, categories }) => (
-                <nav key={collection.slug} data-palette={collection.theme}
-                  aria-label={collection.name+" categories"} style={{ flexGrow: categories.length }}>
-                  <h3>{collection.name}</h3>
-                  <div className={styles.shortcuts}>
-                    {categories.map(({ slug, name }) => (
-                      <Link key={slug} href={collectionHref(collection.slug,slug)} data-type={slug}>
-                        <span><CategoryIcon slug={slug}/></span>
-                        {name}
-                      </Link>
-                    ))}
-                  </div>
-                </nav>
+            <nav className={styles.shortcuts} aria-labelledby="types">
+              {categories.map(({ slug, name, category }) => (
+                <Link key={slug} href={collectionHref(category, slug)} data-type={slug}>
+                  <span><CategoryIcon slug={slug}/></span>
+                  {name}
+                </Link>
               ))}
-            </div>
+            </nav>
           </section>
         )}
 

@@ -11,6 +11,7 @@ import { siteConfig } from "@/config/site";
 import { assetUrl } from "@/lib/assets";
 import { useCatalog } from "./LiveCatalog";
 import { ShoppingNav, AccountNav } from "./Shopping";
+import styles from "./Navbar.module.css";
 
 interface OverlayState {
   path: string;
@@ -58,7 +59,7 @@ export function Navbar() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        document.querySelector<HTMLButtonElement>('header button[aria-expanded="true"]')?.focus();
+        document.querySelector<HTMLButtonElement>('header [aria-expanded="true"]')?.focus();
         closeAll();
       }
     };
@@ -76,7 +77,7 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 px-2 pointer-events-none py-2 sm:py-3 sm:px-6">
-      <div className="mx-auto flex w-full max-w-[78rem] items-center justify-between gap-1 pointer-events-auto rounded-full bg-paper/95 px-1.5 py-1.5 backdrop-blur-2xl ring-1 ring-ink/8 shadow-[0_12px_36px_-14px_rgba(23,17,15,0.14)] sm:px-3.5">
+      <div className={`${styles.bar} mx-auto flex w-full max-w-[78rem] items-center justify-between gap-1 pointer-events-auto rounded-full px-1.5 py-1.5 sm:px-3.5`}>
         <Link
           id="storefront-home"
           href="/"
@@ -100,40 +101,43 @@ export function Navbar() {
         <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
           {primaryNavigation.map((item) => {
             const active = pathname === item.href || pathname?.startsWith(item.href);
-            const collection=Object.values(categoryConfigs).find(c=>c.href===item.href);
-            const children=collection?.subcategories.filter(sub=>products.some(p=>p.subcategory===sub.slug));
-            const open=expanded===item.href;
+            const collection = Object.values(categoryConfigs).find(c => c.href === item.href);
+            const children = collection?.subcategories.filter(sub => products.some(p => p.subcategory === sub.slug));
+            const dropdown = collection && children?.length ? collection.slug + "-links" : undefined;
+            const open = expanded === item.href;
             return (
-              <div key={item.href} className="relative flex items-center"
-                onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget))setExpanded("");}}>
-                <Link
-                  onClick={closeAll}
-                  href={item.href}
-                  aria-current={active ? "page" : undefined}
-                  className={`rounded-full px-2.5 py-2 text-[0.825rem] font-medium tracking-tight transition-colors motion-reduce:transition-none duration-300 ease-[var(--ease-agency)] ${
-                    active
-                      ? "bg-berry text-white shadow-sm"
-                      : "text-ink-soft hover:bg-ink/[0.055] hover:text-ink"
-                  }`}
-                >
+              <div key={item.href} className="relative"
+                onPointerEnter={event => {
+                  if (event.pointerType === "mouse" && !searchOpen) setExpanded(dropdown ? item.href : "");
+                }}
+                onPointerLeave={event => {
+                  if (event.pointerType === "mouse" && !event.currentTarget.contains(document.activeElement)) setExpanded("");
+                }}
+                onBlur={event => {
+                  if (!event.currentTarget.contains(event.relatedTarget)) setExpanded("");
+                }}>
+                <Link href={item.href} onClick={closeAll}
+                  onFocus={() => setExpanded(dropdown ? item.href : "")}
+                  onKeyDown={event => {
+                    if (!dropdown || event.key !== "ArrowDown") return;
+                    event.preventDefault();
+                    setExpanded(item.href);
+                    requestAnimationFrame(() => document.getElementById(dropdown)?.querySelector("a")?.focus());
+                  }}
+                  aria-expanded={dropdown ? open : undefined} aria-controls={dropdown}
+                  aria-current={active ? "page" : undefined} className={styles.link}>
                   {item.label}
+                  {dropdown && <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="m3 6 5 5 5-5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+                  </svg>}
                 </Link>
-                {collection && !!children?.length && <>
-                  <button type="button" aria-label={item.label+" categories"} aria-expanded={open}
-                    aria-controls={collection.slug+"-links"} className="grid size-8 cursor-pointer place-items-center rounded-full text-berry hover:bg-blush"
-                    onClick={()=>{setExpanded(open?"":item.href);setUi({path:pathname,menu:false,search:false});}}>
-                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" className={open?"rotate-180":""}>
-                      <path d="m3 6 5 5 5-5" stroke="currentColor" strokeWidth="1.6"/>
-                    </svg>
-                  </button>
-                  <ul hidden={!open} id={collection.slug+"-links"}
-                    className="absolute top-full left-0 mt-3 w-56 rounded-2xl border border-berry/15 bg-paper p-2 text-sm font-medium shadow-xl">
-                    {children.map(sub=><li key={sub.slug}>
-                      <Link className="block rounded-xl px-4 py-3 hover:bg-blush" onClick={closeAll}
-                        href={collectionHref(collection.slug,sub.slug)}>{sub.name}</Link>
+                {dropdown && collection && <div hidden={!open} id={dropdown} className={styles.flyout}>
+                  <ul>
+                    {children?.map(sub => <li key={sub.slug}>
+                      <Link onClick={closeAll} href={collectionHref(collection.slug,sub.slug)}>{sub.name}</Link>
                     </li>)}
                   </ul>
-                </>}
+                </div>}
               </div>
             );
           })}
@@ -148,8 +152,8 @@ export function Navbar() {
             aria-label={searchOpen ? "Close search" : "Open search"}
             className={`flex h-11 min-w-11 justify-center items-center gap-2 rounded-full px-2.5 sm:px-3.5 text-[0.8125rem] font-medium transition-colors motion-reduce:transition-none duration-300 ease-[var(--ease-agency)] cursor-pointer ${
               searchOpen
-                ? "bg-ink text-paper"
-                : "bg-ink/[0.05] text-ink hover:bg-ink/[0.1]"
+                ? "bg-glow text-ink"
+                : "bg-white/15 text-white hover:bg-white/25"
             }`}
           >
             {searchOpen ? (
@@ -170,7 +174,7 @@ export function Navbar() {
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
             aria-label={menuOpen ? "Close menu" : "Open menu"}
-            className="relative flex h-11 w-11 items-center justify-center rounded-full bg-ink text-paper transition-transform duration-300 ease-[var(--ease-agency)] active:scale-95 lg:hidden"
+            className="relative flex h-11 w-11 items-center justify-center rounded-full bg-glow text-ink transition-transform duration-300 ease-[var(--ease-agency)] active:scale-95 lg:hidden"
           >
             <span className="sr-only">{menuOpen ? "Close menu" : "Open menu"}</span>
             <span
@@ -243,7 +247,7 @@ export function Navbar() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.32, ease: AGENCY_EASE }}
-            className="on-dark pointer-events-auto fixed inset-0 z-30 overflow-y-auto bg-[#14110F]/92 px-5 pb-12 pt-24 backdrop-blur-3xl sm:px-8 lg:hidden"
+            className="on-dark pointer-events-auto fixed inset-0 z-30 overflow-y-auto bg-plum/98 px-5 pb-12 pt-24 backdrop-blur-3xl sm:px-8 lg:hidden"
           >
             <button type="button" className="absolute right-5 top-5 btn btn-glow" onClick={closeAll}>Close <X/></button>
             <nav aria-label="Mobile" className="mx-auto max-w-2xl">
@@ -261,7 +265,7 @@ export function Navbar() {
                         delay: 0.05 + idx * 0.05,
                         ease: AGENCY_EASE,
                       }}
-                      className="rounded-3xl bg-white/[0.04] p-4 ring-1 ring-white/10"
+                      className="rounded-3xl bg-white/10 p-4 ring-1 ring-white/20"
                     >
                       <Link
                         href={item.href}
@@ -282,7 +286,7 @@ export function Navbar() {
                               <Link
                                 href={collectionHref(cat.slug, sub.slug)}
                                 onClick={closeAll}
-                                className="inline-block rounded-full bg-white/[0.06] px-3 py-1.5 text-xs text-paper/80 transition-colors hover:bg-glow hover:text-ink"
+                                className="inline-block rounded-full bg-blush px-3 py-2 text-sm text-ink transition-colors hover:bg-glow hover:text-ink"
                               >
                                 {sub.name}
                               </Link>

@@ -1,0 +1,27 @@
+.bar {
+  color:white;
+  background:linear-gradient(108deg,#43175f,#672075 48%,#a20b5d);
+  box-shadow:0 7px 22px -9px #68106060,inset 0 1px 0 #ffffff30;
+}
+.link {
+  display:flex; align-items:center; gap:.4rem; min-height:42px; border-radius:2rem;
+  padding:0 clamp(.6rem,1vw,1rem); font-weight:650; font-size:.9rem; white-space:nowrap;
+}
+.link svg {color:var(--color-glow);}
+.link[aria-current=page] {background:white;color:var(--color-berry);}
+.link:is(:hover,:focus-visible,[aria-expanded=true]) {background:var(--color-glow);color:var(--color-ink);}
+.link[aria-current] svg,.link:hover svg,.link[aria-expanded=true] svg {color:currentColor;}
+.link[aria-expanded=true] svg {transform:rotate(180deg);}
+/* Padding keeps the pointer inside the same target on its way to the list. */
+.flyout {position:absolute;left:0;top:100%;padding-top:.75rem;width:15rem;}
+.flyout ul {
+  padding:.45rem; background:var(--color-paper); border:1px solid var(--color-line);
+  border-radius:1.25rem; box-shadow:0 14px 28px #4713572e; color:var(--color-ink);
+}
+.flyout a {display:block; padding:.8rem 1rem; border-radius:.85rem; font-size:.95rem; font-weight:650;}
+.flyout a:is(:hover,:focus-visible) {background:var(--color-blush);color:var(--color-plum);}
+@media(prefers-reduced-motion:no-preference){
+  .link,.flyout a {transition:color .18s,background-color .18s;}
+  .link svg {transition:transform .2s;}
+}
+@media(min-width:64rem) and (max-width:70rem){.link {font-size:.82rem;padding:0 .55rem;}}

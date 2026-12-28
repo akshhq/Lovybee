@@ -138,7 +138,7 @@ function EnquiryFields({custom,subject,bag}:{custom:boolean;subject:string;bag:s
 
   return (
     <div className="bezel-outer">
-      <div className="bezel-inner bg-[#FAF7F2] p-6 sm:p-10 space-y-8">
+      <div className="bezel-inner bg-paper p-6 sm:p-10 space-y-8">
         <div>
           <span className="eyebrow-pill">Enquiry</span>
           <h2 className="mt-4 font-display text-3xl text-ink">{printing?"Request a custom product":"Get in touch"}</h2>
