@@ -1,22 +1,19 @@
 @import "tailwindcss";
 
-/* Raspberry, plum and citrus, with warm and cool collection accents. */
-
+/* Porcelain and soft rose with warm bronze for Lifestyle. */
 @theme static {
-  --color-paper: #fffbff;
-  --color-paper-deep: #f2e5ff;
-  --color-ink: #29133f;
-  --color-ink-soft: #594267;
-  --color-glow: #ffda51;
-  --color-blush: #ffd0e5;
-  --color-berry: #b90055;
-  --color-plum: #401354;
-  --color-bronze: #a53410;
-  --color-lilac: #dfccff;
-  --color-violet: #6335bb;
-  --color-line: #6937933d;
-  --color-coral: #ff765b;
-  --color-orchid: #f34798;
+  --color-paper: #fffaf6;
+  --color-paper-deep: #f4eae3;
+  --color-ink: #26151e;
+  --color-ink-soft: #624b55;
+  --color-glow: #f6cf98;
+  --color-blush: #f8e4e7;
+  --color-berry: #963953;
+  --color-plum: #492537;
+  --color-bronze: #75432a;
+  --color-lilac: #eee4ec;
+  --color-violet: #70405d;
+  --color-line: #62372b26;
 
   --font-display: "Young Serif", Georgia, "Times New Roman", serif;
   --font-sans: "Hanken Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
@@ -32,7 +29,7 @@
     overflow-x: clip;
     scroll-behavior: smooth;
     scroll-padding-top: 6.5rem;
-    scrollbar-color: rgba(66, 18, 93, 0.22) var(--color-paper);
+    scrollbar-color: rgba(65, 34, 26, 0.22) var(--color-paper);
     scrollbar-width: thin;
   }
 
@@ -54,11 +51,11 @@
     background: var(--color-paper);
   }
   ::-webkit-scrollbar-thumb {
-    background: rgba(66, 18, 93, 0.22);
+    background: rgba(65, 34, 26, 0.22);
     border-radius: 9999px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: rgba(66, 18, 93, 0.4);
+    background: rgba(65, 34, 26, 0.4);
   }
 
   h1,
@@ -95,7 +92,7 @@
     inset: 0;
     pointer-events: none;
     z-index: 30;
-    opacity: 0.025;
+    opacity: 0.014;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
   }
 
@@ -127,7 +124,7 @@
   }
   .on-dark .eyebrow-pill {
     background-color: rgba(255, 255, 255, 0.09);
-    color: rgba(255, 248, 255, 0.85);
+    color: rgba(255, 250, 246, 0.85);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
   }
 
@@ -158,10 +155,10 @@
   .bezel-outer {
     border-radius: 2rem;
     padding: 0.375rem;
-    background:linear-gradient(125deg,#fc8cbf80,#b490ff75,#ffb64e65);
+    background:rgba(255, 255, 255, .65);
     box-shadow:
-      0 0 0 1px rgba(66, 18, 93, 0.07),
-      0 20px 44px -24px rgba(66, 18, 93, 0.14);
+      0 0 0 1px rgba(65, 34, 26, 0.07),
+      0 20px 44px -24px rgba(65, 34, 26, 0.14);
   }
 
   .bezel-inner {
@@ -190,10 +187,10 @@
   .bezel-outer-sm {
     border-radius: 1.5rem;
     padding: 0.3125rem;
-    background:linear-gradient(125deg,#fc8cbf80,#b490ff75,#ffb64e65);
+    background:rgba(255, 255, 255, .65);
     box-shadow:
-      0 0 0 1px rgba(66, 18, 93, 0.065),
-      0 14px 32px -18px rgba(66, 18, 93, 0.12);
+      0 0 0 1px rgba(65, 34, 26, 0.065),
+      0 14px 32px -18px rgba(65, 34, 26, 0.12);
   }
 
   .bezel-inner-sm {
@@ -228,7 +225,7 @@
     background-color: var(--btn-bg);
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.12),
-      0 10px 24px -14px rgba(66, 18, 93, 0.35);
+      0 10px 24px -14px rgba(65, 34, 26, 0.35);
     cursor: pointer;
     transition:
       background-color 0.5s var(--ease-agency),
@@ -267,14 +264,14 @@
   }
 
   .btn-line {
-    --btn-bg: rgba(255, 248, 255, 0.85);
+    --btn-bg: rgba(255, 250, 246, 0.85);
     --btn-fg: var(--color-ink);
     --btn-bg-hover: var(--color-lilac);
-    --disc-bg: rgba(66, 18, 93, 0.08);
+    --disc-bg: rgba(65, 34, 26, 0.08);
     --disc-fg: var(--color-ink);
     box-shadow:
-      0 0 0 1px rgba(66, 18, 93, 0.14),
-      0 8px 20px -14px rgba(66, 18, 93, 0.14);
+      0 0 0 1px rgba(65, 34, 26, 0.14),
+      0 8px 20px -14px rgba(65, 34, 26, 0.14);
   }
 
   .on-dark .btn-line {
@@ -289,12 +286,12 @@
   .btn-glow {
     --btn-bg: var(--color-glow);
     --btn-fg: var(--color-ink);
-    --btn-bg-hover: #ffec90;
-    --disc-bg: rgba(66, 18, 93, 0.12);
+    --btn-bg-hover: #ffe5be;
+    --disc-bg: rgba(65, 34, 26, 0.12);
     --disc-fg: var(--color-ink);
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.45),
-      0 14px 30px -14px rgba(255, 152, 29, 0.4);
+      0 14px 30px -14px rgba(210, 146, 88, 0.4);
   }
 
   .btn-blush {
@@ -305,7 +302,7 @@
     --disc-fg: #ffffff;
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.25),
-      0 14px 28px -14px rgba(198, 1, 90, 0.35);
+      0 14px 28px -14px rgba(118, 48, 67, 0.35);
   }
 
   .btn[disabled] {
@@ -332,20 +329,20 @@
   /* ───────── Thematic Rooms ───────── */
 
   .lamp-room {
-    background-color: #401550;
+    background-color: #35201a;
     background-image: radial-gradient(
       62% 56% at 74% 34%,
-      rgba(255, 152, 29, 0.18),
+      rgba(210, 146, 88, 0.18),
       transparent 72%
     );
     color: var(--color-paper);
   }
 
   .blush-room {
-    background-color: #ffc8e4;
+    background-color: #f8e4e7;
     background-image: radial-gradient(
       58% 54% at 24% 28%,
-      rgba(244, 152, 241, 0.8),
+      rgba(237, 222, 234, 0.8),
       transparent 70%
     );
     color: var(--color-ink);
@@ -363,8 +360,8 @@
     font-size: 0.97rem;
     color: var(--color-ink);
     box-shadow:
-      0 0 0 1px rgba(66, 18, 93, 0.11),
-      inset 0 1px 2px rgba(66, 18, 93, 0.04);
+      0 0 0 1px rgba(65, 34, 26, 0.11),
+      inset 0 1px 2px rgba(65, 34, 26, 0.04);
     transition:
       box-shadow 0.35s var(--ease-agency),
       background-color 0.35s var(--ease-agency);
@@ -378,7 +375,7 @@
     background-color: #ffffff;
     box-shadow:
       0 0 0 2px var(--color-berry),
-      0 8px 20px -12px rgba(198, 1, 90, 0.25);
+      0 8px 20px -12px rgba(118, 48, 67, 0.25);
   }
   .field:disabled {
     opacity: 0.55;
@@ -396,44 +393,32 @@
     }
   }
 }
-/* Tactile canvas: pale flowing print-layer contours on light backgrounds only.
-   The motif is intentionally quiet; photographs and dark rooms remain untouched. */
+/* A continuous wave on warm paper. The two edge washes fade toward the products. */
 :root {
-  --paper-contours: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360'%3E%3Cg fill='none' stroke='%23a04ea2' stroke-opacity='.10' stroke-width='.85'%3E%3Cpath d='M0 93C60 46 120 46 180 93S300 140 360 93'/%3E%3Cpath d='M0 106C60 59 120 59 180 106S300 153 360 106'/%3E%3Cpath d='M0 119C60 72 120 72 180 119S300 166 360 119'/%3E%3Cpath d='M0 277C60 230 120 230 180 277S300 324 360 277'/%3E%3Cpath d='M0 290C60 243 120 243 180 290S300 337 360 290'/%3E%3Cpath d='M0 303C60 256 120 256 180 303S300 350 360 303'/%3E%3C/g%3E%3C/svg%3E");
+  --paper-contours: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='900' viewBox='0 0 1200 900'%3E%3Cg fill='none' stroke='%23a36b54' stroke-opacity='.095' stroke-width='1.1'%3E%3Cpath d='M0 216C206 106 282 130 534 280S994 326 1200 216M0 232C206 122 298 142 534 286S994 342 1200 232M0 255C206 145 314 154 534 292S994 365 1200 255'/%3E%3Cpath d='M0 736C263 839 380 747 645 619S937 633 1200 736M0 749C263 852 394 765 645 632S937 646 1200 749M0 767C263 870 412 783 645 649S937 664 1200 767'/%3E%3C/g%3E%3C/svg%3E");
 }
 body {
-  --wave-size: 420px;
-  --canvas-top: #fff1fa;
-  --canvas-bottom: #ffe0c4;
-  --glow: #bd92ff64;
-  --bloom: #ff6bac50;
-  background-color: var(--canvas-top);
+  --sunlight: #f7e6d2;
+  --petal: #f6e3e3;
+  background-color: var(--color-paper);
   background-image: var(--paper-contours),
-    radial-gradient(ellipse 95% 78% at 91% 12%, var(--glow), transparent 65%),
-    radial-gradient(ellipse 80% 65% at 5% 54%, var(--bloom), transparent 70%),
-    linear-gradient(180deg, var(--canvas-top), var(--canvas-bottom));
-  background-size: var(--wave-size) var(--wave-size), 100% 100%, 100% 100%, 100% 100%;
-  background-repeat: repeat, no-repeat, no-repeat, no-repeat;
+    radial-gradient(ellipse 62% 32% at 0% 32%, var(--sunlight), transparent 100%),
+    radial-gradient(ellipse 55% 36% at 100% 62%, var(--petal), transparent 100%),
+    linear-gradient(175deg, var(--color-paper), #fffdf9 48%, var(--color-paper));
+  background-size: max(100%, 52rem) auto, 100% 90rem, 100% 90rem, 100% 100%;
+  background-position: center top;
+  background-repeat: repeat-y;
 }
 body:has(main [data-theme="beauty"]:is(section,article), main [data-shop="beauty"]) {
-  --canvas-top: #fff1fa;
-  --canvas-bottom: #ffc8de;
-  --glow: #ae8afe68;
-  --bloom: #ff509d4f;
+  --sunlight: #f2e8ef;
+  --petal: #f9e4e6;
 }
-@media (max-width: 640px) {
-  body { --wave-size: 350px; }
-}
-
 body:has(main [data-shop="lifestyle"], main article[data-theme="3d"]):not(:has(main [data-shop="beauty"])) {
-  --canvas-top:#fff1e1;
-  --canvas-bottom:#ffe1ba;
-  --glow:#ff7c795e;
-  --bloom:#ffbc3f66;
+  --sunlight: #f3dfca;
+  --petal: #f6e8d9;
 }
 footer.on-dark {
-  background:radial-gradient(ellipse at 98% 100%,#8a1358,transparent 62%),
-    linear-gradient(105deg,#271041,#511963);
+  background: radial-gradient(ellipse at 100% 100%, #482c30, transparent 70%), #271b1b;
 }
 html { scroll-padding-top: 6.5rem; }
 body :is(a,button,summary,input,select,textarea):focus-visible {

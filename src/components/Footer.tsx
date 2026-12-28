@@ -35,7 +35,7 @@ export function Footer() {
           <p className="mt-5 text-balance font-display text-[2rem] leading-[1.08] tracking-[-0.02em] text-paper">
             Little things. Lovely living.
           </p>
-          <p className="mt-3 max-w-sm text-[0.95rem] leading-relaxed text-[#f6dcff]">
+          <p className="mt-3 max-w-sm text-[0.95rem] leading-relaxed text-[#e6d8d0]">
             {siteConfig.brand.shortDescription}
           </p>
         </div>
@@ -45,7 +45,7 @@ export function Footer() {
             href={siteConfig.social.instagramUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-glow px-5 py-3 text-[0.95rem] font-medium text-ink transition-colors hover:bg-[#ffec90] active:scale-[0.99]"
+            className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-glow px-5 py-3 text-[0.95rem] font-medium text-ink transition-colors hover:bg-[#ffe3bb] active:scale-[0.99]"
           >
             <span>Follow {siteConfig.social.instagramHandle}</span>
             <ArrowUpRight className="h-4 w-4 shrink-0" strokeWidth={1.6} />
@@ -75,7 +75,7 @@ export function Footer() {
                     <li key={link.href}>
                       <Link
                         href={link.href}
-                        className="flex min-h-10 items-center text-[#f6dcff] transition-colors hover:text-glow"
+                        className="flex min-h-10 items-center text-[#e6d8d0] transition-colors hover:text-glow"
                       >
                         {link.label}
                       </Link>
@@ -109,7 +109,7 @@ export function Footer() {
                   <li key={link.href}>
                     <Link
                       href={link.href}
-                      className="flex min-h-10 items-center text-[#f6dcff] transition-colors hover:text-glow"
+                      className="flex min-h-10 items-center text-[#e6d8d0] transition-colors hover:text-glow"
                     >
                       {link.label}
                     </Link>
@@ -120,7 +120,7 @@ export function Footer() {
           </details>
         </div>
 
-        <nav aria-label="Quick links mobile" className="mt-4 flex flex-wrap items-center gap-x-2.5 gap-y-2 text-[0.9rem] text-[#f6dcff] [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center">
+        <nav aria-label="Quick links mobile" className="mt-4 flex flex-wrap items-center gap-x-2.5 gap-y-2 text-[0.9rem] text-[#e6d8d0] [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center">
           <Link href="/shop/" className="transition-colors hover:text-paper">
             All Pieces
           </Link>

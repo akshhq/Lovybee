@@ -11,8 +11,8 @@ The December workbook has 21 rows. The local catalogue contains 19 separate list
 
 ## Storefront experience
 
-- **Skin care & Beauty** uses the berry pink of the patch packaging with blush and lilac. The collection has 2 Acne Patches listings and 5 Korean Nails listings.
-- **Lifestyle** uses citrus yellow, coral and aubergine. The collection has 3 Lamps, 3 Gaming Accessories, 4 Idols and 2 Home Décor listings.
+- **Skin care & Beauty** uses a muted berry accent with soft blush and lilac. The collection has 2 Acne Patches listings and 5 Korean Nails listings.
+- **Lifestyle** uses warm bronze, soft amber and espresso. The collection has 3 Lamps, 3 Gaming Accessories, 4 Idols and 2 Home Décor listings.
 - Shop by Category puts all populated categories in a single responsive grid. On desktop, hover or focus a collection link to see its categories. Click the label or chevron to open the collection. Navigation, breadcrumbs, filters and shortcuts use the same category slugs. Empty categories stay hidden. Idols have their own `/lifestyle/collection/?subcategory=idols` listing. The old `?subcategory=home-decor&group=idols` link still works.
 - The full-width slider pairs lifestyle items with beauty products. Responsive WebPs, the separate wordmark and “Love your skin. Be your best” adapt to mobile, tablet and desktop. Touch, arrow keys and reduced motion are supported.
 - Shared curved collection galleries with flat reduced motion, filtered listings with linkable filters, and a photo-first product layout. The gallery sits left on desktop and above the details on phones.

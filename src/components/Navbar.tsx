@@ -77,7 +77,7 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 px-2 pointer-events-none py-2 sm:py-3 sm:px-6">
-      <div className={`${styles.bar} mx-auto flex w-full max-w-[78rem] items-center justify-between gap-1 pointer-events-auto rounded-full px-1.5 py-1.5 sm:px-3.5`}>
+      <div className="mx-auto bg-paper/95 backdrop-blur-2xl ring-1 ring-ink/8 shadow-[0_12px_36px_-14px_rgba(23,17,15,0.14)] text-ink flex w-full max-w-[78rem] items-center justify-between gap-1 pointer-events-auto rounded-full px-1.5 py-1.5 sm:px-3.5">
         <Link
           id="storefront-home"
           href="/"
@@ -152,8 +152,8 @@ export function Navbar() {
             aria-label={searchOpen ? "Close search" : "Open search"}
             className={`flex h-11 min-w-11 justify-center items-center gap-2 rounded-full px-2.5 sm:px-3.5 text-[0.8125rem] font-medium transition-colors motion-reduce:transition-none duration-300 ease-[var(--ease-agency)] cursor-pointer ${
               searchOpen
-                ? "bg-glow text-ink"
-                : "bg-white/15 text-white hover:bg-white/25"
+                ? "bg-ink text-paper"
+                : "bg-ink/[0.05] text-ink hover:bg-ink/[0.1]"
             }`}
           >
             {searchOpen ? (
@@ -174,7 +174,7 @@ export function Navbar() {
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
             aria-label={menuOpen ? "Close menu" : "Open menu"}
-            className="relative flex h-11 w-11 items-center justify-center rounded-full bg-glow text-ink transition-transform duration-300 ease-[var(--ease-agency)] active:scale-95 lg:hidden"
+            className="relative flex h-11 w-11 items-center justify-center rounded-full bg-ink text-paper transition-transform duration-300 ease-[var(--ease-agency)] active:scale-95 lg:hidden"
           >
             <span className="sr-only">{menuOpen ? "Close menu" : "Open menu"}</span>
             <span
