@@ -7,7 +7,7 @@ for (const folder of ["products", "collection", "home"]) {
   const root = join("out", "images", folder);
   if (!existsSync(root)) continue;
   for (const file of readdirSync(root, { recursive: true, withFileTypes: true })) {
-    if (folder === "home" && /^(bronze|(bloom|motorsport|peaks)(-mobile)?)\.webp$/.test(file.name)) continue;
+    if (folder === "home" && /^(bronze|(spiral|racing|pearl)(-mobile|-tablet)?)\.webp$/.test(file.name)) continue;
     if (folder === "products" && relative(root, join(file.parentPath, file.name)).split(sep).join("/") ===
         "beauty-lifestyle/acne-patches/acne-patches-invisible-box.webp") continue;
     if (file.isFile() && file.name.endsWith(".webp")) unlinkSync(join(file.parentPath, file.name));

@@ -10,8 +10,9 @@ SOURCE = ROOT / "media files/Client Listings - 2026-12-23/Prepared catalogue"
 PRIVATE = ROOT / "private/woocommerce"
 HOLDS = {"lbgnsh": "Photo identity", "lbhs1": "Eligibility"}
 PICKS = {"crshm3", "lbppph", "lbgcps5", "lbkn04"}
-CATEGORIES = {"home-decor": "Home Décor", "acne-patches": "Acne & Pimple Patches",
-              "lamps-lighting": "Lamps & Lighting", "korean-nails": "Korean Nails",
+IDOLS = {"LBSEATHNMN", "LB3DHNMN", "LBNKB", "LBKTH"}
+CATEGORIES = {"idols": "Idols", "home-decor": "Home Décor", "acne-patches": "Acne Patches",
+              "lamps-lighting": "Lamps", "korean-nails": "Korean Nails",
               "gaming-accessories": "Gaming Accessories"}
 CHOICES = {"hanuman-idols": "Weight option", "spiral-vase-lamp": "Colour", "korean-nails": "Design"}
 
@@ -72,7 +73,7 @@ def prepare():
         if not re.fullmatch("[a-z0-9-]+", key) or row["gallery"][0]["role"] != "primary":
             raise ValueError(key)
         slug = re.sub("[^a-z0-9]+", "-", name.lower()).strip("-")
-        sub = row["subcategory_slug_existing_or_proposed"]
+        sub = "idols" if sku in IDOLS else row["subcategory_slug_existing_or_proposed"]
         photos = []
         for n, image in enumerate(sorted(row["gallery"], key=lambda i: i["role"] == "information-artwork"), 1):
             src = webp(image["path"], f"{key}-{n:02}.webp")

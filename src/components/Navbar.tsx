@@ -25,6 +25,7 @@ export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
   const [ui, setUi] = useState<OverlayState>({ path: pathname, menu: false, search: false });
+  const [expanded,setExpanded]=useState("");
   const [searchValue, setSearchValue] = useState("");
   const searchInputRef = useRef<HTMLInputElement>(null);
 
@@ -35,7 +36,10 @@ export function Navbar() {
 
   const toggleMenu = () => setUi({ path: pathname, menu: !menuOpen, search: false });
   const toggleSearch = () => setUi({ path: pathname, menu: false, search: !searchOpen });
-  const closeAll = () => setUi({ path: pathname, menu: false, search: false });
+  const closeAll = () => {
+    setExpanded("");
+    setUi({ path: pathname, menu: false, search: false });
+  };
 
   useEffect(() => {
     if (searchOpen) searchInputRef.current?.focus();
@@ -96,19 +100,41 @@ export function Navbar() {
         <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
           {primaryNavigation.map((item) => {
             const active = pathname === item.href || pathname?.startsWith(item.href);
+            const collection=Object.values(categoryConfigs).find(c=>c.href===item.href);
+            const children=collection?.subcategories.filter(sub=>products.some(p=>p.subcategory===sub.slug));
+            const open=expanded===item.href;
             return (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={active ? "page" : undefined}
-                className={`rounded-full px-3.5 py-2 text-[0.825rem] font-medium tracking-tight transition-all duration-300 ease-[var(--ease-agency)] ${
-                  active
-                    ? "bg-ink text-paper shadow-sm"
-                    : "text-ink-soft hover:bg-ink/[0.055] hover:text-ink"
-                }`}
-              >
-                {item.label}
-              </Link>
+              <div key={item.href} className="relative flex items-center"
+                onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget))setExpanded("");}}>
+                <Link
+                  onClick={closeAll}
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`rounded-full px-2.5 py-2 text-[0.825rem] font-medium tracking-tight transition-colors motion-reduce:transition-none duration-300 ease-[var(--ease-agency)] ${
+                    active
+                      ? "bg-berry text-white shadow-sm"
+                      : "text-ink-soft hover:bg-ink/[0.055] hover:text-ink"
+                  }`}
+                >
+                  {item.label}
+                </Link>
+                {collection && !!children?.length && <>
+                  <button type="button" aria-label={item.label+" categories"} aria-expanded={open}
+                    aria-controls={collection.slug+"-links"} className="grid size-8 cursor-pointer place-items-center rounded-full text-berry hover:bg-blush"
+                    onClick={()=>{setExpanded(open?"":item.href);setUi({path:pathname,menu:false,search:false});}}>
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" className={open?"rotate-180":""}>
+                      <path d="m3 6 5 5 5-5" stroke="currentColor" strokeWidth="1.6"/>
+                    </svg>
+                  </button>
+                  <ul hidden={!open} id={collection.slug+"-links"}
+                    className="absolute top-full left-0 mt-3 w-56 rounded-2xl border border-berry/15 bg-paper p-2 text-sm font-medium shadow-xl">
+                    {children.map(sub=><li key={sub.slug}>
+                      <Link className="block rounded-xl px-4 py-3 hover:bg-blush" onClick={closeAll}
+                        href={collectionHref(collection.slug,sub.slug)}>{sub.name}</Link>
+                    </li>)}
+                  </ul>
+                </>}
+              </div>
             );
           })}
         </nav>
@@ -120,7 +146,7 @@ export function Navbar() {
             aria-expanded={searchOpen}
             aria-controls="site-search"
             aria-label={searchOpen ? "Close search" : "Open search"}
-            className={`flex h-11 min-w-11 justify-center items-center gap-2 rounded-full px-2.5 sm:px-3.5 text-[0.8125rem] font-medium transition-all duration-300 ease-[var(--ease-agency)] cursor-pointer ${
+            className={`flex h-11 min-w-11 justify-center items-center gap-2 rounded-full px-2.5 sm:px-3.5 text-[0.8125rem] font-medium transition-colors motion-reduce:transition-none duration-300 ease-[var(--ease-agency)] cursor-pointer ${
               searchOpen
                 ? "bg-ink text-paper"
                 : "bg-ink/[0.05] text-ink hover:bg-ink/[0.1]"
@@ -155,7 +181,7 @@ export function Navbar() {
             />
             <span
               aria-hidden="true"
-              className={`absolute h-[1.5px] w-4 bg-current transition-all duration-300 ease-[var(--ease-agency)] ${
+              className={`absolute h-[1.5px] w-4 bg-current transition-[opacity,scale] motion-reduce:transition-none duration-300 ease-[var(--ease-agency)] ${
                 menuOpen ? "opacity-0 scale-x-0" : "opacity-100 scale-x-100"
               }`}
             />

@@ -23,15 +23,21 @@ function checkProjectPage(html) {
   // Check local links at the root or an explicitly configured base path.
   for (const [tag] of html.matchAll(/<(?:a|img|source|link|script)\s[^>]*>/gi)) {
     if (tag.includes('rel="preconnect"')) continue;
-    for (const [, url] of tag.matchAll(/\s(?:href|src|srcset)="(\/[^"]*)"/gi)) {
-      const pathname = url.split(/[?#]/, 1)[0];
-      if (!pathname.startsWith(basePath + "/")) {
-        failures.add("URL outside project path");
-        continue;
-      }
-      const target = pathname.slice(basePath.length + 1);
-      if (!existsSync(join("out", target, pathname.endsWith("/") ? "index.html" : ""))) {
-        failures.add("missing internal link or asset");
+    for (const [, attribute, value] of tag.matchAll(/\s(href|src|srcset)="([^"]*)"/gi)) {
+      const urls = attribute.toLowerCase() === "srcset"
+        ? value.split(",").map(candidate => candidate.trim().split(/\s+/)[0])
+        : [value];
+      for (const url of urls) {
+        if (!url.startsWith("/")) continue;
+        const pathname = url.split(/[?#]/, 1)[0];
+        if (!pathname.startsWith(basePath + "/")) {
+          failures.add("URL outside project path");
+          continue;
+        }
+        const target = pathname.slice(basePath.length + 1);
+        if (!existsSync(join("out", target, pathname.endsWith("/") ? "index.html" : ""))) {
+          failures.add("missing internal link or asset");
+        }
       }
     }
   }

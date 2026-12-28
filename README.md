@@ -7,19 +7,28 @@ LovyBee is a custom direct-to-consumer storefront for a brand combining beauty p
 
 **Current status** — Git-connected Vercel catalogue for review. Commercial hosting and merchant approval are pending. Live purchasing, authenticated accounts, payment, fulfilment and contact delivery are disabled.
 
-The December workbook has 21 rows. The local catalogue contains 19 separate listings, 12 in Lifestyle and 7 in Skin care & Beauty. Two records are withheld. Clean photos lead the galleries. Related choices link to distinct listings until grouping is approved. Supplied prices are informational and stock remains unconfirmed. Featured Products is editorial. The three original campaign scenes are restored, including older products outside this intake. Confirm artwork and catalogue rights before commercial launch.
+The December workbook has 21 rows. The local catalogue contains 19 separate listings, 12 in Lifestyle and 7 in Skin care & Beauty. Two records are withheld. Clean photos lead the galleries. Related choices link to distinct listings until grouping is approved. Supplied prices are informational and stock remains unconfirmed. The three campaign scenes combine current catalogue photos with a new studio backdrop. Confirm artwork and catalogue rights before commercial launch.
 
 ## Storefront experience
 
-- **Skin care & Beauty:** soft blush and lilac visual direction.
-- **Lifestyle:** warm amber/bronze visual direction, including 3D creations.
-- Full-width campaign slider with separate mobile art and a centered wordmark. Touch, arrow keys and reduced motion are supported.
+- **Skin care & Beauty** uses the berry pink of the patch packaging with blush and lilac. The collection has 2 Acne Patches listings and 5 Korean Nails listings.
+- **Lifestyle** uses bronze, amber and warm cream. The collection has 3 Lamps, 3 Gaming Accessories, 4 Idols and 2 Home Décor listings.
+- Shop by Category groups animated icons under these two collections. Navigation, breadcrumbs, filters and shortcuts use the same category slugs. Empty categories stay hidden. Idols have their own `/lifestyle/collection/?subcategory=idols` listing. The old `?subcategory=home-decor&group=idols` link still works.
+- The full-width slider pairs lifestyle items with beauty products. Responsive WebPs, the separate wordmark and “Love your skin. Be your best” adapt to mobile, tablet and desktop. Touch, arrow keys and reduced motion are supported.
 - Shared curved collection galleries with flat reduced motion, filtered listings with linkable filters, and a photo-first product layout. The gallery sits left on desktop and above the details on phones.
-- Fresh Arrivals and Best Sellers depend on eligible WooCommerce IDs. Without evidence, the homepage uses Featured Products where available. Reviews stay hidden until permission, redaction and transcripts are complete.
+- The homepage and collection galleries show Curated Picks while sales rankings are unavailable. Fresh Arrivals requires a separate list of eligible WooCommerce IDs. Reviews stay hidden until permission, redaction and transcripts are complete.
 - Product discovery through search and filters, individual product galleries and variant selection.
 - Cart, wishlist and account interfaces; local development fixtures allow interaction testing without creating real orders or customer records.
 - Custom product enquiry experience and an image-only 360-degree preview approach for approved assets, without distributing original printable geometry.
 - Optimized WebP product imagery, deliberate responsive typography and layout, metadata and accessible navigation.
+
+## WooCommerce catalogue and rankings
+
+Assign each product one parent slug (`lifestyle` or `skin-care-beauty`) and one matching child slug from `src/config/categories.ts`. Products with missing or conflicting mappings are excluded. Preserve the approved SKUs and existing static product routes. The staged adapter supports dashboard products at `/product/?id=…`. New dedicated static routes and changes to the disconnected catalogue require a rebuild.
+
+The shared product shelf and Best selling sort resolve the ordered public IDs returned by `/wp-json/lovybee/v1/shelves` against the current catalogue. Each page needs at least two eligible products in its own scope for **Best Sellers**. Only ranked items appear under that heading. The editorial fallback uses featured selections and gives different categories space on the local collection pages. Editorial flags never count as sales.
+
+The optional WooCommerce job ranks parent products by verified net units over 30 days, with a minimum of two units each. It requires a production store, a trusted live-payment verifier, a working hourly schedule and confirmed refund handling. Verify those on the merchant side before connecting a production feed. The public release keeps commerce disconnected. The browser receives no order records or private credentials.
 
 ## Technology
 

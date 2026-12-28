@@ -8,9 +8,9 @@ import { ArrowRight, ChevronLeft, ChevronRight } from "./BrandIcons";
 import styles from "./HomeHero.module.css";
 
 const scenes = [
-  { name: "bloom", alt: "Botanical lamp with pink and lilac storage keychains" },
-  { name: "motorsport", alt: "Motorsport silhouette clock and a red heart keychain" },
-  { name: "peaks", alt: "Mountain lamp with a lilac butterfly keychain" },
+  { name: "spiral", alt: "Blue Spiral Vase lamp and Heart & Star acne patches" },
+  { name: "racing", alt: "M3 Motorsport wall clock and Butterfly Korean Nails" },
+  { name: "pearl", alt: "Transparent Spiral Vase lamp and Heart Design acne patches" },
 ];
 
 export function HomeHero() {
@@ -45,12 +45,14 @@ export function HomeHero() {
         if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) move(dx < 0 ? 1 : -1);
       }}
     >
-      <div className={styles.track} style={{ transform: `translateX(-${active * 100}%)` }}>
+      <div className={styles.track}>
         {scenes.map(({ name, alt }, index) => (
           <div key={name} className={styles.slide} aria-hidden={active !== index}>
             <picture>
               <source media="(max-width:700px)" srcSet={assetUrl("/images/home/"+name+"-mobile.webp")} />
-              <img src={assetUrl("/images/home/"+name+".webp")} alt={alt} draggable={false}
+              <img src={assetUrl("/images/home/"+name+".webp")}
+                srcSet={assetUrl("/images/home/"+name+"-tablet.webp")+" 1296w, "+assetUrl("/images/home/"+name+".webp")+" 2160w"}
+                sizes="100vw" width={2160} height={720} alt={alt} draggable={false}
                 fetchPriority={index === 0 ? "high" : "low"}
                 loading={index === 0 || active === index ? "eager" : "lazy"} />
             </picture>
@@ -62,6 +64,7 @@ export function HomeHero() {
           <img src={assetUrl(siteConfig.brand.logo.src)} alt={siteConfig.brand.name} draggable={false} />
           <span className="sr-only"> — Skin care &amp; Beauty and Lifestyle</span>
         </h1>
+        <p className={styles.slogan}>{siteConfig.brand.tagline}</p>
         <Link className={styles.shop} href="/shop/">Shop all products <ArrowRight /></Link>
       </div>
       <div className={styles.controls}>

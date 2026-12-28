@@ -1,5 +1,5 @@
 .card {
-  --card-accent:#613718;
+  --card-accent:var(--color-bronze);
   position:relative;
   display:flex;
   flex-direction:column;
@@ -7,13 +7,13 @@
   min-width:0;
   overflow:hidden;
   background:white;
-  border:1px solid #44261318;
+  border:1px solid color-mix(in srgb,var(--card-accent) 15%,transparent);
   border-radius:clamp(1rem,1.8vw,1.55rem);
   box-shadow:0 6px 24px -14px #44261335;
   transition:box-shadow .22s ease;
 }
-.card[data-category="skin-care-beauty"] { --card-accent:#922956; }
-.card:hover { box-shadow:0 10px 26px -14px #44261350; }
+.card[data-category="skin-care-beauty"] { --card-accent:var(--color-berry); }
+.card:hover { box-shadow:0 10px 26px -14px color-mix(in srgb,var(--card-accent) 35%,transparent); }
 .visual { position:relative; min-width:0; aspect-ratio:1; overflow:hidden; }
 .imageLink { width:100%; height:100%; display:block; }
 .visual img { display:block; width:100%; height:100%; object-fit:contain; transition:transform .4s var(--ease-agency); }

@@ -1,23 +1,23 @@
 .catalogue[data-theme="3d"], .opening[data-theme="3d"], .listing[data-theme="3d"] {
-  --base: #28180f;
-  --halo: #704226;
+  --base: #311714;
+  --halo: #99522a;
   --light: #fcf2de;
-  --accent: #efc88b;
+  --accent: #ffcf87;
   --paper: #fcf5e9;
   --tint: #efdfc9;
   --ink: #442613;
-  --strong: #70401e;
+  --strong: var(--color-bronze);
 }
 
 .catalogue[data-theme="beauty"], .opening[data-theme="beauty"], .listing[data-theme="beauty"] {
-  --base: #f8e5eb;
-  --halo: #ddcbea;
-  --light: #491b39;
-  --accent: #882652;
+  --base: #ffd6e4;
+  --halo: #e4ccfa;
+  --light: #4a1231;
+  --accent: #a01250;
   --paper: #fff8f8;
-  --tint: #f4e3ef;
-  --ink: #491b39;
-  --strong: #882652;
+  --tint: #ffe2ef;
+  --ink: #4a1231;
+  --strong: #a01250;
 }
 
 .opening {

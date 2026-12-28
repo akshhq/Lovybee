@@ -1,4 +1,4 @@
-import type { Product } from "../types/catalog";
+import type { Product, PrimaryCategorySlug } from "../types/catalog";
 
 export type Shelves = {arrivals:number[]; best:number[]};
 export const emptyShelves: Shelves = {arrivals:[],best:[]};
@@ -9,6 +9,29 @@ export function selectShelves(products:Product[], shelves:Shelves=emptyShelves) 
   const arrivals=resolve(shelves.arrivals);
   const best=resolve(shelves.best);
   return {arrivals,best:best.length>=2 ? best : []};
+}
+
+// Resolve the server order *after* scoping. Never top up a sales list with editorial picks.
+export function selectHighlights(products:Product[], shelves:Shelves, collection?:PrimaryCategorySlug) {
+  const scope=products.filter(p=>p.visible&&(!collection||p.category===collection));
+  const {best,arrivals}=selectShelves(scope,shelves);
+  if(best.length)return {ranked:true,items:best.slice(0,4)};
+  const shownArrivals=arrivals.slice(0,4);
+  const available=collection ? scope : scope.filter(p=>!shownArrivals.includes(p));
+  const picks=available.filter(p=>p.featured);
+  if(collection){
+    // Give each populated category a place in the local edit before repeating one.
+    const local=available.filter(p=>!p.wooId&&!p.featured);
+    for(const product of local){
+      if(picks.length>=4)break;
+      if(!picks.some(p=>p.subcategory===product.subcategory))picks.push(product);
+    }
+    for(const product of local){
+      if(picks.length>=4)break;
+      if(!picks.includes(product))picks.push(product);
+    }
+  }
+  return {ranked:false,items:picks.slice(0,4)};
 }
 
 // This optional endpoint contains ordered public IDs only. Never use local dates or order records.

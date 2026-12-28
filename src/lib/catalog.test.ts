@@ -143,3 +143,15 @@ for(const {query,expected} of searchCases){
     assert.deepEqual(filterProducts({query}).map(p=>p.id).sort(),[...expected].sort());
   });
 }
+
+test("the two collections expose only populated, non-overlapping categories",()=>{
+ assert.deepEqual(orderedCategories.map(c=>c.slug).sort(),["lifestyle","skin-care-beauty"]);
+ assert.deepEqual(getActiveSubcategories("lifestyle").map(c=>c.slug).sort(),["gaming-accessories","home-decor","idols","lamps-lighting"]);
+ assert.equal(filterProducts({query:"idols"}).length,4);
+ assert.equal(filterProducts({subcategory:"home-decor"}).length,2);
+ assert.equal(filterProducts({query:"skincare"}).length,2);
+ for(const c of orderedCategories)for(const sub of c.subcategories){
+   assert.equal(sub.category,c.slug);
+   assert.equal(sub.name,collectionLabels[sub.slug]);
+ }
+});

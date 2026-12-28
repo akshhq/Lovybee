@@ -86,6 +86,8 @@ export function filterProducts(params: CatalogFilterParams, items = getVisiblePr
         product.detailedDescription,
         catName,
         subName,
+        product.subcategory.replaceAll("-", " "),
+        product.subcategory==="acne-patches" ? "pimple patches skincare" : "",
         ...(product.keywords ?? []),
         ...(product.availableColours ?? []),
       ]
@@ -217,10 +219,4 @@ export function getSwatchGroups(): SwatchGroup[] {
         .filter((v) => v.swatchHex)
         .map((v) => ({ name: v.name, hex: v.swatchHex as string })),
     }));
-}
-
-// Curated subset of Home Décor. Preserve category identity and existing deep links.
-export function isDashboardIdol(product:Product) {
-  return product.subcategory==="home-decor" && !!product.sku &&
-    ["LBSEATHNMN","LB3DHNMN","LBNKB","LBKTH"].includes(product.sku);
 }

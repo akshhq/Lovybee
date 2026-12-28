@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { useSearchParams } from "next/navigation";
 import { orderedCategories, collectionLabels, resolveCategoryFilter } from "@/config/categories";
-import { filterProducts, getActiveSubcategories, isDashboardIdol } from "@/lib/catalog";
+import { filterProducts, getActiveSubcategories } from "@/lib/catalog";
 import { selectShelves } from "@/lib/shelves";
 import type { PrimaryCategorySlug, Product } from "@/types/catalog";
 import { CatalogueStatus, useCatalog } from "./LiveCatalog";
@@ -41,9 +41,11 @@ export function CatalogExplorer({lockedCategory,renderGallery}:Props) {
   const category=lockedCategory??resolveCategoryFilter(params.get("category"),params.get("subcategory"));
   const scope=source.filter(p=>category==="all"||p.category===category);
   const types=getActiveSubcategories(category,scope);
-  const selected=types.find(t=>t.slug===params.get("subcategory"))?.slug;
-  const idols=params.get("group")==="idols" && selected==="home-decor";
-  const group=scope.filter(p=>idols?isDashboardIdol(p):!selected||p.subcategory===selected);
+  // Keep links to the former Home Décor subset working.
+  const requested=params.get("subcategory");
+  const slug=requested==="home-decor"&&params.get("group")==="idols"?"idols":requested;
+  const selected=types.find(t=>t.slug===slug)?.slug;
+  const group=scope.filter(p=>!selected||p.subcategory===selected);
   const query=params.get("q")?.slice(0,120)??"";
   const stock=!!snapshot && params.get("stock")==="yes";
   const showPrices=!!snapshot||(!enabled && scope.some(p=>p.listedPrice!==undefined));
@@ -52,7 +54,7 @@ export function CatalogExplorer({lockedCategory,renderGallery}:Props) {
     return showPrices && /^\d{1,8}$/.test(raw) ? raw : "";
   }
   const min=limit("min"), max=limit("max");
-  const best=selectShelves(source,shelves).best;
+  const best=selectShelves(scope,shelves).best;
   const sort=params.get("sort");
   const order=sort==="name-asc"||sort==="name-desc"||
     (showPrices && (sort==="price-asc"||sort==="price-desc"))||
@@ -130,12 +132,10 @@ export function CatalogExplorer({lockedCategory,renderGallery}:Props) {
           return count?typeButton(c.name,count,category===c.slug,()=>change({...clearType,category:c.slug})):null;
         })}
       </FilterMenu>}
-      <FilterMenu label="Product type" active={!!selected}>
+      <FilterMenu label="Category" active={!!selected}>
         {typeButton("All",scope.length,!selected,()=>change(clearType))}
         {types.map(t=>typeButton(collectionLabels[t.slug],scope.filter(p=>p.subcategory===t.slug).length,
-          !idols && t.slug===selected,()=>change({...clearType,subcategory:t.slug})))}
-        {scope.some(isDashboardIdol)&&typeButton("Idols",scope.filter(isDashboardIdol).length,idols,
-          ()=>change({...clearType,subcategory:"home-decor",group:"idols"}))}
+          t.slug===selected,()=>change({...clearType,subcategory:t.slug})))}
       </FilterMenu>
       {snapshot && <FilterMenu label="Availability" active={stock}>
         <label><input type="checkbox" checked={stock} onChange={e=>change({stock:e.target.checked?"yes":""})}/> In stock</label>
@@ -166,7 +166,7 @@ export function CatalogExplorer({lockedCategory,renderGallery}:Props) {
     {active && <div className={styles.resultsLine}>
       {arrivals&&<span>Fresh Arrivals</span>}
       {activeCategory&&<span>{orderedCategories.find(c=>c.slug===category)?.name}</span>}
-      {selected&&<span>{idols?"Idols":collectionLabels[selected]}</span>}
+      {selected&&<span>{collectionLabels[selected]}</span>}
       {facet&&<span>{facet[0]} · {value}</span>}
       {stock&&<span>In stock</span>}
       {(min||max)&&<span>{min?"₹"+min:"₹0"}{max?" – ₹"+max:"+"}</span>}

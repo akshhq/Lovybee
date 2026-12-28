@@ -3,7 +3,7 @@ export const siteConfig = {
     name: "Lovy Bee",
     wordmark: "LovyBêe™",
     alternateNames: ["LovyBee", "LovyBêe"],
-    tagline: "Love Your Skin. Be Your Best.",
+    tagline: "Love your skin. Be your best",
     shortDescription:
       "Independent Indian brand offering Skin care & Beauty essentials and Lifestyle products, including 3D-printed lamps, desk pieces and controller stands.",
     logo: {

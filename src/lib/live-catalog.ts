@@ -40,8 +40,9 @@ function taxonomy(raw:Raw):{category:PrimaryCategorySlug;subcategory:Subcategory
   const slugs=new Set(Array.isArray(raw.categories)?raw.categories.map(t=>t.slug):[]);
   const parents=(Object.keys(categoryConfigs) as PrimaryCategorySlug[]).filter(c=>slugs.has(c));
   if(parents.length!==1)return null;
-  const category=parents[0], subs=categoryConfigs[category].subcategories.filter(s=>slugs.has(s.slug));
-  if(subs.length!==1)return null;
+  const category=parents[0];
+  const subs=Object.values(categoryConfigs).flatMap(c=>c.subcategories).filter(s=>slugs.has(s.slug));
+  if(subs.length!==1||subs[0].category!==category)return null;
   return {category,subcategory:subs[0].slug};
 }
 export function normalizeCatalogue(config:LiveConfig,parents:Raw[],variations:Raw[],featuredIds:Set<number>):CatalogSnapshot {

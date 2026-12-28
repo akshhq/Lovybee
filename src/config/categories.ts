@@ -5,6 +5,10 @@ export function collectionHref(category: PrimaryCategorySlug, type?: Subcategory
 }
 
 export const collectionLabels: Record<SubcategorySlug, string> = {
+  idols: "Idols",
+  figurines: "Figurines",
+  skincare: "Skincare",
+  fragrances: "Fragrances",
   "lamps-lighting": "Lamps",
   "gaming-accessories": "Gaming Accessories",
   "home-decor": "Home Décor",
@@ -32,7 +36,7 @@ export const categoryConfigs: Record<PrimaryCategorySlug, CategoryConfig> = {
     subcategories: [
       {
         slug: "lamps-lighting",
-        name: "Lamps & Lighting",
+        name: "Lamps",
         category: "lifestyle",
         description: "Spiral vase lamps in blue, white and transparent finishes.",
       },
@@ -43,10 +47,22 @@ export const categoryConfigs: Record<PrimaryCategorySlug, CategoryConfig> = {
         description: "Desk stands for PS5 and other PlayStation controllers.",
       },
       {
+        slug: "idols",
+        name: "Idols",
+        category: "lifestyle",
+        description: "Dashboard idols in individual designs and sizes.",
+      },
+      {
+        slug: "figurines",
+        name: "Figurines",
+        category: "lifestyle",
+        description: "Decorative figurines.",
+      },
+      {
         slug: "home-decor",
         name: "Home Décor",
         category: "lifestyle",
-        description: "Dashboard idols, a racing stand and a silhouette clock.",
+        description: "A racing desk stand and a silhouette wall clock.",
       },
       {
         slug: "functional-accessories",
@@ -79,7 +95,7 @@ export const categoryConfigs: Record<PrimaryCategorySlug, CategoryConfig> = {
     subcategories: [
       {
         slug: "acne-patches",
-        name: "Acne & Pimple Patches",
+        name: "Acne Patches",
         category: "skin-care-beauty",
         description: "Pimple patches in pink packaging.",
       },
@@ -90,8 +106,20 @@ export const categoryConfigs: Record<PrimaryCategorySlug, CategoryConfig> = {
         description: "Decorative nail designs.",
       },
       {
+        slug: "skincare",
+        name: "Skincare",
+        category: "skin-care-beauty",
+        description: "Skin care products.",
+      },
+      {
+        slug: "fragrances",
+        name: "Fragrances",
+        category: "skin-care-beauty",
+        description: "Fragrances.",
+      },
+      {
         slug: "lip-balm-eyeliner-holders",
-        name: "Lip Balm & Eyeliner Holders",
+        name: "Holders",
         category: "skin-care-beauty",
         description: "Twist-lock PETG tubes on a keychain.",
       },

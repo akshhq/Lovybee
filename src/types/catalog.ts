@@ -5,6 +5,10 @@ export type ThemeVariant = "brand" | "3d" | "beauty";
 export type SubcategorySlug =
   | "lamps-lighting"
   | "gaming-accessories"
+  | "idols"
+  | "figurines"
+  | "fragrances"
+  | "skincare"
   | "home-decor"
   | "functional-accessories"
   | "acne-patches"

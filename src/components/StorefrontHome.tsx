@@ -3,12 +3,14 @@ import {useRef,useState} from "react";
 import Link from "next/link";
 import { ArrowRight } from "@/components/BrandIcons";
 import { ProductCard } from "@/components/ProductCard";
+import { ProductShelf } from "./ProductShelf";
 import { HomeHero } from "@/components/HomeHero";
-import { collectionHref, collectionLabels, orderedCategories } from "@/config/categories";
+import { CategoryIcon } from "./CategoryIcon";
+import { getActiveSubcategories } from "@/lib/catalog";
+import { collectionHref, orderedCategories } from "@/config/categories";
 import { assetUrl } from "@/lib/assets";
 import { useCatalog, CatalogueStatus } from "./LiveCatalog";
 import { isProductPhoto } from "@/lib/productMedia";
-import { isDashboardIdol } from "@/lib/catalog";
 import { selectShelves } from "@/lib/shelves";
 import styles from "@/app/home.module.css";
 
@@ -50,21 +52,10 @@ const collectionArt = {
 export function StorefrontHome() {
   const {products:source,shelves}=useCatalog();
   const products = source.filter((p) => isProductPhoto(p.featuredImage));
-  const {arrivals,best} = selectShelves(products,shelves);
-  const picks = best.length ? best.slice(0,4) : products.filter(p=>p.featured && !arrivals.slice(0,4).includes(p)).slice(0,4);
-  const types = orderedCategories.flatMap(category => category.subcategories.flatMap(({slug: type}) => {
-    const item = products.find(p => p.subcategory === type);
-    if (!item) return [];
-    return [{
-      label: collectionLabels[type],
-      href: collectionHref(item.category, type),
-      image: item.thumbnail ?? item.featuredImage.src,
-      type,
-    }];
-  }));
-
-  const idol=products.find(isDashboardIdol);
-  if(idol)types.push({type:"home-decor",label:"Idols",href:collectionHref("lifestyle","home-decor")+"&group=idols",image:idol.thumbnail??idol.featuredImage.src});
+  const {arrivals} = selectShelves(products,shelves);
+  const groups = orderedCategories.map(collection => ({
+    collection, categories: getActiveSubcategories(collection.slug, products),
+  })).filter(group => group.categories.length);
 
   return (
     <div className={styles.home}>
@@ -88,6 +79,8 @@ export function StorefrontHome() {
           </div>
         </section>
 
+        <ProductShelf/>
+
         {arrivals.length > 0 && (
           <section aria-labelledby="arrivals">
             <div className={styles.sectionHead}>
@@ -100,27 +93,24 @@ export function StorefrontHome() {
           </section>
         )}
 
-        {picks.length > 0 && (
-          <section aria-labelledby="featured">
-            <div className={styles.sectionHead}>
-              <h2 id="featured">{best.length ? "Best Sellers" : "Featured Products"}</h2>
-              <Link href="/shop/">All Pieces <ArrowRight /></Link>
-            </div>
-            <div className={styles.picks}>
-              {picks.map((p) => <ProductCard key={p.id} product={p} />)}
-            </div>
-          </section>
-        )}
 
-        {types.length > 0 && (
+        {groups.length > 0 && (
           <section aria-labelledby="types">
-            <h2 id="types">Shop by Product Type</h2>
-            <div className={styles.types} aria-label="Product types" role="navigation">
-              {types.map(({ label, href, image, type }) => (
-                <Link key={href} href={href} data-type={type}>
-                  <img src={assetUrl(image)} alt="" loading="lazy" />
-                  {label}
-                </Link>
+            <h2 id="types">Shop by Category</h2>
+            <div className={styles.categories}>
+              {groups.map(({ collection, categories }) => (
+                <nav key={collection.slug} data-palette={collection.theme}
+                  aria-label={collection.name+" categories"} style={{ flexGrow: categories.length }}>
+                  <h3>{collection.name}</h3>
+                  <div className={styles.shortcuts}>
+                    {categories.map(({ slug, name }) => (
+                      <Link key={slug} href={collectionHref(collection.slug,slug)} data-type={slug}>
+                        <span><CategoryIcon slug={slug}/></span>
+                        {name}
+                      </Link>
+                    ))}
+                  </div>
+                </nav>
               ))}
             </div>
           </section>

@@ -1,6 +1,6 @@
 import { categoryConfigs, orderedCategories } from "@/config/categories";
 import { siteConfig } from "@/config/site";
-import { getSubcategoryName, getVisibleProducts } from "@/lib/catalog";
+import { getActiveSubcategories, getSubcategoryName, getVisibleProducts } from "@/lib/catalog";
 
 export const dynamic = "force-static";
 
@@ -34,7 +34,7 @@ export function GET() {
       `URL: ${base}${cat.href}`,
       cat.editorialDescription,
       "Subcategories:",
-      ...cat.subcategories.map((sub) => `- ${sub.name}: ${sub.description}`),
+      ...getActiveSubcategories(cat.slug,products).map((sub) => `- ${sub.name}: ${sub.description}`),
       "",
     ]),
     "## Complete Product Catalogue",

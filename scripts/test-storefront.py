@@ -296,17 +296,29 @@ def release_test(page,base,width):
         assert page.locator("#mobile-menu a[href*='keychains']").count()==0
         page.keyboard.press("Escape")
         expect(page.locator("#mobile-menu")).not_to_be_visible()
+    else:
+        for name,count in [("Lifestyle",4),("Skin care & Beauty",2)]:
+            trigger=button(name+" categories")
+            trigger.click()
+            expect(page.locator("nav[aria-label=Main] ul:visible a")).to_have_count(count)
+            page.keyboard.press("Escape")
+            expect(trigger).to_be_focused()
+    expect(page.locator("#featured")).to_have_text("Curated Picks")
+    expect(page.locator("#types")).to_have_text("Shop by Category")
+    expect(page.locator("main a[data-type] svg")).to_have_count(6)
+    expect(page.get_by_text("Love your skin. Be your best",exact=True).first).to_be_visible()
     shortcuts=page.locator('main a[href*="subcategory="]').evaluate_all("els=>els.map(e=>e.getAttribute('href'))")
     assert len(shortcuts)==6,shortcuts
     for url in shortcuts:
         go(url)
         target=parse_qs(urlsplit(url).query)["subcategory"][0]
-        count={"home-decor":6,"lamps-lighting":3,"gaming-accessories":3,"acne-patches":2,"korean-nails":5}[target]
-        if "group=idols" in url:count=4
+        count={"home-decor":2,"idols":4,"lamps-lighting":3,"gaming-accessories":3,"acne-patches":2,"korean-nails":5}[target]
         expect(page.locator("#collection-results article")).to_have_count(count)
-        button("Product type").click()
+        button("Category").click()
         button("All").click()
         expect(page.locator("#collection-results article")).to_have_count(12 if "lifestyle" in url else 7)
+    go("/lifestyle/collection/?subcategory=home-decor&group=idols")
+    expect(page.locator("#collection-results article")).to_have_count(4)
     go("/lifestyle/collection/")
     button("Colour").click()
     button("Blue").click()
@@ -346,7 +358,9 @@ def release_test(page,base,width):
     for category in ["lifestyle","skin-care-beauty"]:
         go("/"+category+"/")
         expect(page.locator("main [role=search], #catalog-search, #catalog-sort")).to_have_count(0)
-        expect(button("Product type")).to_have_count(0)
+        expect(button("Category")).to_have_count(0)
+        expect(page.locator("main article[data-category='"+category+"']")).to_have_count(4)
+        expect(page.locator("#"+category+"-picks")).to_have_text("Curated Picks")
         name=page.locator("main h2").first.inner_text()
         button("Next product").click()
         expect(page.locator("main h2").first).not_to_have_text(name)
@@ -357,7 +371,7 @@ def release_test(page,base,width):
         page.get_by_role("link",name="View Full Collection").click()
         expect(page).to_have_url(base+"/"+category+"/collection/")
         expect(page.locator("main article")).to_have_count(12 if category=="lifestyle" else 7)
-        expect(button("Product type")).to_be_visible()
+        expect(button("Category")).to_be_visible()
         expect(page.locator("#catalog-sort")).to_be_visible()
         button("Search this collection").click()
         term,n=("ps5",1) if category=="lifestyle" else ("nails",5)
@@ -452,6 +466,8 @@ def main():
             page=context.new_page()
             page.set_default_timeout(12000)
             errors=[]
+            if mode=="release":
+                page.on("console",lambda msg:errors.append(msg.text[:180]) if msg.type=="error" else None)
             page.on("requestfailed",lambda r:print(r.failure,r.url) if r.resource_type=="script" and r.failure!="net::ERR_ABORTED" else None)
             page.on("pageerror",lambda e:errors.append(str(e)))
             try:

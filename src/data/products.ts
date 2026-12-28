@@ -104,7 +104,7 @@ export const products: Product[] = [
     "name": "Hanuman Ji 3D Idol — 25 g",
     "slug": "hanuman-ji-3d-idol-25-g",
     "category": "lifestyle",
-    "subcategory": "home-decor",
+    "subcategory": "idols",
     "shortDescription": "A seated Hanuman Ji figurine for car dashboard decor.",
     "detailedDescription": "A seated Hanuman Ji figurine for car dashboard decor.",
     "featuredImage": {
@@ -218,7 +218,7 @@ export const products: Product[] = [
     "name": "Hanuman Ji 3D Idol — 50 g",
     "slug": "hanuman-ji-3d-idol-50-g",
     "category": "lifestyle",
-    "subcategory": "home-decor",
+    "subcategory": "idols",
     "shortDescription": "A seated Hanuman Ji dashboard figurine.",
     "detailedDescription": "A seated Hanuman Ji dashboard figurine.",
     "featuredImage": {
@@ -317,7 +317,7 @@ export const products: Product[] = [
     "name": "Neem Karori Baba Idol",
     "slug": "neem-karori-baba-idol",
     "category": "lifestyle",
-    "subcategory": "home-decor",
+    "subcategory": "idols",
     "shortDescription": "A gold-coloured seated Neem Karori Baba figurine listed for car dashboard decor.",
     "detailedDescription": "A gold-coloured seated Neem Karori Baba figurine listed for car dashboard decor.",
     "featuredImage": {
@@ -399,7 +399,7 @@ export const products: Product[] = [
     "name": "Khatu Shyam Ji Idol",
     "slug": "khatu-shyam-ji-idol",
     "category": "lifestyle",
-    "subcategory": "home-decor",
+    "subcategory": "idols",
     "shortDescription": "A gold-coloured Khatu Shyam Ji figurine, for dashboard decor.",
     "detailedDescription": "A gold-coloured Khatu Shyam Ji figurine, for dashboard decor.",
     "featuredImage": {

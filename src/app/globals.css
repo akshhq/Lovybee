@@ -1,20 +1,18 @@
 @import "tailwindcss";
 
-/*
-  Lovy Bee — Editorial Luxury & Tactile Layers Design System
-  Warm cream canvas (#FDFBF7), deep espresso ink (#17110F), ambient amber (#E59B28 / #FFB23E),
-  and signature berry blush (#BD2760 / #FBE8EF), framed via concentric Double-Bezel enclosures.
-*/
+/* Rose packaging, warm porcelain and bronze. */
 
 @theme {
-  --color-paper: #fdfbf7;
-  --color-paper-deep: #f4efe6;
-  --color-ink: #17110f;
-  --color-ink-soft: #5e524b;
-  --color-glow: #ffb23e;
-  --color-blush: #f7dce6;
-  --color-berry: #bd2760;
-  --color-lilac: #e4dcf7;
+  --color-paper: #fffaf6;
+  --color-paper-deep: #f9eae4;
+  --color-ink: #26151e;
+  --color-ink-soft: #624b55;
+  --color-glow: #ffba56;
+  --color-blush: #ffd6e6;
+  --color-berry: #ba1455;
+  --color-plum: #641535;
+  --color-bronze: #81401e;
+  --color-lilac: #e8daff;
 
   --font-display: "Young Serif", Georgia, "Times New Roman", serif;
   --font-sans: "Hanken Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
@@ -296,9 +294,9 @@
   }
 
   .btn-blush {
-    --btn-bg: #922956;
+    --btn-bg: var(--color-berry);
     --btn-fg: #fdfbf7;
-    --btn-bg-hover: #a62052;
+    --btn-bg-hover: var(--color-plum);
     --disc-bg: rgba(255, 255, 255, 0.18);
     --disc-fg: #fdfbf7;
     box-shadow:
@@ -399,10 +397,10 @@
 }
 body {
   --wave-size: 420px;
-  --canvas-top: #faf4eb;
-  --canvas-bottom: #ecdfce;
-  --glow: #ffb23e26;
-  --bloom: #f2b8cf30;
+  --canvas-top: #fff6f1;
+  --canvas-bottom: #f9dfda;
+  --glow: #ffb04630;
+  --bloom: #ff649934;
   background-color: var(--canvas-top);
   background-image: var(--paper-contours),
     radial-gradient(ellipse 95% 78% at 91% 12%, var(--glow), transparent 65%),
@@ -413,9 +411,9 @@ body {
 }
 body:has(main [data-theme="beauty"]:is(section,article), main [data-shop="beauty"]) {
   --canvas-top: #fff6f3;
-  --canvas-bottom: #f5dae4;
-  --glow: #c4a8ef50;
-  --bloom: #ee98b542;
+  --canvas-bottom: #ffdae9;
+  --glow: #c39af449;
+  --bloom: #ff68a44d;
 }
 @media (max-width: 640px) {
   body { --wave-size: 350px; }

@@ -98,7 +98,7 @@ test("variation SKUs are searchable independently of titles",()=>{
 });
 
 
-import {parseShelves,selectShelves} from "./shelves";
+import {parseShelves,selectShelves,selectHighlights} from "./shelves";
 test("rankings use only published catalogue IDs in server order",()=>{
  const products=normalizeCatalogue(config,[base,lamp],[blue,white],new Set()).products;
  const result=selectShelves(products,parseShelves({best:[101,201],arrivals:[900,201,101]}));
@@ -106,4 +106,26 @@ test("rankings use only published catalogue IDs in server order",()=>{
  assert.deepEqual(result.best.map(p=>p.wooId),[101,201]);
  assert.deepEqual(selectShelves(products,{best:[101,999],arrivals:[]}).best,[]);
  assert.deepEqual(parseShelves({best:[101,101],arrivals:["201"]}),{best:[],arrivals:[]});
+});
+
+test("one matching parent and category are required for WooCommerce products",()=>{
+ const read=(...slugs:string[])=>normalizeCatalogue(config,[{...base,categories:slugs.map(slug=>({slug,name:slug}))}],[],new Set()).products;
+ assert.equal(read("lifestyle","idols")[0].subcategory,"idols");
+ assert.equal(read("skin-care-beauty","fragrances")[0].category,"skin-care-beauty");
+ assert.equal(read("lifestyle","skin-care-beauty","idols").length,0);
+ assert.equal(read("lifestyle","acne-patches").length,0);
+ assert.equal(read("lifestyle","idols","skincare").length,0);
+});
+
+test("rankings are scoped before qualification and cannot mix in curated entries",()=>{
+ const products=normalizeCatalogue(config,[base,lamp],[blue,white],new Set([101])).products;
+ const beauty={...products[0],category:"skin-care-beauty" as const,subcategory:"korean-nails" as const,wooId:302,id:"woo-302"};
+ const scope=[...products,beauty];
+ const data={best:[302,201,101],arrivals:[]};
+ const lifestyle=selectHighlights(scope,data,"lifestyle");
+ assert.equal(lifestyle.ranked,true);
+ assert.deepEqual(lifestyle.items.map(p=>p.wooId),[201,101]);
+ assert.deepEqual(selectHighlights(scope,data,"skin-care-beauty"),{ranked:false,items:[beauty]});
+ assert.equal(selectHighlights(scope,{...data,best:[302,999]},undefined).ranked,false);
+ assert.deepEqual(selectHighlights(products,{best:[],arrivals:[101]}),{ranked:false,items:[]});
 });
