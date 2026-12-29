@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowUpRight, CloseIcon as X, SearchIcon as Search } from "@/components/BrandIcons";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -33,6 +33,7 @@ export function Navbar() {
   const current: OverlayState =
     ui.path === pathname ? ui : { path: pathname, menu: false, search: false };
   const menuOpen = current.menu;
+  const reduce = useReducedMotion();
   const searchOpen = current.search;
 
   const toggleMenu = () => setUi({ path: pathname, menu: !menuOpen, search: false });
@@ -126,6 +127,8 @@ export function Navbar() {
                   }}
                   aria-expanded={dropdown ? open : undefined} aria-controls={dropdown}
                   aria-current={active ? "page" : undefined} className={styles.link}>
+                  {active && <motion.span aria-hidden="true" className={styles.pill}
+                    layoutId={reduce?undefined:"current-nav-pill"} transition={{duration:.25,ease:AGENCY_EASE}} />}
                   {item.label}
                   {dropdown && <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                     <path d="m3 6 5 5 5-5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
@@ -174,7 +177,7 @@ export function Navbar() {
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
             aria-label={menuOpen ? "Close menu" : "Open menu"}
-            className="relative flex h-11 w-11 items-center justify-center rounded-full bg-ink text-paper transition-transform duration-300 ease-[var(--ease-agency)] active:scale-95 lg:hidden"
+            className={styles.menuToggle+" relative flex h-11 w-11 items-center justify-center rounded-full bg-ink text-paper transition-transform motion-reduce:transition-none duration-300 ease-[var(--ease-agency)] lg:hidden"}
           >
             <span className="sr-only">{menuOpen ? "Close menu" : "Open menu"}</span>
             <span
@@ -203,10 +206,10 @@ export function Navbar() {
         {searchOpen && (
           <motion.div
             id="site-search"
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.28, ease: AGENCY_EASE }}
+            initial={{ opacity: 0, clipPath: "inset(0% 8% 0% 86% round 2rem)" }}
+            animate={{ opacity: 1, clipPath: "inset(0% 0% 0% 0% round 2rem)" }}
+            exit={{ opacity: 0, clipPath: "inset(0% 8% 0% 86% round 2rem)" }}
+            transition={{ duration: reduce ? 0 : 0.28, ease: AGENCY_EASE }}
             className="pointer-events-auto mx-auto mt-3 max-w-[54rem]"
           >
             <div className="bezel-outer bg-paper/90 backdrop-blur-2xl">
@@ -228,7 +231,7 @@ export function Navbar() {
                   className="field border-0 shadow-none font-display text-xl sm:text-2xl focus:shadow-none"
                 />
                 <button type="submit" className="btn shrink-0 self-end sm:self-auto">
-                  <span>Find pieces</span>
+                  <span>Find products</span>
                   <span className="btn-disc" aria-hidden="true">
                     <ArrowUpRight className="h-4 w-4" strokeWidth={1.35} />
                   </span>

@@ -22,7 +22,7 @@ export function ProductShelf({ collection }: { collection?: PrimaryCategorySlug 
       <div className={styles.sectionHead}>
         <h2 id={title}>Best Sellers</h2>
         <Link href={href + (ranked ? "?sort=best" : "")}>
-          {collection ? "Browse collection" : "All Pieces"} <ArrowRight />
+          {collection ? "Browse collection" : "All Products"} <ArrowRight />
         </Link>
       </div>
       <div className={styles.picks}>

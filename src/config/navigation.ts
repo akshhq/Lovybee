@@ -6,14 +6,14 @@ export interface NavItem {
 }
 
 export const primaryNavigation: NavItem[] = [
-  { label: "All Pieces", href: "/shop/" },
+  { label: "All Products", href: "/shop/" },
   ...orderedCategories.map(cat => ({ label: cat.name, href: cat.href })),
   { label: "About", href: "/about/" },
   { label: "Contact", href: "/contact/" },
 ];
 
 export const footerPageLinks = [
-  { label: "All Pieces", href: "/shop/" },
+  { label: "All Products", href: "/shop/" },
   { label: "About", href: "/about/" },
   { label: "Contact", href: "/contact/" },
   { label: "Customisation", href: "/contact/?type=custom" },

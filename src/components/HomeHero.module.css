@@ -135,3 +135,10 @@
 @media (prefers-reduced-motion: reduce) {
   .slide, .dot::before { transition: none; }
 }
+
+.dot {position:relative;}
+.indicator {position:absolute;width:22px;height:7px;background:var(--color-berry);border-radius:1rem;}
+.dot:has(.indicator)::before {visibility:hidden;}
+@media(prefers-reduced-motion:no-preference){
+  .shop {transition:translate .24s ease-out,background-color .2s;}
+}

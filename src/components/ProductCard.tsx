@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import {useState} from "react";
+import {useRef,useState} from "react";
 import {assetUrl} from "@/lib/assets";
 import {isProductPhoto,mainPhoto} from "@/lib/productMedia";
 import {productHref} from "@/lib/catalog";
@@ -10,14 +10,34 @@ import styles from "./ProductCard.module.css";
 
 export function ProductCard({product}:{product:Product}){
   const [selected,setSelected]=useState(product.variants?.[0]?.id??"");
+  const settle=useRef<number|undefined>(undefined);
+  const last=useRef<{x:number;time:number}|null>(null);
   const variant=product.variants?.find(v=>v.id===selected);
   const chosenPhoto=variant?.imageIndex!==undefined?product.images[variant.imageIndex]:undefined;
   const photo=chosenPhoto&&isProductPhoto(chosenPhoto)?chosenPhoto:mainPhoto(product);
+  const imageSrc=photo && assetUrl(chosenPhoto ? photo.src : product.thumbnail ?? photo.src);
   const href=productHref(product,variant?.id);
   return <article className={styles.card} data-category={product.category}>
     <div className={styles.visual}>
-      {photo?<Link className={styles.imageLink} href={href} aria-label={product.name}>
-        <img src={assetUrl(chosenPhoto ? photo.src : product.thumbnail ?? photo.src)} alt={photo.alt} loading="lazy" decoding="async"/>
+      {photo && imageSrc?<Link className={styles.imageLink} href={href} aria-label={product.name}
+        onPointerMove={e=>{
+          if(e.pointerType!=="mouse" || !window.matchMedia("(prefers-reduced-motion:no-preference)").matches)return;
+          const prev=last.current;
+          last.current={x:e.clientX,time:e.timeStamp};
+          if(!prev)return;
+          const velocity=(e.clientX-prev.x)/Math.max(8,e.timeStamp-prev.time);
+          const angle=Math.max(-5,Math.min(5,velocity*3));
+          const target=e.currentTarget;
+          target.style.setProperty("--tilt",angle+"deg");
+          window.clearTimeout(settle.current);
+          settle.current=window.setTimeout(()=>target.style.removeProperty("--tilt"),110);
+        }}
+        onPointerLeave={e=>{last.current=null;e.currentTarget.style.removeProperty("--tilt");}}
+      >
+        <img key={imageSrc} src={imageSrc}
+          ref={node=>{if(node?.complete)node.dataset.ready="true";}}
+          onLoad={event=>event.currentTarget.dataset.ready="true"}
+          onError={event=>event.currentTarget.dataset.ready="true"} alt={photo.alt} loading="lazy" decoding="async"/>
       </Link>:<div className={styles.placeholder}><span>LOVY BEE</span><small>Product photography pending</small></div>}
       <CardWish slug={product.slug} option={selected}/>
     </div>

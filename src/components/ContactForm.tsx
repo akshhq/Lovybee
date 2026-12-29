@@ -272,7 +272,7 @@ function EnquiryFields({custom,subject,bag}:{custom:boolean;subject:string;bag:s
             </p>
           )}
 
-          <button type="submit" disabled={status === "submitting"} className="btn group">
+          <button type="submit" aria-busy={status === "submitting"} data-prepared={!!draft} disabled={status === "submitting"} className="btn group">
             <span>{status === "submitting" ? "Sending…" : formEnabled ? "Send message" : "Prepare message"}</span>
             <span className="btn-disc" aria-hidden="true">
               <ArrowRight className="h-4 w-4" strokeWidth={1.35} />

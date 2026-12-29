@@ -22,7 +22,7 @@ export default function NotFound() {
         </p>
         <div className="mt-9 flex flex-col gap-3 sm:flex-row">
           <Link href="/shop/" className="btn btn-glow group">
-            <span>All pieces</span>
+            <span>All Products</span>
             <span className="btn-disc" aria-hidden="true">
               <ArrowRight className="h-4 w-4" strokeWidth={1.35} />
             </span>

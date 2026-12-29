@@ -126,7 +126,7 @@ export function CatalogExplorer({lockedCategory,renderGallery}:Props) {
       showPrices={showPrices} best={!!best.length}
       onSearch={q=>change({q},true)} onSort={sort=>change({sort})}>
       {!lockedCategory && <FilterMenu label="Collection" active={activeCategory}>
-        {typeButton("All Pieces",source.length,category==="all",()=>change({...clearType,category:""}))}
+        {typeButton("All Products",source.length,category==="all",()=>change({...clearType,category:""}))}
         {orderedCategories.map(c=>{
           const count=source.filter(p=>p.category===c.slug).length;
           return count?typeButton(c.name,count,category===c.slug,()=>change({...clearType,category:c.slug})):null;

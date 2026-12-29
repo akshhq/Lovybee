@@ -426,3 +426,15 @@ body :is(a,button,summary,input,select,textarea):focus-visible {
 }
 .on-dark :is(a,button,summary):focus-visible {outline-color:var(--color-glow); box-shadow:0 0 0 3px var(--color-ink);}
 @media(max-width:640px){input,select,textarea,.field {font-size:16px;}}
+
+button[aria-busy=true],button[data-prepared=true] {position:relative;overflow:hidden;}
+button[aria-busy=true]::after,button[data-prepared=true]::after {
+  content:""; position:absolute; inset:auto 0 0; height:3px;
+  background:var(--color-glow); transform-origin:left;
+}
+@media(prefers-reduced-motion:no-preference){
+  button[aria-busy=true]::after {animation:checking 1.1s ease-in-out infinite;}
+  button[data-prepared=true]::after {animation:prepared .36s ease-out;}
+  @keyframes checking {from{transform:translateX(-40%) scaleX(.4);}to{transform:translateX(100%) scaleX(.4);}}
+  @keyframes prepared {from{transform:scaleX(0);}}
+}

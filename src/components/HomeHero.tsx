@@ -1,5 +1,6 @@
 "use client";
 
+import {motion,useReducedMotion} from "motion/react";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { siteConfig } from "@/config/site";
@@ -14,6 +15,7 @@ const scenes = [
 ];
 
 export function HomeHero() {
+  const reduce = useReducedMotion();
   const [active, setActive] = useState(0);
   const start = useRef<{ x: number; y: number } | null>(null);
   const move = (step: number) =>
@@ -65,7 +67,14 @@ export function HomeHero() {
           <span className="sr-only"> — Skin care &amp; Beauty and Lifestyle</span>
         </h1>
         <p className={styles.slogan}>{siteConfig.brand.tagline}</p>
-        <Link className={styles.shop} href="/shop/">Shop all products <ArrowRight /></Link>
+        <Link className={styles.shop} href="/shop/"
+          onPointerMove={event=>{
+            if(reduce || event.pointerType!=="mouse")return;
+            const el=event.currentTarget, rect=el.getBoundingClientRect();
+            el.style.translate=((event.clientX-rect.left-rect.width/2)*.075)+"px "+((event.clientY-rect.top-rect.height/2)*.18)+"px";
+          }}
+          onPointerLeave={event=>event.currentTarget.style.removeProperty("translate")}
+        >Shop all products <ArrowRight /></Link>
       </div>
       <div className={styles.controls}>
         <button type="button" aria-label="Previous slide" onClick={() => move(-1)}><ChevronLeft /></button>
@@ -77,7 +86,10 @@ export function HomeHero() {
             aria-label={`Show slide ${index + 1}, ${alt}`}
             aria-current={active === index}
             onClick={() => setActive(index)}
-          />
+          >
+            {active===index && <motion.span className={styles.indicator} aria-hidden="true"
+              layoutId={reduce?undefined:"campaign-indicator"} transition={{duration:.28,ease:"easeOut"}}/>}
+          </button>
         ))}
         <button type="button" aria-label="Next slide" onClick={() => move(1)}><ChevronRight /></button>
       </div>

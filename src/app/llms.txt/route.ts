@@ -34,7 +34,7 @@ export function GET() {
     "",
     "## Key Pages",
     "",
-    `- [All Pieces](${base}/shop/): Complete filterable catalogue (${products.length} listed products).`,
+    `- [All Products](${base}/shop/): Complete filterable catalogue (${products.length} listed products).`,
     `- [About Lovy Bee](${base}/about/): Brand overview and collection summary.`,
     `- [Contact & Customisation](${base}/contact/): Enquiries, Instagram link, and custom 3D printing requests.`,
     `- [Privacy Policy](${base}/privacy-policy/): Draft privacy notice.`,

@@ -166,8 +166,38 @@ export function ShoppingProvider({children}:{children:ReactNode}){
   const state=useShoppingState();
   return <Shopping.Provider value={state}>{state.ready&&(state.preview||state.store)&&<div className={styles.storeNotice} role="region" aria-label="Store environment">{state.preview?"Development store · prices and account data are illustrative · orders disabled":"Test store · no live payments"}</div>}{children}<ShoppingPanel/></Shopping.Provider>;
 }
+function ClearButton({cart,busy,onClear}:{cart:boolean;busy:boolean;onClear:()=>void}){
+  const [armed,setArmed]=useState(false);
+  const start=useRef<number|null>(null);
+  const label=cart?"Clear cart":"Clear wishlist";
+  useEffect(()=>{
+    if(!armed)return;
+    const timer=setTimeout(()=>setArmed(false),5000);
+    return ()=>clearTimeout(timer);
+  },[armed]);
+  return <button type="button" disabled={busy} className={styles.clear}
+    title="Hold and release, or select twice to confirm"
+    onPointerDown={e=>{if(e.isPrimary && e.button===0)start.current=e.timeStamp;}}
+    onPointerCancel={()=>start.current=null}
+    onPointerLeave={()=>start.current=null}
+    onBlur={()=>{start.current=null;setArmed(false);}}
+    onKeyDown={e=>{if(e.key==="Escape")setArmed(false);if(e.repeat)e.preventDefault();}}
+    onContextMenu={e=>e.preventDefault()}
+    onClick={e=>{
+      const held=e.detail>0 && start.current!==null && e.timeStamp-start.current>=750;
+      start.current=null;
+      if(held || armed){setArmed(false);onClear();}
+      else setArmed(true);
+    }}>
+    <span aria-live="polite">{armed?"Confirm "+label.toLowerCase():label}</span>
+  </button>;
+}
+
 function Icon({heart,filled=false}:{heart:boolean;filled?:boolean}){
-  return <svg width="20" height="20" viewBox="0 0 24 24" fill={filled?"currentColor":"none"} stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true">{heart?<path d="M12 21 3 12C-2 5 7 0 12 6c5-6 14-1 9 6Z"/>:<path d="M4 7h16l1 14H3L4 7Zm4 2V6a4 4 0 0 1 8 0v3"/>}</svg>;
+  return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true">{heart?<g>
+    <path d="M12 21 3 12C-2 5 7 0 12 6c5-6 14-1 9 6Z"/>
+    <path className={styles.liquid} data-filled={filled} stroke="none" fill="currentColor" d="M12 21 3 12C-2 5 7 0 12 6c5-6 14-1 9 6Z"/>
+  </g>:<path d="M4 7h16l1 14H3L4 7Zm4 2V6a4 4 0 0 1 8 0v3"/>}</svg>;
 }
 export function ShoppingNav({onOpen}:{onOpen:()=>void}){
   const {show,saved,lines,ready}=useShop();
@@ -282,8 +312,7 @@ function ShoppingBody({cart,close,full=false}:{cart:boolean;close?:()=>void;full
     {cart && !lines.length && message && <p role="status">{message}</p>}
     <div className={styles.bagTools}>
     {!full&&<Link href={cart?"/cart/":"/wishlist/"} onClick={close}>View full {cart?"cart":"wishlist"}</Link>}
-    {items.length>0 && <button className={styles.clear} type="button" disabled={busy}
-      onClick={()=>clear(cart)}>Clear {cart?"cart":"wishlist"}</button>}
+    {items.length>0 && <ClearButton key={cart?"cart":"wishlist"} cart={cart} busy={busy} onClear={()=>clear(cart)}/>}
     </div>
     {(temporary||full)&&<p className="text-sm text-ink-soft">{temporary?"Browser storage unavailable. Changes last only until you reload.":cart?preview?"Review your shopping bag and update quantities before checkout.":store?"Selections saved in this browser. WooCommerce confirms checkout pricing and stock.":enquiryOnly?"Your selections are saved in this browser.":"Online checkout is not enabled.":preview?"Saved items are available whenever you return to this browser.":"Saved in this browser only."}</p>}
     <div className={cart&&full&&items.length?styles.cartLayout:styles.shoppingBody}>{rows}{summary}</div>
@@ -381,7 +410,7 @@ export function CardPurchase({slug,option,href,hasChoices}:Pick & {href:string;h
         : <span>{!live&&!store?"Price on enquiry":mapped&&!failed?"Checking price…":"Price unavailable"}</span>}
     </div>
     {failed && <small role="status">Check product details before ordering.</small>}
-    {canBuy ? <button type="button" className={styles.cardAdd} disabled={!ready||busy||buying} onClick={buyNow}>
+    {canBuy ? <button type="button" className={styles.cardAdd} aria-busy={buying} disabled={!ready||busy||buying} onClick={buyNow}>
       <Icon heart={false}/>{buying?"Checking…":"Buy Now"}
     </button> : <Link href={href} className={styles.cardAdd}>
       <Icon heart={false}/>{hasChoices?"Choose options":"View product"}
@@ -443,7 +472,7 @@ export function ProductPurchase({slug,option,fallback,children}:{slug:string;opt
         <button className={styles.addItem} disabled={locked||qty+existing>max} onClick={()=>change(item,qty,true)}>
           <Icon heart={false}/> Add to cart
         </button>
-        <button className={styles.primary} disabled={locked||qty>max} onClick={buyNow}>{buying?"Checking…":"Buy now"}</button>
+        <button className={styles.primary} aria-busy={buying} disabled={locked||qty>max} onClick={buyNow}>{buying?"Checking…":"Buy now"}</button>
       </div>}
       {(!checkout||preview)&&fallback}
       {enquiryOnly&&<div className={styles.purchaseRow}>

@@ -42,3 +42,15 @@
   .rating { font-size:.8rem; gap:.2rem; }
 }
 @media(prefers-reduced-motion:reduce) { .card,.visual img{transition:none;} .card:hover .visual img{transform:none;} }
+
+.imageLink {background:#f5ede7;}
+@media(prefers-reduced-motion:no-preference){
+  .imageLink {transform:perspective(550px) rotateY(var(--tilt,0deg));transition:transform .18s ease-out;}
+  .imageLink:not(:has([data-ready])) {
+    background:linear-gradient(105deg,#f5ede7 35%,#fffbf7 50%,#f5ede7 65%) 100% 0/240% 100%;
+    animation:shimmer 1.4s linear 3;
+  }
+  .imageLink img[data-ready] {animation:revealPhoto .26s ease-out;}
+  @keyframes shimmer {to{background-position:-70% 0;}}
+  @keyframes revealPhoto {from{opacity:0;}}
+}

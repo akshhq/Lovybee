@@ -122,7 +122,7 @@ export function Footer() {
 
         <nav aria-label="Quick links mobile" className="mt-4 flex flex-wrap items-center gap-x-2.5 gap-y-2 text-[0.9rem] text-[#e6d8d0] [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center">
           <Link href="/shop/" className="transition-colors hover:text-paper">
-            All Pieces
+            All Products
           </Link>
           <span aria-hidden="true" className="text-white/30">·</span>
           <Link href="/account/" className="transition-colors hover:text-paper">
