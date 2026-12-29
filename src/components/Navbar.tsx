@@ -2,6 +2,7 @@
 
 import { ArrowUpRight, CloseIcon as X, SearchIcon as Search } from "@/components/BrandIcons";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { flushSync } from "react-dom";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -37,14 +38,29 @@ export function Navbar() {
   const searchOpen = current.search;
 
   const toggleMenu = () => setUi({ path: pathname, menu: !menuOpen, search: false });
-  const toggleSearch = () => setUi({ path: pathname, menu: false, search: !searchOpen });
+  const toggleSearch = () => {
+    setExpanded("");
+    flushSync(() => setUi({ path: pathname, menu: false, search: !searchOpen }));
+    if (!searchOpen) searchInputRef.current?.focus({preventScroll:true});
+  };
   const closeAll = () => {
     setExpanded("");
     setUi({ path: pathname, menu: false, search: false });
   };
 
   useEffect(() => {
-    if (searchOpen) searchInputRef.current?.focus();
+    if (!searchOpen) return;
+    function dismiss(event:Event) {
+      if (event.target instanceof Element && !event.target.closest('#site-search, [aria-controls="site-search"]')) {
+        setUi(previous => ({...previous,search:false}));
+      }
+    }
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("focusin", dismiss);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("focusin", dismiss);
+    };
   }, [searchOpen]);
 
   useEffect(() => {
@@ -60,7 +76,7 @@ export function Navbar() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        document.querySelector<HTMLButtonElement>('header [aria-expanded="true"]')?.focus();
+        document.querySelector<HTMLButtonElement>('header [aria-expanded="true"]')?.focus({preventScroll:true});
         closeAll();
       }
     };
@@ -73,7 +89,15 @@ export function Navbar() {
     e.preventDefault();
     const q = searchValue.trim();
     closeAll();
-    router.push(q ? `/shop/?q=${encodeURIComponent(q)}` : "/shop/");
+    const search = q ? "?q=" + encodeURIComponent(q) : "";
+    if (pathname === "/shop/" || pathname === "/shop") {
+      // Use the same synchronous notification as the catalogue's inline filters.
+      window.history.pushState(null, "", window.location.pathname + search);
+      window.dispatchEvent(new Event("catalogue-change"));
+      window.scrollTo({top:0,behavior:reduce?"instant":"smooth"});
+    } else {
+      router.push("/shop/" + search);
+    }
   };
 
   return (
@@ -128,7 +152,7 @@ export function Navbar() {
                   aria-expanded={dropdown ? open : undefined} aria-controls={dropdown}
                   aria-current={active ? "page" : undefined} className={styles.link}>
                   {active && <motion.span aria-hidden="true" className={styles.pill}
-                    layoutId={reduce?undefined:"current-nav-pill"} transition={{duration:.25,ease:AGENCY_EASE}} />}
+                    layoutId={reduce?undefined:"current-nav-pill"} transition={{duration:.37,ease:AGENCY_EASE}} />}
                   {item.label}
                   {dropdown && <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                     <path d="m3 6 5 5 5-5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
@@ -206,17 +230,17 @@ export function Navbar() {
         {searchOpen && (
           <motion.div
             id="site-search"
-            initial={{ opacity: 0, clipPath: "inset(0% 8% 0% 86% round 2rem)" }}
-            animate={{ opacity: 1, clipPath: "inset(0% 0% 0% 0% round 2rem)" }}
-            exit={{ opacity: 0, clipPath: "inset(0% 8% 0% 86% round 2rem)" }}
-            transition={{ duration: reduce ? 0 : 0.28, ease: AGENCY_EASE }}
-            className="pointer-events-auto mx-auto mt-3 max-w-[54rem]"
+            initial={{ opacity: 0, y: -10, scale: .92 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -10, scale: .92 }}
+            transition={{ duration: reduce ? 0 : 0.35, ease: AGENCY_EASE }}
+            className={styles.searchPanel}
           >
-            <div className="bezel-outer bg-paper/90 backdrop-blur-2xl">
+            <div className="rounded-full bg-paper p-1.5 shadow-xl ring-1 ring-ink/10">
               <form
                 onSubmit={handleSearchSubmit}
                 role="search"
-                className="bezel-inner flex flex-col gap-3 p-3 sm:flex-row sm:items-center"
+                className="flex items-center gap-1"
               >
                 <label className="sr-only" htmlFor="nav-search-input">
                   Search the catalogue
@@ -227,11 +251,11 @@ export function Navbar() {
                   type="search"
                   value={searchValue}
                   onChange={(e) => setSearchValue(e.target.value)}
-                  placeholder="Search lamps, PS5 stands, patches, Korean nails…"
-                  className="field border-0 shadow-none font-display text-xl sm:text-2xl focus:shadow-none"
+                  placeholder="Search products…"
+                  className="min-w-0 flex-1 rounded-full px-4 py-3 text-base"
                 />
-                <button type="submit" className="btn shrink-0 self-end sm:self-auto">
-                  <span>Find products</span>
+                <button type="submit" className="btn shrink-0 max-sm:pl-2">
+                  <span className="max-sm:sr-only">Find products</span>
                   <span className="btn-disc" aria-hidden="true">
                     <ArrowUpRight className="h-4 w-4" strokeWidth={1.35} />
                   </span>
@@ -246,10 +270,10 @@ export function Navbar() {
         {menuOpen && (
           <motion.div
             id="mobile-menu"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.32, ease: AGENCY_EASE }}
+            initial={{ opacity: 0, clipPath: "circle(0% at 93% 36px)" }}
+            animate={{ opacity: 1, clipPath: "circle(150% at 93% 36px)" }}
+            exit={{ opacity: 0, clipPath: "circle(0% at 93% 36px)" }}
+            transition={{ duration: reduce ? 0 : .4, ease: AGENCY_EASE }}
             className="on-dark pointer-events-auto fixed inset-0 z-30 overflow-y-auto bg-plum/98 px-5 pb-12 pt-24 backdrop-blur-3xl sm:px-8 lg:hidden"
           >
             <button type="button" className="absolute right-5 top-5 btn btn-glow" onClick={closeAll}>Close <X/></button>
@@ -264,8 +288,8 @@ export function Navbar() {
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: 12 }}
                       transition={{
-                        duration: 0.5,
-                        delay: 0.05 + idx * 0.05,
+                        duration: reduce ? 0 : 0.42,
+                        delay: reduce ? 0 : 0.05 + idx * 0.05,
                         ease: AGENCY_EASE,
                       }}
                       className="rounded-3xl bg-white/10 p-4 ring-1 ring-white/20"
@@ -305,7 +329,7 @@ export function Navbar() {
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.35, ease: AGENCY_EASE }}
+                transition={{ duration: reduce ? 0 : 0.42, delay: reduce ? 0 : 0.25, ease: AGENCY_EASE }}
                 className="mt-8"
               >
                 <a

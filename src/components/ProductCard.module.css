@@ -45,12 +45,13 @@
 
 .imageLink {background:#f5ede7;}
 @media(prefers-reduced-motion:no-preference){
-  .imageLink {transform:perspective(550px) rotateY(var(--tilt,0deg));transition:transform .18s ease-out;}
+  .imageLink {transform:perspective(480px) rotateY(var(--tilt,0deg));transition:transform .18s ease-out,scale .18s ease-out;}
+  .imageLink:active {scale:.965;transition-duration:.09s;}
   .imageLink:not(:has([data-ready])) {
-    background:linear-gradient(105deg,#f5ede7 35%,#fffbf7 50%,#f5ede7 65%) 100% 0/240% 100%;
+    background:linear-gradient(105deg,#f0e2da 30%,#fffdfa 50%,#f0e2da 70%) 100% 0/240% 100%;
     animation:shimmer 1.4s linear 3;
   }
-  .imageLink img[data-ready] {animation:revealPhoto .26s ease-out;}
+  .imageLink img[data-ready] {animation:revealPhoto .4s ease-out;}
   @keyframes shimmer {to{background-position:-70% 0;}}
-  @keyframes revealPhoto {from{opacity:0;}}
+  @keyframes revealPhoto {from{opacity:0;scale:.965;}}
 }

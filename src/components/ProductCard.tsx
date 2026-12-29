@@ -20,17 +20,25 @@ export function ProductCard({product}:{product:Product}){
   return <article className={styles.card} data-category={product.category}>
     <div className={styles.visual}>
       {photo && imageSrc?<Link className={styles.imageLink} href={href} aria-label={product.name}
+        onPointerDown={e=>{
+          if(e.pointerType==="mouse")return;
+          const rect=e.currentTarget.getBoundingClientRect();
+          e.currentTarget.style.setProperty("--tilt",e.clientX<rect.left+rect.width/2?"-6deg":"6deg");
+          last.current={x:e.clientX,time:e.timeStamp};
+        }}
+        onPointerUp={e=>{if(e.pointerType!=="mouse")e.currentTarget.style.removeProperty("--tilt");}}
+        onPointerCancel={e=>{last.current=null;e.currentTarget.style.removeProperty("--tilt");}}
         onPointerMove={e=>{
-          if(e.pointerType!=="mouse" || !window.matchMedia("(prefers-reduced-motion:no-preference)").matches)return;
+          if(!window.matchMedia("(prefers-reduced-motion:no-preference)").matches)return;
           const prev=last.current;
           last.current={x:e.clientX,time:e.timeStamp};
           if(!prev)return;
           const velocity=(e.clientX-prev.x)/Math.max(8,e.timeStamp-prev.time);
-          const angle=Math.max(-5,Math.min(5,velocity*3));
+          const angle=Math.max(-8,Math.min(8,velocity*5));
           const target=e.currentTarget;
           target.style.setProperty("--tilt",angle+"deg");
           window.clearTimeout(settle.current);
-          settle.current=window.setTimeout(()=>target.style.removeProperty("--tilt"),110);
+          settle.current=window.setTimeout(()=>target.style.removeProperty("--tilt"),180);
         }}
         onPointerLeave={e=>{last.current=null;e.currentTarget.style.removeProperty("--tilt");}}
       >

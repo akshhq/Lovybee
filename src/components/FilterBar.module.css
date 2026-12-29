@@ -56,22 +56,38 @@
   color:var(--strong); appearance:none; cursor:pointer; font-weight:700; font-size:1rem;
 }
 .count { color:var(--color-ink-soft); font-weight:600; font-size:.94rem; font-variant-numeric:tabular-nums; }
-.search { gap:0; border-radius:2rem; }
-.search button { width:44px; display:grid; place-items:center; border-radius:50%; color:var(--strong); }
-.search button {background:var(--tint);} .search button:hover { background:var(--strong); color:white; }
-.search svg { height:21px; width:21px; }
-.search input { min-width:0; width:11.5rem; min-height:44px; padding-inline:.2rem .85rem; background:transparent; font-size:1rem; border-radius:1.5rem; }
-.search input::-webkit-search-cancel-button { appearance:none; }
-.bar .search input:focus-visible { outline:none; box-shadow:none; }
-.search:has(input:focus-visible) { outline:2px solid var(--strong); outline-offset:1px; }
-.bar[data-expanded=true] .search { background:var(--paper); box-shadow:inset 0 0 0 1px var(--color-line); }
-@media(prefers-reduced-motion:no-preference) {
-  .bar[data-expanded=true] .search { animation:reveal .3s var(--ease-agency); }
-  @keyframes reveal { from { opacity:0; clip-path:inset(0 calc(100% - 44px) 0 0 round 22px); } to { opacity:1; clip-path:inset(0); } }
+.search {gap:0;flex-direction:row-reverse;}
+.search button {
+  flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;
+  color:var(--strong);background:var(--tint);-webkit-tap-highlight-color:transparent;
 }
-@container (max-width: 76rem) {
-  .bar[data-expanded=true] .search { order:4; width:100%; margin-top:.4rem; }
-  .search input { flex:1; }
+.search button[aria-expanded=true] {background:var(--strong);color:white;}
+@media(hover:hover){.search button:hover {background:var(--strong);color:white;}}
+.search svg {height:21px;width:21px;}
+.searchField[inert] {visibility:hidden;}
+.searchField {width:0;min-width:0;opacity:0;overflow:hidden;border-radius:2rem;}
+.searchField input {
+  display:block;width:100%;min-width:0;height:44px;padding:0 1rem;
+  background:var(--paper);border:1px solid var(--color-line);border-radius:2rem;
+  font-size:1rem;appearance:none;
+}
+.searchField input::-webkit-search-cancel-button {appearance:none;}
+.bar .searchField input:focus-visible {
+  outline:none;border-color:var(--strong);box-shadow:inset 0 0 0 1px var(--strong);
+}
+.bar[data-expanded=true] .searchField {width:12rem;opacity:1;margin-right:.5rem;}
+@container (max-width:76rem){
+  /* The toggle stays in its original slot while the field unfolds below the controls. */
+  .search {display:contents;}
+  .bar .searchField {order:4;flex-basis:100%;height:0;}
+  .bar[data-expanded=true] .searchField {height:44px;margin:.55rem 0 0;width:100%;}
+}
+@media(prefers-reduced-motion:no-preference){
+  .searchField {transition:width .34s var(--ease-agency),height .34s var(--ease-agency),margin .34s var(--ease-agency),opacity .23s ease,visibility 0s;}
+  .searchField[inert] {transition-delay:0s,0s,0s,0s,.34s;}
+  .search button {transition:background-color .23s,color .23s;}
+  .search button[aria-expanded=true] svg {animation:turn .3s var(--ease-agency);}
+  @keyframes turn {from{transform:rotate(-50deg) scale(.68);opacity:.45;}}
 }
 @container (max-width: 63rem) {
   .filters { flex:1 1 calc(100% - 5rem); gap:0 1.25rem; }

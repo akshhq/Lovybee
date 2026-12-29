@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { CloseIcon, SearchIcon } from "./BrandIcons";
 import styles from "./FilterBar.module.css";
 
@@ -66,12 +67,14 @@ export function FilterBar({children,query,order,count,arrivals,showPrices,best,o
         aria-label={open?"Clear and close search":"Search this collection"}
         onClick={()=>{
           if(open)return close();
-          setExpanded(true);
-          requestAnimationFrame(()=>input.current?.focus({preventScroll:true}));
+          flushSync(()=>setExpanded(true));
+          input.current?.focus({preventScroll:true});
         }}>{open?<CloseIcon/>:<SearchIcon/>}</button>
-      <input ref={input} type="search" id="catalog-search" aria-label="Search products"
-        hidden={!open} value={query} placeholder="Name, type or SKU" maxLength={120}
-        onChange={e=>onSearch(e.target.value)}/>
+      <div className={styles.searchField} inert={!open}>
+        <input ref={input} type="search" id="catalog-search" aria-label="Search products"
+          value={query} placeholder="Name, type or SKU" maxLength={120}
+          onChange={e=>onSearch(e.target.value)}/>
+      </div>
     </div>
     <label className={styles.sort}>
       <span className={styles.label}>Sort by:</span>

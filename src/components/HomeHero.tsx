@@ -68,10 +68,17 @@ export function HomeHero() {
         </h1>
         <p className={styles.slogan}>{siteConfig.brand.tagline}</p>
         <Link className={styles.shop} href="/shop/"
+          onPointerDown={event=>{
+            if(reduce || event.pointerType==="mouse")return;
+            const el=event.currentTarget,rect=el.getBoundingClientRect();
+            el.style.translate=((event.clientX-rect.left-rect.width/2)*.09)+"px 3px";
+          }}
+          onPointerUp={event=>event.currentTarget.style.removeProperty("translate")}
+          onPointerCancel={event=>event.currentTarget.style.removeProperty("translate")}
           onPointerMove={event=>{
             if(reduce || event.pointerType!=="mouse")return;
             const el=event.currentTarget, rect=el.getBoundingClientRect();
-            el.style.translate=((event.clientX-rect.left-rect.width/2)*.075)+"px "+((event.clientY-rect.top-rect.height/2)*.18)+"px";
+            el.style.translate=((event.clientX-rect.left-rect.width/2)*.11)+"px "+((event.clientY-rect.top-rect.height/2)*.26)+"px";
           }}
           onPointerLeave={event=>event.currentTarget.style.removeProperty("translate")}
         >Shop all products <ArrowRight /></Link>
@@ -88,7 +95,7 @@ export function HomeHero() {
             onClick={() => setActive(index)}
           >
             {active===index && <motion.span className={styles.indicator} aria-hidden="true"
-              layoutId={reduce?undefined:"campaign-indicator"} transition={{duration:.28,ease:"easeOut"}}/>}
+              layoutId={reduce?undefined:"campaign-indicator"} transition={{duration:.38,ease:"easeOut"}}/>}
           </button>
         ))}
         <button type="button" aria-label="Next slide" onClick={() => move(1)}><ChevronRight /></button>

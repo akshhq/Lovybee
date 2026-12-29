@@ -287,14 +287,16 @@
 .liquid[data-filled=true] {clip-path:inset(0);}
 @media(prefers-reduced-motion:no-preference){
   .clear:active::before {
-    content:""; position:absolute; bottom:4px; left:0; right:0; height:3px;
+    content:""; position:absolute; bottom:2px; left:0; right:0; height:5px;border-radius:5px;
     background:var(--color-berry); transform-origin:left; animation:hold .75s linear;
   }
   @keyframes hold {from{transform:scaleX(0);}}
-  .nav:active svg,.save:active svg,.cardWish:active svg {transform:scale(1.14,.8);}
+  .nav:active svg,.save:active svg,.cardWish:active svg {transform:scale(1.19,.73);}
   .nav svg,.save svg,.cardWish svg {transition:transform .24s cubic-bezier(.2,1.8,.4,1);}
   .liquid {transition:clip-path .28s;}
-  .liquid[data-filled=true] {animation:fillHeart .46s ease-out;}
+  .liquid[data-filled=true] {animation:fillHeart .58s ease-out;}
+  .cardWish[aria-pressed=true] svg,.save[aria-pressed=true] svg {animation:pulseHeart .52s ease-out;}
+  @keyframes pulseHeart {25%{scale:.84;}60%{scale:1.23;}85%{scale:.97;}}
   @keyframes fillHeart {
     from {clip-path:polygon(0 100%,30% 100%,65% 100%,100% 100%,100% 100%,0 100%);}
     42% {clip-path:polygon(0 55%,30% 37%,65% 56%,100% 44%,100% 100%,0 100%);}

@@ -26,10 +26,24 @@
 .pill {position:absolute;inset:0;z-index:-1;border-radius:inherit;background:#ba1455;}
 .link:has(.pill) {background:transparent;}
 @media(prefers-reduced-motion:no-preference){
-  .flyout:not([hidden]) {transform-origin:50% top; animation:openMenu .21s var(--ease-agency);}
-  @keyframes openMenu { from {opacity:0;transform:translateY(-6px) scale(.92);} }
+  .flyout:not([hidden]) {transform-origin:50% top; animation:openMenu .31s var(--ease-agency);}
+  @keyframes openMenu { from {opacity:0;transform:translateY(-9px) scale(.86);} }
 }
 
 @media(prefers-reduced-motion:no-preference){
-  .menuToggle[aria-controls="mobile-menu"]:active {transform:scale(1.08,.82);}
+  .menuToggle[aria-controls="mobile-menu"]:active {transform:scale(1.13,.76);}
+}
+
+.searchPanel {
+  position:absolute; top:100%; right:max(1.5rem,calc((100% - 78rem)/2));
+  width:min(36rem,100% - 3rem); transform-origin:70% top; pointer-events:auto;
+}
+@media(max-width:639px) {
+  .searchPanel {right:.5rem;width:calc(100% - 1rem);transform-origin:calc(100% - 12rem) top;}
+  .searchPanel button {padding:.45rem;min-height:44px;}
+}
+
+.searchPanel input:focus-visible {
+  outline:none;
+  box-shadow:inset 0 0 0 2px var(--color-berry);
 }

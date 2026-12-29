@@ -179,7 +179,7 @@ function ClearButton({cart,busy,onClear}:{cart:boolean;busy:boolean;onClear:()=>
     title="Hold and release, or select twice to confirm"
     onPointerDown={e=>{if(e.isPrimary && e.button===0)start.current=e.timeStamp;}}
     onPointerCancel={()=>start.current=null}
-    onPointerLeave={()=>start.current=null}
+    onPointerLeave={e=>{if(e.pointerType==="mouse" || e.buttons)start.current=null;}}
     onBlur={()=>{start.current=null;setArmed(false);}}
     onKeyDown={e=>{if(e.key==="Escape")setArmed(false);if(e.repeat)e.preventDefault();}}
     onContextMenu={e=>e.preventDefault()}
