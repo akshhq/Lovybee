@@ -19,6 +19,7 @@ export const footerPageLinks = [
   { label: "Customisation", href: "/contact/?type=custom" },
   { label: "My account", href: "/account/" },
   { label: "Privacy Policy", href: "/privacy-policy/" },
+  { label: "Shipping & returns", href: "/shipping-returns/" },
   { label: "Terms of Use", href: "/terms/" },
 ];
 

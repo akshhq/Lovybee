@@ -88,7 +88,8 @@ test("ambiguous SKU case and malformed replies cannot enable checkout",()=>{
  const duplicate=normalizeCatalogue(config,[base,{...base,id:105,sku:base.sku.toLowerCase()}],[],new Set());
  assert.equal(Object.keys(duplicate.shop.mapping).length,0);
  const hidden=normalizeCatalogue(config,[{...lamp,is_in_stock:false}],[blue,white],new Set());
- assert.deepEqual(Object.keys(hidden.offers),[]);
+ assert.equal(hidden.offers["woo-201|202"].available,false);
+ assert.ok(Object.values(hidden.offers).every(offer=>!offer.available));
  const signed=normalizeCatalogue(config,[{...base,images:[{src:base.images[0].src+"?key=secret"}]}],[],new Set());
  assert.equal(signed.products.length,0);
 });
@@ -128,4 +129,28 @@ test("rankings are scoped before qualification and cannot mix in curated entries
  assert.deepEqual(selectHighlights(scope,data,"skin-care-beauty"),{ranked:false,items:[beauty]});
  assert.equal(selectHighlights(scope,{...data,best:[302,999]},undefined).ranked,false);
  assert.deepEqual(selectHighlights(products,{best:[],arrivals:[101]}),{ranked:false,items:[]});
+});
+
+test("production is read-only and exact-origin only",()=>{
+ assert.equal(liveConfig("production-read","https://store.lovybee.com")?.checkout,false);
+ assert.equal(liveConfig("production-read","https://store.lovybee.com.invalid"),null);
+ assert.equal(liveConfig("production-checkout","https://store.lovybee.com"),null);
+});
+test("malformed, oversized, empty, repeated and aborted reads fail closed",async()=>{
+ for(const body of ["null","[]","{}",JSON.stringify([base,base])," ".repeat(4194305)]){
+   await assert.rejects(loadCatalogue(config,new AbortController().signal,async()=>new Response(body)));
+ }
+ await assert.rejects(loadCatalogue(config,AbortSignal.abort(),async(_,init)=>{
+    init!.signal!.throwIfAborted();return Response.json([base]);
+ }));
+ assert.throws(()=>normalizeCatalogue(config,[lamp],[blue,blue],new Set()));
+});
+test("second page is read and a repeated boundary item is rejected",async()=>{
+ const first=Array.from({length:50},(_,i)=>({...base,id:i+1,sku:"SKU"+i,slug:"item-"+i}));
+ const pages=(last:typeof base):typeof fetch=>async url=>{
+   const query=new URL(String(url)).searchParams;
+   return Response.json(query.has("featured")?[]:query.get("page")==="1"?first:[last]);
+ };
+ assert.equal((await loadCatalogue(config,new AbortController().signal,pages(base))).products.length,51);
+ await assert.rejects(loadCatalogue(config,new AbortController().signal,pages(first[49])));
 });

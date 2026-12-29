@@ -1,5 +1,4 @@
 "use client";
-import { Suspense } from "react";
 import { categoryConfigs, collectionHref, collectionLabels } from "@/config/categories";
 import { productHref } from "@/lib/catalog";
 import { CatalogExplorer } from "./CatalogExplorer";
@@ -17,7 +16,6 @@ export function CollectionStorefront({ categorySlug }: { categorySlug: PrimaryCa
       <section className={styles.opening} data-theme={category.theme}>
         <h1>{category.name}</h1>
         <p className={styles.introCopy}>{category.shortDescription}</p>
-        <Suspense fallback={<p role="status">Loading collection…</p>}>
           <CatalogExplorer lockedCategory={categorySlug} renderGallery={(products,params,defaultOrder)=>{
             const items=products.map(p=>{
               const photo=mainPhoto(p);
@@ -35,7 +33,6 @@ export function CollectionStorefront({ categorySlug }: { categorySlug: PrimaryCa
             const href=collectionHref(categorySlug)+(params?"?"+params:"");
             return <CollectionGallery key={params} items={items} collectionHref={href}/>;
           }}/>
-        </Suspense>
       </section>
       <div className={home.content}><ProductShelf collection={categorySlug}/></div>
     </>

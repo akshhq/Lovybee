@@ -9,21 +9,15 @@ All SEO variables are read at **build time** (Next.js static export `output: "ex
 | Variable | Default | Purpose |
 |---|---|---|
 | `NEXT_PUBLIC_SITE_URL` | `https://lovybee.com` | Canonical origin used for `<link rel="canonical">`, Open Graph URLs, JSON-LD `@id` references, `sitemap.xml`, `robots.txt`, `llms.txt`, and `llms-full.txt`. No trailing slash. |
-| `NEXT_PUBLIC_ALLOW_INDEXING` | `"1"` on `build:release` (unless explicitly set), `"0"` on `build:local` and `build:staging` | Controls `<meta name="robots">` (`index, follow` vs `noindex, nofollow`) and `robots.txt` (`Allow: /` vs `Disallow: /`). |
+| `LB_INDEX_APPROVED` | Off | Only `yes` on an approved production build enables indexing. |
 | `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` | `""` | Optional Google Search Console HTML verification meta token (`<meta name="google-site-verification">`). Rendered only when set. |
 | `NEXT_PUBLIC_BING_SITE_VERIFICATION` | `""` | Optional Bing Webmaster Tools token (`<meta name="msvalidate.01">`). Rendered only when set. |
 | `NEXT_PUBLIC_BASE_PATH` | `""` | Optional subpath prefix (for example `/Lovybee`). Checked by `scripts/verify-static.mjs` and `scripts/seo-audit.mjs`. |
-| `NEXT_PUBLIC_CONTACT_FORM_ENDPOINT` | `""` | Optional static-safe enquiry form endpoint (unrelated to indexing, kept clean in CI). |
+| `LB_STAGING_CONTACT`, `LB_PRODUCTION_CONTACT` | Off | See [allowlisted endpoints](READINESS.md). |
 
 ## 2. Build Modes & Indexing Safety
 
-Defined in `scripts/build-mode.mjs`:
-
-- `npm run build:release` — Sets `NEXT_PUBLIC_ALLOW_INDEXING=1` (unless overridden in the environment) and runs `scripts/verify-static.mjs`. Exports `index, follow` on public pages, `noindex, nofollow` on transactional/utility pages, and full crawler access rules in `robots.txt`.
-- `npm run build:staging` — Forces `NEXT_PUBLIC_ALLOW_INDEXING=0`. Exports `noindex, nofollow` across all pages and `Disallow: /` in `robots.txt`.
-- `npm run build:local` — Forces `NEXT_PUBLIC_ALLOW_INDEXING=0` for safe local previews.
-
-> **Important:** `robots.txt` is not an access control mechanism. Sensitive or non-public routes should remain protected at the hosting layer and carry `noindex, nofollow` headers/meta tags.
+Local, release and staging builds always disable indexing. The production build defaults to noindex as well. Only the reviewed production origin, snapshot and explicit approval described in [READINESS.md](READINESS.md) can enable public indexing. The source catalogue for sitemap, product pages, metadata, JSON-LD and discovery files is one validated snapshot. Woo offers require live verification. Never use a review artifact for search submission.
 
 ## 3. URL & Canonical Architecture
 

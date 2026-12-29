@@ -4,6 +4,7 @@ import { parseOffer, variationSignature, type Mapping, type Offer, type ProductR
 
 export type LiveConfig={origin:string;checkout:boolean};
 export function liveConfig(mode?:string,origin?:string):LiveConfig|null {
+  if(mode==="production-read"&&origin==="https://store.lovybee.com")return {origin,checkout:false};
   if(!origin||!["staging-read","staging-checkout"].includes(mode??""))return null;
   try { const u=new URL(origin);
     if(u.origin!==origin||u.protocol!=="https:"||u.username||u.password||u.port||!/^(staging|test)\.[a-z0-9.-]+\.[a-z]{2,}$/.test(u.hostname))return null;
@@ -46,13 +47,16 @@ function taxonomy(raw:Raw):{category:PrimaryCategorySlug;subcategory:Subcategory
   return {category,subcategory:subs[0].slug};
 }
 export function normalizeCatalogue(config:LiveConfig,parents:Raw[],variations:Raw[],featuredIds:Set<number>):CatalogSnapshot {
+  const allIds=new Set<number>();
+  for(const record of [...parents,...variations]){
+    if(!validId(record?.id)||allIds.has(record.id))throw Error("Duplicate or invalid product");
+    allIds.add(record.id);
+  }
   const products:Product[]=[],lookup:Record<string,Product>=Object.create(null),mapping:Record<string,Mapping>=Object.create(null),offers:Record<string,Offer>=Object.create(null);
   const shop:WooSettings={origin:config.origin,mapping,products:lookup};
-  const ids=new Set<number>(),skuCounts=new Map<string,number>();
+  const skuCounts=new Map<string,number>();
   for(const r of [...parents,...variations])if(validSku(r?.sku))skuCounts.set(r.sku.toLowerCase(),(skuCounts.get(r.sku.toLowerCase())??0)+1);
   for(const r of parents){
-    if(!r||!validId(r.id)||ids.has(r.id))throw Error("Duplicate or invalid product");
-    ids.add(r.id);
     if(r.is_password_protected!==false||!validSlug(r.slug)||!["simple","variable"].includes(r.type)||r.parent!==0)continue;
     const group=taxonomy(r),name=plain(r.name,160),images=imageList(r,config.origin);
     if(!group||!name||!images.length)continue;
@@ -87,8 +91,9 @@ export function normalizeCatalogue(config:LiveConfig,parents:Raw[],variations:Ra
         if(variantPhotos.length){imageIndex=images.findIndex(i=>i.src===variantPhotos[0].src);if(imageIndex===-1){imageIndex=images.length;images.push(variantPhotos[0]);}}
         variants.push({id:option,name:label,imageIndex});
         parent.keywords?.push(label,...(validSku(child.sku)?[child.sku]:[]));
-        if(r.is_purchasable===false||r.is_in_stock===false||r.is_on_backorder===true)continue;
         insert(child,option,signature);
+        const offer=offers[slug+"|"+option];
+        if(offer&&(r.is_purchasable!==true||r.is_in_stock!==true||r.is_on_backorder===true))offer.available=false;
       }
       if(!variants.length){delete lookup[slug];continue;}
       parent.variants=variants;
@@ -104,7 +109,18 @@ async function list(config:LiveConfig,params:Record<string,string>,signal:AbortS
     const qs=new URLSearchParams({...params,per_page:String(limit),page:String(page)});
     const response=await fetcher(config.origin+"/wp-json/wc/store/v1/products?"+qs,{method:"GET",headers:{Accept:"application/json"},credentials:"omit",redirect:"error",referrerPolicy:"no-referrer",cache:"no-store",signal});
     if(!response.ok)throw Error("Catalogue unavailable");
-    const body:unknown=await response.json();
+    const limitBytes=4*1024*1024;
+    if(!response.body||Number(response.headers.get("content-length"))>limitBytes)throw Error("Invalid catalogue size");
+    const reader=response.body.getReader(),decoder=new TextDecoder();
+    let size=0,text="";
+    for(;;){
+      const {done,value}=await reader.read();
+      if(done)break;
+      size+=value.length;
+      if(size>limitBytes){await reader.cancel();throw Error("Invalid catalogue size");}
+      text+=decoder.decode(value,{stream:true});
+    }
+    const body:unknown=JSON.parse(text+decoder.decode());
     if(!Array.isArray(body)||body.length>limit)throw Error("Invalid catalogue response");
     for(const item of body){if(!item||!validId(item.id)||seen.has(item.id))throw Error("Invalid catalogue page");seen.add(item.id);out.push(item as Raw);}
     if(body.length<limit)return out;
@@ -118,5 +134,7 @@ export async function loadCatalogue(config:LiveConfig,signal:AbortSignal,fetcher
   const ids=parents.filter(p=>p.type==="variable"&&validId(p.id)&&p.is_password_protected===false).map(p=>p.id);
   const variations:Raw[]=[];
   for(let i=0;i<ids.length;i+=25)variations.push(...await list(config,{type:"variation",parent:ids.slice(i,i+25).join(",")},signal,fetcher));
-  return normalizeCatalogue(config,parents,variations,new Set(featured.map(p=>p.id)));
+  const result=normalizeCatalogue(config,parents,variations,new Set(featured.map(p=>p.id)));
+  if(!result.products.length)throw Error("No valid products in response");
+  return result;
 }

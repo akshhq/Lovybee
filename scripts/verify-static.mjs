@@ -2,7 +2,8 @@
 import { existsSync, lstatSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-if(process.env.NEXT_PUBLIC_LOVYBEE_LOCAL_SAMPLE==="1" || process.env.NEXT_PUBLIC_WOO_MODE || process.env.NEXT_PUBLIC_WOO_TEST_ORIGIN || process.env.NEXT_PUBLIC_WOO_TEST_MAP || process.env.NEXT_PUBLIC_WOO_CATALOG_MODE || process.env.NEXT_PUBLIC_WOO_CATALOG_ORIGIN) throw Error("Refusing local/test commerce export");
+if(process.env.NEXT_PUBLIC_LOVYBEE_LOCAL_SAMPLE==="1" || process.env.NEXT_PUBLIC_WOO_MODE || process.env.NEXT_PUBLIC_WOO_TEST_ORIGIN || process.env.NEXT_PUBLIC_WOO_TEST_MAP || ((process.env.NEXT_PUBLIC_WOO_CATALOG_MODE || process.env.NEXT_PUBLIC_WOO_CATALOG_ORIGIN) &&
+  !(process.env.NEXT_PUBLIC_WOO_CATALOG_MODE==="production-read" && process.env.NEXT_PUBLIC_WOO_CATALOG_ORIGIN==="https://store.lovybee.com"))) throw Error("Refusing local/test commerce export");
 const names = new Set();
 const failures = new Set();
 const basePath = (process.env.NEXT_PUBLIC_BASE_PATH ?? "").replace(/\/+$/, "");
@@ -16,7 +17,7 @@ const patterns = {
   credential: /(?:ck|cs)_[a-f0-9]{40}|-----BEGIN [A-Z ]*PRIVATE KEY-----|(?:shp(?:at|ca|pa|ss)|rzp_(?:live|test))_[a-z\d]{8,}|AKIA[A-Z0-9]{16}|gh[pousr]_[a-zA-Z0-9]{20,}|(?:admin[_-]?token|api[_-]?secret|webhook[_-]?secret|client[_-]?secret|smtp[_-]?password|ship(?:rocket|kia)[_-]?token)["'\\\s]*[:=]|Bearer [a-z0-9_.-]{16,}/i,
   customer: /[a-z0-9._+-]+@[a-z0-9.-]+\.[a-z]{2,}|(?:shippingAddress|billingAddress|customerEmail|customerPhone|orderStatusUrl)["'\\\s]*:/i,
   private: /(?:https?:\/\/(?:localhost|127\.0\.0\.1|10\.\d+\.|192\.168\.|admin\.shopify\.com|api\.razorpay\.com|apiv2\.shiprocket\.in)|[a-z]:\\+Clg\\+|file:\/\/\/(?!\$\{encodeURIComponent\()|\/\.env\b|\.git\/|sourceMappingURL=|gid:\/\/shopify\/Cart\/)/i,
-  fixture: /staging\.example\.test|TEST-WHITE|TEST-BLUE|Sample Customer|DEMO-LB-|12 Sample Street|Sign in with demo account|checkout\.invalid|isolated-fixture|fixture-spiral|turntable-test|test-only\/|gid:\/\/shopify\/ProductVariant\/\d+|[a-z0-9-]+\.myshopify\.com/i,
+  fixture: /type=bag|enquiry bag|add to enquiry|review your enquiry|staging\.example\.test|TEST-WHITE|TEST-BLUE|Sample Customer|DEMO-LB-|12 Sample Street|Sign in with demo account|checkout\.invalid|isolated-fixture|fixture-spiral|turntable-test|test-only\/|gid:\/\/shopify\/ProductVariant\/\d+|[a-z0-9-]+\.myshopify\.com/i,
 };
 
 function checkProjectPage(html) {
@@ -71,7 +72,17 @@ function visit(path) {
   // Compressed bitstreams contain random short matches. Scan printable
   // runs in binary assets and all bytes of HTML, payloads and scripts.
   const raw = data.toString("latin1");
-  if (path.endsWith(".html")) checkProjectPage(raw);
+  if (path.endsWith(".html")) {
+    checkProjectPage(raw);
+    if (process.env.LB_INDEX_APPROVED!=="1" && !/name="robots" content="noindex/i.test(raw))
+      failures.add("missing default noindex");
+    const main=raw.match(/<main\b[\s\S]*?<\/main>/)?.[0]??"";
+    if(["shop/index.html","lifestyle/collection/index.html","skin-care-beauty/collection/index.html"].includes(path)
+       && (!main.includes("<article")||!main.includes('href="'+basePath+'/products/')))
+      failures.add("catalogue missing from initial HTML");
+    if(/^products\/[^/]+\/index\.html$/.test(path)&&(!main.includes("<h1")||!main.includes("<img")))
+      failures.add("product missing from initial HTML");
+  }
   if (path.endsWith(".webp")) {
     let offset = 12;
     while (offset + 8 <= data.length) {
@@ -97,7 +108,7 @@ if (basePath) {
     failures.add("project HTTPS URL or sitemap");
   }
 }
-for (const path of ["index.html", "_next/static", "images/catalogue", "products/spiral-vase-3d-lamp-blue/index.html", "sitemap.xml"]) {
+for (const path of ["index.html", "_next/static", "images/catalogue", "products", "sitemap.xml"]) {
   if (!existsSync(join("out", path))) failures.add("missing required output");
 }
 if (failures.size) throw Error("Review export for " + [...failures].join(", "));

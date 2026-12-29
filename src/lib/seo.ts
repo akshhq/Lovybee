@@ -421,7 +421,7 @@ export function buildProductJsonLd(product: Product) {
     brand: { "@id": ORG_ID },
     url,
     mainEntityOfPage: { "@id": pageId(canonicalPath) },
-    ...(product.sku ? { sku: product.sku, mpn: product.sku } : {}),
+    ...(product.sku ? { sku: product.sku } : {}),
     ...(colorSpec ? { color: colorSpec.value } : product.availableColours?.length ? { color: product.availableColours.join(", ") } : {}),
     ...(materialSpec ? { material: materialSpec.value } : {}),
     image: schemaImages,

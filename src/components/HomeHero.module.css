@@ -124,12 +124,12 @@
 
 @media (max-width: 700px) {
   .hero { aspect-ratio: 960/1024; }
-  .brand { inset:0 0 54%; }
+  .brand { inset:clamp(0px, 14vw - 45px, 26px) 0 54%; }
   .mark { width: 49%; }
   .slogan {font-size:clamp(.87rem,3.95vw,1.3rem);margin-top:.4vw;}
   .shop { min-height:40px; margin-top:2.7vw; }
   .controls button:not(.dot) { background:#fffaf6d9; }
-  .controls { padding-bottom: 0; gap: 2px; }
+  .controls { padding-bottom: clamp(2px, 2vw - 4px, 8px); gap: 2px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

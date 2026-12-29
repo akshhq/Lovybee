@@ -1,3 +1,5 @@
+> Historical reference. Use [current readiness gates](READINESS.md) and the [README](../README.md) for current behaviour, configuration and acceptance. Hosting and provider activation are deferred.
+
 # Lovy Bee — SEO, AEO, GEO, LLMO & AIO Implementation Plan
 
 Tracked execution checklist across all 16 phases. Only confirmed, factual product and brand information is used throughout.

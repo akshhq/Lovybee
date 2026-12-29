@@ -17,7 +17,7 @@ const EXPECT_NOINDEX_PATHS = new Set([
   "/product/",
 ]);
 const ERROR_ROUTES = new Set(["/404.html", "/404/", "/_not-found/"]);
-const SKIP_SITEMAP_CHECK_ALLOW_NOINDEX = process.env.NEXT_PUBLIC_ALLOW_INDEXING === "0";
+const SKIP_SITEMAP_CHECK_ALLOW_NOINDEX = process.env.NEXT_PUBLIC_ALLOW_INDEXING !== "1";
 
 if (!existsSync(OUT_DIR)) {
   console.error(`Missing "${OUT_DIR}/" directory. Run a production build first.`);

@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { CatalogExplorer } from "@/components/CatalogExplorer";
 import { JsonLd } from "@/components/JsonLd";
@@ -38,9 +37,7 @@ export default function ShopAllPage() {
         </p>
       </header>
 
-      <Suspense fallback={<div className="h-96 animate-pulse rounded-[2rem] bg-paper-deep" />}>
         <CatalogExplorer />
-      </Suspense>
 
       <JsonLd
         data={buildCollectionJsonLd({

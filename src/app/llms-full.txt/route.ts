@@ -49,7 +49,7 @@ export function GET() {
         `- URL: ${base}/products/${p.slug}/`,
         `- Collection: ${cat} > ${sub}`,
         ...(p.sku ? [`- SKU: ${p.sku}`] : []),
-        `- Listed Price: ${typeof p.listedPrice === "number" ? `INR ${p.listedPrice} (stock unconfirmed on static catalogue)` : "Price on enquiry"}`,
+        `- Listed Price: ${typeof p.listedPrice === "number" ? `INR ${p.listedPrice} (stock unconfirmed on static catalogue)` : p.wooId ? "Check current store price" : "Price on enquiry"}`,
         `- Summary: ${p.detailedDescription}`,
         ...(specs.length ? ["- Specifications:", ...specs] : []),
         ...(features.length ? ["- Features:", ...features] : []),

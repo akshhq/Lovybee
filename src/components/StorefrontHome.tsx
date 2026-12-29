@@ -77,7 +77,7 @@ export function StorefrontHome() {
           </div>
         </section>
 
-        <ProductShelf/>
+
 
         {arrivals.length > 0 && (
           <section aria-labelledby="arrivals">
@@ -91,6 +91,8 @@ export function StorefrontHome() {
           </section>
         )}
 
+
+        <ProductShelf/>
 
         {categories.length > 0 && (
           <section aria-labelledby="types">

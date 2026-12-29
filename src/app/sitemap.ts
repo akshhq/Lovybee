@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { collectionHref, orderedCategories } from "@/config/categories";
 import { siteConfig } from "@/config/site";
 import { getVisibleProducts } from "@/lib/catalog";
-import { live } from "@/lib/live-catalog";
+
 import { isProductPhoto } from "@/lib/productMedia";
 import { absoluteAssetUrl } from "@/lib/seo";
 
@@ -15,7 +15,7 @@ function getLatestDate(dates: (string | undefined)[]): string | undefined {
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = siteConfig.siteUrl;
-  const products = live ? [] : getVisibleProducts();
+  const products = getVisibleProducts();
   const latestUpdate = getLatestDate(products.map((p) => p.lastUpdated));
 
   const staticRoutes: MetadataRoute.Sitemap = [
@@ -24,6 +24,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/about/`, lastModified: latestUpdate, changeFrequency: "monthly", priority: 0.6 },
     { url: `${baseUrl}/contact/`, lastModified: latestUpdate, changeFrequency: "monthly", priority: 0.6 },
     { url: `${baseUrl}/privacy-policy/`, changeFrequency: "yearly", priority: 0.3 },
+    { url: `${baseUrl}/shipping-returns/`, changeFrequency: "yearly", priority: 0.3 },
     { url: `${baseUrl}/terms/`, changeFrequency: "yearly", priority: 0.3 },
   ];
 

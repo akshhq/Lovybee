@@ -14,7 +14,7 @@ const mapping={
  [keyFor(white)]:{id:103,parentId:100,sku:"SPIRAL-WHITE"},
 };
 const config=testStore("test-checkout-link",origin,JSON.stringify(mapping),fixtures)!;
-const parent={id:100,slug:product.slug,type:"variable",is_password_protected:false,variations:[{id:102,attributes:[{name:"Colour",value:"Blue"}]},{id:103,attributes:[{name:"Colour",value:"White"}]}]};
+const parent={id:100,is_purchasable:true,is_in_stock:true,slug:product.slug,type:"variable",is_password_protected:false,variations:[{id:102,attributes:[{name:"Colour",value:"Blue"}]},{id:103,attributes:[{name:"Colour",value:"White"}]}]};
 const variant=(id:number,sku:string)=>({
  id,sku,parent:100,type:"variation",is_password_protected:false,is_purchasable:true,is_in_stock:true,
  low_stock_remaining:5,prices:{price:"40000",currency_code:"INR",currency_minor_unit:2},

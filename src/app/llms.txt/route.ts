@@ -45,7 +45,7 @@ export function GET() {
     ...products.map((p) => {
       const cat = categoryConfigs[p.category].name;
       const sub = getSubcategoryName(p.subcategory);
-      const price = typeof p.listedPrice === "number" ? ` · Listed ₹${p.listedPrice}` : " · Price on enquiry";
+      const price = typeof p.listedPrice === "number" ? ` · Listed ₹${p.listedPrice}` : p.wooId ? " · Check current store price" : " · Price on enquiry";
       const sku = p.sku ? ` · SKU ${p.sku}` : "";
       return `- [${p.name}](${base}/products/${p.slug}/): ${cat} / ${sub}${price}${sku} — ${p.shortDescription}`;
     }),

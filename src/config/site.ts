@@ -16,7 +16,7 @@ export const siteConfig = {
   locale: "en_IN",
   country: "IN",
   currency: "INR",
-  allowIndexing: process.env.NEXT_PUBLIC_ALLOW_INDEXING === "1",
+  allowIndexing: process.env.LOVYBEE_INDEXING === "1",
   verification: {
     google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || "",
     bing: process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION || "",
@@ -38,7 +38,7 @@ export const siteConfig = {
     phone: "", // Optional: e.g. "+91 ..."
     whatsappNumber: "", // Optional: digits with country code, e.g. "9198XXXXXXXX"
     whatsappMessage: "Hi Lovy Bee! I have a question about one of your products.",
-    formEndpoint: process.env.NEXT_PUBLIC_CONTACT_FORM_ENDPOINT || "",
+    formEndpoint: process.env.LOVYBEE_CONTACT || "",
     locationLabel: "India",
   },
   copyrightYear: 2026,

@@ -20,7 +20,7 @@ export function ProductShelf({ collection }: { collection?: PrimaryCategorySlug 
   return (
     <section aria-labelledby={title}>
       <div className={styles.sectionHead}>
-        <h2 id={title}>Best Sellers</h2>
+        <h2 id={title}>{ranked?"Best Sellers":"Curated Picks"}</h2>
         <Link href={href + (ranked ? "?sort=best" : "")}>
           {collection ? "Browse collection" : "All Products"} <ArrowRight />
         </Link>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { Suspense, useEffect, useSyncExternalStore } from "react";
 import { useSearchParams } from "next/navigation";
 import { orderedCategories, collectionLabels, resolveCategoryFilter } from "@/config/categories";
 import { filterProducts, getActiveSubcategories } from "@/lib/catalog";
@@ -31,9 +31,14 @@ function subscribe(listener:()=>void){
 }
 const getSearch=()=>window.location.search;
 
-export function CatalogExplorer({lockedCategory,renderGallery}:Props) {
+function RouteSync(){
   const route=useSearchParams();
-  const search=useSyncExternalStore(subscribe,getSearch,()=>route.toString());
+  useEffect(()=>{window.dispatchEvent(new Event("catalogue-change"));},[route]);
+  return null;
+}
+
+export function CatalogExplorer({lockedCategory,renderGallery}:Props) {
+  const search=useSyncExternalStore(subscribe,getSearch,()=>"");
   const params=new URLSearchParams(search);
   const {products,snapshot,shelves,enabled,status}=useCatalog();
   const arrivals=params.get("shelf")==="arrivals";
@@ -111,7 +116,7 @@ export function CatalogExplorer({lockedCategory,renderGallery}:Props) {
 
   const clearType={subcategory:"",attribute:"",value:"",group:""};
   const clear=()=>change({...clearType,category:"",min:"",max:"",stock:"",q:"",sort:"",shelf:""});
-  const ready=!enabled||status==="ready";
+  const ready=!enabled||status==="ready"||products.length>0;
   const typeButton=(label:string,count:number,active:boolean,select:()=>void)=>
     <button key={label} type="button" aria-pressed={active} aria-controls="collection-results" onClick={select}>
       {label}<span aria-hidden="true">{count}</span>
@@ -173,8 +178,9 @@ export function CatalogExplorer({lockedCategory,renderGallery}:Props) {
       <button type="button" onClick={clear}>Reset filters</button>
     </div>}
     <div id="collection-results" className="min-w-0">
+      <Suspense fallback={null}><RouteSync/></Suspense>
       <CatalogueStatus/>
-      {ready && (!results.length?<p className="py-8">{!source.length?"No products are available here yet.":"No matching products. Try a different search or filter."}</p>:
+      {ready && (!results.length?<p className="py-8">{!source.length?(arrivals?"No recent arrivals are confirmed. Reset filters to see all products.":"No products are available here yet."):"No matching products. Try a different search or filter."}</p>:
         renderGallery ? renderGallery(results,searchString,order==="featured"&&!arrivals):
         <div className={styles.grid}>{results.map(product=><ProductCard key={product.id} product={product}/>)}</div>)}
     </div>

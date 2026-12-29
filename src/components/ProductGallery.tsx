@@ -128,7 +128,7 @@ export function ProductGallery({
             {...gestures}
           >
             <img
-              src={assetUrl(frames[frame])}
+              src={assetUrl(frames[frame])} fetchPriority="high"
               alt={`${productName}, angle ${frame + 1} of ${count}`}
               draggable={false}
               onError={() => { setFrame(null); setFailed(true); }}

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/JsonLd";
 import { LiveProduct } from "@/components/LiveProduct";
-import { live } from "@/lib/live-catalog";
+
 import {
   getProductBySlug,
   getRelatedProducts,
@@ -31,10 +31,10 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const product = getProductBySlug(slug);
-  if (live || !product) {
+  if (!product) {
     return buildPageMetadata({
-      title: live ? "Product" : "Product Not Found",
-      description: live ? "Explore the current LovyBee collection." : "The requested Lovy Bee product could not be found.",
+      title: "Product Not Found",
+      description: "The requested Lovy Bee product could not be found.",
       path: `/products/${slug}/`,
     });
   }
@@ -67,8 +67,8 @@ export default async function ProductDetailPage({
 
   return (
     <>
-      <LiveProduct oldSlug={slug} originalSku={product.sku} original={live?undefined:product} related={live?[]:related} frames={getFrameRegistry()}/>
-      {!live && <JsonLd data={productJsonLd} />}
+      <LiveProduct oldSlug={slug} originalSku={product.sku} original={product} related={related} frames={getFrameRegistry()}/>
+      {<JsonLd data={productJsonLd} />}
     </>
   );
 }

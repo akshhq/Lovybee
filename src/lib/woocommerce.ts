@@ -40,7 +40,7 @@ export function testStore(mode: string|undefined, origin: string|undefined, json
     return {origin,mapping,products};
   } catch {return null;}
 }
-export const store = testStore(process.env.NEXT_PUBLIC_WOO_MODE,process.env.NEXT_PUBLIC_WOO_TEST_ORIGIN,process.env.NEXT_PUBLIC_WOO_TEST_MAP);
+
 export function money(m:Money) {
   if(!Number.isSafeInteger(m.paise)||m.paise<0)throw Error("Invalid price");
   return new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR"}).format(m.paise/100);
@@ -92,7 +92,7 @@ export async function readOffer(shop:WooSettings,p:Pick):Promise<Offer|undefined
   const m=shop.mapping[keyFor(p)];if(!m)return undefined;
   if(p.option){
     const parent=await get<ProductResponse>(shop,"products/"+m.parentId);
-    if(parent.is_purchasable===false||parent.is_in_stock===false||parent.is_on_backorder===true||parent.id!==m.parentId||parent.slug!==(shop.products?.[p.slug]?.wooSlug??p.slug)||parent.type!=="variable"||parent.is_password_protected!==false)throw Error("Parent mismatch");
+    if(parent.is_purchasable!==true||parent.is_in_stock!==true||parent.is_on_backorder===true||parent.id!==m.parentId||parent.slug!==(shop.products?.[p.slug]?.wooSlug??p.slug)||parent.type!=="variable"||parent.is_password_protected!==false)throw Error("Parent mismatch");
     const chosen=(shop.products?.[p.slug]??getProductBySlug(p.slug))?.variants?.find(v=>v.id===p.option);
     const match=parent.variations?.find(v=>v.id===m.id);
     if(!chosen||!match||(m.attributes ? variationSignature(match.attributes)!==m.attributes : !match.attributes?.some(a=>typeof a.value==="string"&&a.value.trim().toLowerCase()===chosen.name.trim().toLowerCase())))throw Error("Variation option mismatch");

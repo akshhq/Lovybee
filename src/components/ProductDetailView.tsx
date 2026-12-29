@@ -10,7 +10,7 @@ import { galleryImages, isProductPhoto } from "@/lib/productMedia";
 import type { Product } from "@/types/catalog";
 import { ArrowRight } from "./BrandIcons";
 import { Breadcrumbs } from "./Breadcrumbs";
-import { MarketplaceButtons } from "./MarketplaceButtons";
+
 import { ProductGallery } from "./ProductGallery";
 import { ProductGrid } from "./ProductGrid";
 import styles from "./ProductDetail.module.css";
@@ -43,13 +43,6 @@ export function ProductDetailView({ product, relatedProducts, frames }: ProductD
   const images = galleryImages(product);
   const photos = images.filter(isProductPhoto);
   const specs = product.specifications?.filter((spec) => spec.label !== "Colours" || !product.variants?.length);
-  const fallback = (
-    <MarketplaceButtons
-      productName={product.name}
-      amazonUrl={variant?.amazonUrl ?? product.amazonUrl}
-      flipkartUrl={variant?.flipkartUrl ?? product.flipkartUrl}
-    />
-  );
   const linkedImage = product.images[variant?.imageIndex ?? -1];
   const exactPhoto = !!linkedImage && isProductPhoto(linkedImage);
   const initialPhoto = exactPhoto ? Math.max(0, images.indexOf(linkedImage)) : 0;
@@ -95,7 +88,7 @@ export function ProductDetailView({ product, relatedProducts, frames }: ProductD
               </p>
             )}
           </header>
-          <ProductPurchase key={variant?.id ?? product.slug} slug={product.slug} option={variant?.id ?? ""} fallback={fallback}>
+          <ProductPurchase key={variant?.id ?? product.slug} slug={product.slug} option={variant?.id ?? ""}>
             {product.relatedChoices && (
               <nav aria-label={product.choiceLabel}>
                 <p className="label mb-2">{product.choiceLabel}</p>
@@ -167,7 +160,7 @@ export function ProductDetailView({ product, relatedProducts, frames }: ProductD
             </details>}
             <details>
               <summary>Delivery &amp; returns</summary>
-              <p><Link href={"/contact/?item="+encodeURIComponent(product.slug)}>Ask us about delivery to your PIN code and return options for this item.</Link></p>
+              <p><Link href={"/contact/?item="+encodeURIComponent(product.slug)}>Ask us about delivery to your PIN code and return options for this item.</Link> <Link href="/shipping-returns/">Shipping &amp; returns</Link></p>
             </details>
             {is3D && <details>
               <summary>Custom 3D printing</summary>

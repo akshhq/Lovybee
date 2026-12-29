@@ -4,7 +4,7 @@ import { ArrowRight, ArrowUpRight } from "@/components/BrandIcons";
 import { Suspense, useState } from "react";
 import { siteConfig } from "@/config/site";
 import { useCatalog } from "./LiveCatalog";
-import { useEnquiryBag } from "./Shopping";
+
 
 import {useSearchParams} from "next/navigation";
 
@@ -39,24 +39,24 @@ function Enquiry(){
   const product=products.find(p=>p.slug===params.get("item"));
   const option=product?.variants?.find(v=>v.id===params.get("variant"));
   const subject=product ? [product.name,option?.name].filter(Boolean).join(" · ") : "";
-  const bag=useEnquiryBag();
-  if(params.get("type")==="bag"&&bag===null)return <p role="status">Loading your bag…</p>;
-  return <EnquiryFields key={params.toString()} custom={custom} subject={subject} bag={params.get("type")==="bag"?bag:null}/>;
+  return <EnquiryFields key={params.toString()} custom={custom} subject={subject}/>;
 }
-function EnquiryFields({custom,subject,bag}:{custom:boolean;subject:string;bag:string|null}){
+function EnquiryFields({custom,subject}:{custom:boolean;subject:string}){
   const [form, setForm] = useState<FormState>({...initialState,
     enquiryType:custom?"Custom 3D Creation":initialState.enquiryType,
-    message:bag||(subject?(custom?"I’d like to customise ":"I’m interested in ")+subject+". ":""),
+    message:(subject?(custom?"I’d like to customise ":"I’m interested in ")+subject+". ":""),
   });
   const printing=form.enquiryType==="Custom 3D Creation";
+  const [copied,setCopied]=useState(false);
+  const [units,setUnits]=useState("mm");
   const [draft,setDraft]=useState("");
   const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({});
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [statusMessage, setStatusMessage] = useState("");
 
   const endpoint = siteConfig.contact.formEndpoint.trim();
-  let formEnabled = false;
-  try { const url = new URL(endpoint); formEnabled = url.protocol === "https:" && !url.username && !url.password && !url.hash && !url.search && !url.port && url.hostname === "store.lovybee.com"; } catch {}
+  const formEnabled = !!endpoint;
+
 
   const validate = (): boolean => {
     const nextErrors: Partial<Record<keyof FormState, string>> = {};
@@ -89,7 +89,7 @@ function EnquiryFields({custom,subject,bag}:{custom:boolean;subject:string;bag:s
     if (!validate()) return;
 
     const details=printing ? [
-      form.dimensions && "Dimensions — "+form.dimensions,
+      form.dimensions && "Dimensions — "+form.dimensions+" "+units,
       form.quantity && "Quantity — "+form.quantity,
       form.deadline && "Deadline — "+form.deadline,
       form.reference && "Reference — "+form.reference,
@@ -99,6 +99,7 @@ function EnquiryFields({custom,subject,bag}:{custom:boolean;subject:string;bag:s
       setDraft([form.enquiryType,form.fullName.trim(),form.email.trim(),form.phone.trim(),message].filter(Boolean).join("\n"));
       return;
     }
+    const trap=new FormData(e.currentTarget as HTMLFormElement).get("website");
     setStatus("submitting");
     setStatusMessage("");
 
@@ -114,6 +115,7 @@ function EnquiryFields({custom,subject,bag}:{custom:boolean;subject:string;bag:s
           Accept: "application/json",
         },
         body: JSON.stringify({
+          website: trap,
           name: form.fullName.trim(),
           email: form.email.trim(),
           phone: form.phone.trim() || undefined,
@@ -131,8 +133,9 @@ function EnquiryFields({custom,subject,bag}:{custom:boolean;subject:string;bag:s
       setForm(initialState);
       setErrors({});
     } catch {
+      setDraft([form.enquiryType,form.fullName.trim(),form.email.trim(),form.phone.trim(),message].filter(Boolean).join("\n"));
       setStatus("error");
-      setStatusMessage("That did not send. Please message us on Instagram instead.");
+      setStatusMessage("Delivery could not be confirmed. Retry or copy your message below.");
     }
   };
 
@@ -148,7 +151,8 @@ function EnquiryFields({custom,subject,bag}:{custom:boolean;subject:string;bag:s
 
         {!formEnabled && <p className="text-ink-soft">Prepare your enquiry here, then copy it into an Instagram message. Nothing is sent automatically.</p>}
         <p id="contact-help" className="text-sm text-ink-soft">Email is required. Your WhatsApp number is optional.</p>
-        <form method="post" onSubmit={handleSubmit} onChange={()=>{setDraft("");setStatus("idle");}} noValidate className="space-y-6">
+        <form method="post" onSubmit={handleSubmit} onChange={()=>{setCopied(false);setDraft("");setStatus("idle");}} noValidate className="space-y-6">
+          <input hidden name="website" autoComplete="off" tabIndex={-1} aria-hidden="true"/>
           <div className="grid gap-6 sm:grid-cols-2">
             <div>
               <label htmlFor="fullName" className="label mb-2 block text-ink-soft">
@@ -255,9 +259,12 @@ function EnquiryFields({custom,subject,bag}:{custom:boolean;subject:string;bag:s
 
           {printing && <fieldset className="grid gap-4 sm:grid-cols-2">
             <legend className="label mb-3">Project details</legend>
-            <label>Approximate dimensions<input className="field mt-1" maxLength={120} placeholder="Include units" value={form.dimensions} onChange={e=>setForm({...form,dimensions:e.target.value})}/></label>
+            <label>Approximate dimensions<input className="field mt-1" maxLength={120} placeholder="Length × width × height" value={form.dimensions} onChange={e=>setForm({...form,dimensions:e.target.value})}/></label>
             <label>Quantity<input className="field mt-1" inputMode="numeric" maxLength={6} value={form.quantity} onChange={e=>setForm({...form,quantity:e.target.value})}/>
               {errors.quantity && <span role="alert">{errors.quantity}</span>}</label>
+            <label>Units<select className="field mt-1" value={units} onChange={e=>setUnits(e.target.value)}>
+              <option>mm</option><option>cm</option><option>in</option>
+            </select></label>
             <label>Preferred deadline<input className="field mt-1" type="date" value={form.deadline} onChange={e=>setForm({...form,deadline:e.target.value})}/></label>
             <label>Reference details<input className="field mt-1" maxLength={300} value={form.reference} onChange={e=>setForm({...form,reference:e.target.value})}/></label>
           </fieldset>}
@@ -280,6 +287,10 @@ function EnquiryFields({custom,subject,bag}:{custom:boolean;subject:string;bag:s
           </button>
           {draft && <div role="status" className="space-y-3">
             <label>Copy your message<textarea className="field" rows={7} readOnly value={draft} onFocus={e=>e.target.select()}/></label>
+            <button type="button" className="btn" onClick={async()=>{
+              try{await navigator.clipboard.writeText(draft);setCopied(true);}
+              catch{document.querySelector<HTMLTextAreaElement>("textarea[readonly]")?.select();}
+            }}>{copied?"Copied":"Copy message"}</button>
             <a className="btn btn-blush" href={siteConfig.social.instagramUrl} target="_blank" rel="noopener noreferrer">Open Instagram <ArrowUpRight/></a>
           </div>}
         </form>

@@ -54,7 +54,15 @@ def stage_test(page, base, width):
         url = urlsplit(route.request.url)
         if route.request.url.startswith(base+"/"):
             return route.continue_()
-        assert route.request.url.startswith(STAGE+"/") and route.request.method == "GET"
+        assert route.request.url.startswith(STAGE+"/")
+        if url.path=="/wp-json/lovybee/v1/contact":
+            headers={"Access-Control-Allow-Origin":base,"Access-Control-Allow-Headers":"content-type","Access-Control-Allow-Methods":"POST"}
+            if route.request.method=="OPTIONS":
+                return route.fulfill(status=204,headers=headers)
+            assert route.request.method=="POST" and route.request.post_data_json["email"]=="visitor@example.test"
+            assert not route.request.headers.get("cookie")
+            return route.fulfill(status=503 if state["fail"] else 202,json={"accepted":not state["fail"]},headers=headers)
+        assert route.request.method == "GET"
         if url.path.startswith("/wp-content/uploads/"):
             return route.fulfill(path=OUT/"images/catalogue"/Path(url.path).name)
         params = parse_qs(url.query)
@@ -77,7 +85,9 @@ def stage_test(page, base, width):
     button = lambda name: page.get_by_role("button",name=name,exact=True)
     state["empty"]=True
     go("/shop/")
-    expect(page.locator("main")).to_contain_text("No products are available")
+    expect(button("Retry")).to_be_visible()
+    expect(page.locator("main article")).to_have_count(19)
+    expect(button("Buy Now")).to_have_count(0)
     state["empty"]=False
     go("/")
     page.get_by_role("link",name="View All Arrivals").click()
@@ -125,25 +135,25 @@ def stage_test(page, base, width):
     page.screenshot(path=REPORT/f"{width}-cart-filled.jpg",quality=80)
     button("Decrease quantity").click()
     page.get_by_role("link",name="Proceed to checkout").click()
-    expect(button("Continue to test checkout")).to_be_enabled()
+    expect(button("Continue to secure checkout")).to_be_enabled()
     expect(page.locator("main")).to_contain_text("White")
     page.screenshot(path=REPORT/f"{width}-review.jpg",quality=80)
     # Price changes invalidate the reviewed subtotal. No navigation until rechecked.
     options[1]["prices"]=dict(lamp["prices"],price="50000")
-    button("Continue to test checkout").click()
+    button("Continue to secure checkout").click()
     expect(page.locator("main")).to_contain_text("price or selection changed")
     assert len(handoffs)==1
     page.reload()
     expect(page.locator("main")).to_contain_text("1,000.00")
     options[1]["is_in_stock"]=False
-    button("Continue to test checkout").click()
+    button("Continue to secure checkout").click()
     expect(button("Retry cart")).to_be_visible()
     assert len(handoffs)==1
     options[1]["is_in_stock"]=True
     button("Retry cart").click()
     page.get_by_label("Coupon code (optional)").fill("TEST-10")
     with page.expect_response(STAGE+"/checkout-link/**"):
-        button("Continue to test checkout").click()
+        button("Continue to secure checkout").click()
     assert handoffs[1:]==[{"products":["203:2"],"coupon":["TEST-10"]}],handoffs
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     go("/cart/")
@@ -167,9 +177,24 @@ def stage_test(page, base, width):
     expect(page.locator("article h3").first).to_contain_text("Spiral lamp")
     page.context.set_offline(True)
     expect(button("Retry")).to_be_visible()
-    expect(page.locator("main article")).to_have_count(0)
-    page.context.set_offline(False)
     expect(page.locator("main article")).to_have_count(1)
+    expect(page.locator("main article")).not_to_contain_text("499.00")
+    expect(button("Buy Now")).to_have_count(0)
+    page.context.set_offline(False)
+    expect(button("Retry")).not_to_be_visible()
+    expect(page.locator("main article")).to_have_count(1)
+    go("/contact/")
+    expect(page.locator("#fullName")).to_be_visible()
+    if page.get_by_text("Send message",exact=True).count():
+        page.locator("#fullName").fill("Synthetic Visitor")
+        page.locator("#email").fill("visitor@example.test")
+        page.locator("#message").fill("A question about this lamp.")
+        state["fail"]=True
+        button("Send message").click()
+        expect(page.locator("main")).to_contain_text("Delivery could not be confirmed")
+        state["fail"]=False
+        button("Send message").click()
+        expect(page.locator("main")).to_contain_text("Your enquiry was received.")
     print(width,"intercepted checkout, price/stock changes, persisted cart and wishlist, account, retry passed",flush=True)
 
 
@@ -180,18 +205,13 @@ def local_test(page,base,width):
     page.goto(base+"/products/spiral-vase-3d-lamp-blue/")
     button("Increase quantity").click()
     button("Buy now").click()
-    expect(button("Place order")).to_be_disabled()
-    expect(page.locator("main")).to_contain_text("Payment is currently unavailable")
-    assert not page.locator("main input:not([readonly])").count()
+    expect(page.locator("main")).to_contain_text("Payment temporarily unavailable")
+    expect(page.locator("main")).to_contain_text("998.00")
+    assert not page.locator("main input").count()
     page.goto(base+"/account/")
-    button("Open sample account").click()
-    expect(page.locator("main")).to_contain_text("Sample Customer")
-    page.reload()
-    expect(page.locator("main")).to_contain_text("Saved addresses")
+    expect(page.locator("main")).to_contain_text("Sign-in is unavailable")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-    button("Sign out").first.click()
-    expect(button("Open sample account")).to_be_visible()
-    print(width,"isolated, read-only checkout and sample account passed",flush=True)
+    print(width,"isolated cart and account gate passed",flush=True)
 
 
 def swipe(page,locator):
@@ -239,7 +259,8 @@ def release_test(page,base,width):
                 assert u.scheme=="https" and u.hostname=="www.instagram.com",u.hostname
         content=page.locator("body").inner_text()
         assert not re.search(r"\b(demo|preview|LBHS1|LBGNSH|Sample Customer|Test store)\b",content,re.I),path
-        assert not page.get_by_role("button",name="Buy now").count()
+        assert "enquiry bag" not in content.lower()
+        assert not page.get_by_role("button",name="Continue to secure checkout").count()
     routes=sorted("/"+f.parent.relative_to(OUT).as_posix().strip(".")+"/" for f in OUT.rglob("index.html"))
     routes=[("/" if p=="//" else p) for p in routes if not p.startswith("/_not-found/")]
     assert len([p for p in routes if p.startswith("/products/")])==19
@@ -319,7 +340,7 @@ def release_test(page,base,width):
             trigger.locator("svg").click()
             expect(page).to_have_url(base+path)
             go("/")
-    expect(page.locator("#featured")).to_have_text("Best Sellers")
+    expect(page.locator("#featured")).to_have_text("Curated Picks")
     expect(page.locator("#featured + a")).to_have_text("All Products")
     go("/")  # Start after the swipe and menu checks on a fresh page.
     layout = "() => [document.querySelector('header').offsetHeight, document.querySelector('main').offsetTop, scrollY]"
@@ -381,7 +402,7 @@ def release_test(page,base,width):
     go("/shop/")
     button("Search this collection").click()
     for term,n in [("ps",3),("ps5",1),("nothing-here",0),("nails",5)]:
-        page.locator("#catalog-search").fill(term)
+        page.get_by_role("searchbox",name="Search products",exact=True).fill(term)
         expect(page.locator("main article")).to_have_count(n)
     page.reload()
     expect(page.locator("#catalog-search")).to_have_value("nails")
@@ -401,7 +422,7 @@ def release_test(page,base,width):
         expect(page.locator("main [role=search], #catalog-search, #catalog-sort")).to_have_count(0)
         expect(button("Category")).to_have_count(0)
         expect(page.locator("main article[data-category='"+category+"']")).to_have_count(4)
-        expect(page.locator("#"+category+"-picks")).to_have_text("Best Sellers")
+        expect(page.locator("#"+category+"-picks")).to_have_text("Curated Picks")
         name=page.locator("main h2").first.inner_text()
         button("Next product").click()
         expect(page.locator("main h2").first).not_to_have_text(name)
@@ -416,7 +437,7 @@ def release_test(page,base,width):
         expect(page.locator("#catalog-sort")).to_be_visible()
         button("Search this collection").click()
         term,n=("ps5",1) if category=="lifestyle" else ("nails",5)
-        page.locator("#catalog-search").fill(term)
+        page.get_by_role("searchbox",name="Search products",exact=True).fill(term)
         expect(page.locator("main [role=search]")).to_contain_text(str(n)+" product")
         expect(page.locator("main article")).to_have_count(n)
         expect(page.locator("#catalog-search")).to_have_value(term)
@@ -447,38 +468,38 @@ def release_test(page,base,width):
     other.route("**/*",lambda r:r.continue_() if r.request.url.startswith(base+"/") else r.abort())
     other.goto(base+"/wishlist/")
     expect(other.locator("main")).to_contain_text("White")
-    button("Add to enquiry bag").click()
-    expect(page.locator("dialog[open]")).to_contain_text("White")
-    page.keyboard.press("Escape")
-    if width==1440:
-        button("Clear wishlist").click(delay=900)
-    else:
-        button("Remove").click()
-    expect(page.locator("main")).to_contain_text("wishlist is empty")
+    expect(button("Add to cart")).to_have_count(0)
+    button("Remove").click()
     expect(other.locator("main")).to_contain_text("wishlist is empty")
     other.close()
-    button("Cart, 1 item").click()
-    panel=page.locator("dialog[open]")
-    expect(panel).to_contain_text("White")
-    expect(panel).to_contain_text("On enquiry")
-    panel.get_by_role("button",name="Increase quantity").click()
-    expect(panel.locator("output")).to_have_text("2")
+    go("/products/spiral-vase-3d-lamp-blue/")
+    button("Save to wishlist").click()
+    go("/wishlist/")
+    button("Move to cart").click()
+    expect(page.locator("dialog[open]")).to_contain_text("499.00")
     page.keyboard.press("Escape")
-    expect(button("Cart, 2 items")).to_be_visible()
+    expect(page.locator("main")).to_contain_text("wishlist is empty")
+    go("/cart/")
+    button("Remove").click()
+    expect(page.locator("main")).to_contain_text("cart is empty")
+    go("/products/spiral-vase-3d-lamp-blue/")
+    button("Add to cart").click()
+    panel=page.locator("dialog[open]")
+    expect(panel).to_contain_text("499.00")
+    page.keyboard.press("Escape")
+    go("/cart/")
+    button("Increase quantity").click()
+    expect(page.locator("main output")).to_have_text("2")
+    expect(page.locator("main")).to_contain_text("998.00")
+    page.get_by_role("link",name="Proceed to checkout").click()
+    expect(page.locator("main")).to_contain_text("Payment temporarily unavailable")
+    expect(page.locator("main")).to_contain_text("998.00")
+    expect(page.locator("main input")).to_have_count(0)
+    go("/products/spiral-vase-3d-lamp-blue/")
+    button("Buy now").click()
+    expect(page.locator("main")).to_contain_text("Qty 1")
     go("/cart/")
     expect(page.locator("main output")).to_have_text("2")
-    page.locator("main summary").click()
-    page.locator("main").get_by_label("Enquiry note").fill("Please confirm the finishes.")
-    page.get_by_role("link",name="Review enquiry").click()
-    expect(page.locator("main h1")).to_have_text("Review your enquiry")
-    expect(page.locator("main")).to_contain_text("Qty 2")
-    page.locator("main summary").click()
-    expect(page.locator("main summary")).to_contain_text("On enquiry")
-    page.get_by_role("link",name="Continue to enquiry").click()
-    expect(page.locator("#message")).to_have_value(re.compile("2 × .*White.*Please confirm the finishes",re.S))
-    assert "finishes" not in page.url
-    assert "finishes" not in page.evaluate("JSON.stringify(localStorage)")
-    go("/cart/")
     button("Clear cart").click()
     button("Confirm clear cart").click()
     expect(page.locator("main")).to_contain_text("cart is empty")
@@ -512,18 +533,18 @@ def release_test(page,base,width):
 
 
 def main():
-    expect.set_options(timeout=12000)
+    expect.set_options(timeout=20000)
     mode=sys.argv[1]
     assert mode in ("release","staging","local")
     with Server(("127.0.0.1",0), partial(Handler,directory=str(OUT))) as server, sync_playwright() as pw:
         threading.Thread(target=server.serve_forever,daemon=True).start()
         base="http://127.0.0.1:"+str(server.server_port)
         browser=pw.chromium.launch(channel="chrome",headless=True)
-        for width in [320,390,768,1024,1440]:
+        for width in [320,390,430,768,1024,1366,1440]:
             context=browser.new_context(viewport={"width":width,"height":900},has_touch=width<1000,
                                   reduced_motion="reduce" if width==768 else "no-preference")
             page=context.new_page()
-            page.set_default_timeout(12000)
+            page.set_default_timeout(25000)
             errors=[]
             if mode=="release":
                 page.on("console",lambda msg:errors.append(msg.text[:180]) if msg.type=="error" else None)

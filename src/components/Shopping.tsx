@@ -6,19 +6,19 @@ import {live} from "@/lib/live-catalog";
 import {useCatalog,CatalogueStatus} from "./LiveCatalog";
 import {assetUrl} from "@/lib/assets";
 import {isProductPhoto,mainPhoto} from "@/lib/productMedia";
-import {store as pilotStore,readOffer,quoteCart,money,validPick,validQuantity,keyFor,accountLink,type Pick,type Line,type Quote,type Offer} from "@/lib/woocommerce";
+import {quoteCart,money,validPick,validQuantity,keyFor,accountLink,type Pick,type Line,type Quote,type Offer} from "@/lib/woocommerce";
 import {siteConfig} from "@/config/site";
 import {CloseIcon} from "./BrandIcons";
-import {LocalProfile,LocalCheckout,sampleMoney} from "@/components/LocalDemo";
 import styles from "./Shopping.module.css";
-
 type Panel="Wishlist"|"Cart";
-const directKey="lovybee.local-buy-intent.v1";
+const directKey="lovybee.buy-intent.v2";
 const wishlistKey="lovybee.wishlist.v1"+(live?"."+live.origin:"");
-// An enquiry is never restored into a store or a development cart.
-const enquiryOnly=!live&&!pilotStore&&process.env.NEXT_PUBLIC_LOVYBEE_LOCAL_SAMPLE!=="1";
-const cartKey=enquiryOnly?"lovybee.enquiry.v1":"lovybee.woo.cart.v1."+(live?.origin??pilotStore?.origin??"local-preview");
-const isLocal=()=>process.env.NEXT_PUBLIC_LOVYBEE_LOCAL_SAMPLE==="1"&&typeof location!=="undefined"&&["localhost","127.0.0.1","[::1]"].includes(location.hostname);
+const disconnected=!live;
+const cartKey="lovybee.cart.v2."+(live?.origin??"catalogue");
+function priced(slug:string){
+  const price=getProductBySlug(slug)?.listedPrice;
+  return price!==undefined && Number.isSafeInteger(Math.round(price*100)) && price>0;
+}
 function readList<T extends Pick>(key:string,valid:(item:T)=>boolean):T[]{
   const data=JSON.parse(localStorage.getItem(key)??"[]");
   if(!Array.isArray(data)||data.length>80)return [];
@@ -29,26 +29,23 @@ function ListedPrice({slug}:{slug:string}){
   return <p className={styles.unitPrice}>{price === undefined ? "Price on enquiry" : "Listed price · ₹"+price.toLocaleString("en-IN")}</p>;
 }
 function validSaved(l:Pick){return live?!!l&&typeof l.slug==="string"&&/^woo-\d{1,10}$/.test(l.slug)&&typeof l.option==="string"&&/^(?:\d{1,10})?$/.test(l.option):validPick(l);}
-function validLine(l:Line){return validSaved(l)&&validQuantity(l.quantity)&&(!!live||!pilotStore||!!pilotStore.mapping[keyFor(l)]);}
+function validLine(l:Line){return validSaved(l)&&validQuantity(l.quantity)&&(!disconnected||priced(l.slug));}
 function fresh<T extends Pick>(key:string,valid:(item:T)=>boolean,fallback:T[]){try{return readList(key,valid);}catch{return fallback;}}
 function useShoppingState(){
   const catalog=useCatalog();
-  const store=live?(live.checkout&&catalog.status==="ready"?catalog.snapshot?.shop??null:null):pilotStore;
+  const store=live?.checkout&&catalog.status==="ready"?catalog.snapshot?.shop??null:null;
   const lookup=(slug:string)=>live?catalog.products.find(p=>p.slug===slug):getProductBySlug(slug);
-  const [ready,setReady]=useState(false),[preview,setPreview]=useState(false),[temporary,setTemporary]=useState(false);
+  const [ready,setReady]=useState(false),[temporary,setTemporary]=useState(false);
   const [saved,setSaved]=useState<Pick[]>([]),[lines,setLines]=useState<Line[]>([]);
   const [panel,setPanel]=useState<Panel>("Cart"),dialog=useRef<HTMLDialogElement>(null);
   const [quote,setQuote]=useState<Quote>(),[busy,setBusy]=useState(false),[message,setMessage]=useState("");
-  const [note,setNote]=useState("");
   const lock=useRef(false);
   const revision=useRef(0);
   useEffect(()=>{
     const frame=requestAnimationFrame(()=>{
-      const local=isLocal()&&!pilotStore&&!live;
-      setPreview(local);
       try{
         setSaved(readList<Pick>(wishlistKey,validSaved));
-        if(enquiryOnly||pilotStore||live?.checkout||local)setLines(readList<Line>(cartKey,validLine).slice(0,40));
+        setLines(readList<Line>(cartKey,validLine).slice(0,40));
       }catch{setTemporary(true);}
       setReady(true);
     });
@@ -56,11 +53,10 @@ function useShoppingState(){
       if(event.storageArea!==localStorage||event.key!==null&&event.key!==cartKey&&event.key!==wishlistKey)return;
       try{
         if(event.key===null||event.key===wishlistKey)setSaved(readList<Pick>(wishlistKey,validSaved));
-        if((enquiryOnly||pilotStore||live?.checkout||isLocal())&&(event.key===null||event.key===cartKey)){
+        if(event.key===null||event.key===cartKey){
           revision.current++;
           setQuote(undefined);
           const updated=readList<Line>(cartKey,validLine).slice(0,40);
-          if(!updated.length)setNote("");
           setLines(updated);
         }
       }catch{setTemporary(true);}
@@ -102,8 +98,9 @@ function useShoppingState(){
   }
   function show(tab:Panel){setPanel(tab);if(!dialog.current?.open)dialog.current?.showModal();if(tab==="Cart")void refresh(lines);}
   // A cart update must refresh the new selections, not the previous render's lines.
-  async function update(item:Pick,qty:number,relative=false){
-    if(!ready||lock.current||!validSaved(item)||(qty!==0&&((!store&&!preview&&!enquiryOnly)||!validQuantity(qty)||(store&&!store.mapping[keyFor(item)]))))return;
+  async function update(item:Pick,qty:number,relative=false,move=false){
+    if(!ready||lock.current||!validSaved(item))return;
+    if(qty!==0 && (!validQuantity(qty) || (disconnected ? !priced(item.slug) : !store?.mapping[keyFor(item)])))return;
     const current=fresh(cartKey,validLine,lines);
     if(relative)qty+=(current.find(l=>keyFor(l)===keyFor(item))?.quantity??0);
     if(qty!==0&&(!validQuantity(qty)||(live&&!catalog.snapshot?.offers[keyFor(item)]?.available)||(live&&qty>(catalog.snapshot?.offers[keyFor(item)]?.max??0)))){setMessage("Quantity unavailable.");return;}
@@ -142,9 +139,13 @@ function useShoppingState(){
       }finally{lock.current=false;setBusy(false);}
     }
     revision.current++;
-    if(!next.length)setNote("");
     setLines(next);
     persist(cartKey,next);
+    if(move){
+      const remaining=fresh(wishlistKey,validSaved,saved).filter(s=>keyFor(s)!==keyFor(item));
+      setSaved(remaining);
+      persist(wishlistKey,remaining);
+    }
     setQuote(verified);
     openCart();
     if(store&&!qty)void refresh(next);
@@ -153,18 +154,17 @@ function useShoppingState(){
     if(lock.current || !ready)return;
     if(cart){
       revision.current++;
-      setQuote(undefined);setMessage("");setNote("");setLines([]);persist(cartKey,[]);
+      setQuote(undefined);setMessage("");setLines([]);persist(cartKey,[]);
     }else{setSaved([]);persist(wishlistKey,[]);}
-
   }
   const currentQuote=live&&(!store||quote&&lines.some(l=>{const offer=catalog.snapshot?.offers[keyFor(l)];const previous=quote.offers[keyFor(l)];return !offer?.available||!previous||offer.id!==previous.id||offer.price.paise!==previous.price.paise||l.quantity>offer.max;}))?undefined:quote;
-  return {note,setNote,clear,ready,preview,temporary,saved,lines,panel,dialog,quote:currentQuote,busy,message,toggle,show,change:update,refresh,store,lookup,catalog};
+  return {clear,ready,temporary,saved,lines,panel,dialog,quote:currentQuote,busy,message,toggle,show,change:update,refresh,store,lookup,catalog};
 }
 const Shopping=createContext<ReturnType<typeof useShoppingState>|null>(null);
 const useShop=()=>useContext(Shopping)!;
 export function ShoppingProvider({children}:{children:ReactNode}){
   const state=useShoppingState();
-  return <Shopping.Provider value={state}>{state.ready&&(state.preview||state.store)&&<div className={styles.storeNotice} role="region" aria-label="Store environment">{state.preview?"Development store · prices and account data are illustrative · orders disabled":"Test store · no live payments"}</div>}{children}<ShoppingPanel/></Shopping.Provider>;
+  return <Shopping.Provider value={state}>{process.env.NEXT_PUBLIC_WOO_CATALOG_MODE==="staging-checkout"&&<div className={styles.storeNotice}>Isolated test checkout · no live payments</div>}{children}<ShoppingPanel/></Shopping.Provider>;
 }
 function ClearButton({cart,busy,onClear}:{cart:boolean;busy:boolean;onClear:()=>void}){
   const [armed,setArmed]=useState(false);
@@ -192,7 +192,6 @@ function ClearButton({cart,busy,onClear}:{cart:boolean;busy:boolean;onClear:()=>
     <span aria-live="polite">{armed?"Confirm "+label.toLowerCase():label}</span>
   </button>;
 }
-
 function Icon({heart,filled=false}:{heart:boolean;filled?:boolean}){
   return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true">{heart?<g>
     <path d="M12 21 3 12C-2 5 7 0 12 6c5-6 14-1 9 6Z"/>
@@ -208,26 +207,14 @@ export function ShoppingNav({onOpen}:{onOpen:()=>void}){
   });
 }
 export function AccountNav(){
-
   return <Link href="/account/" className={styles.nav} aria-label="My account" title="My account"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg></Link>;
 }
-export function useEnquiryBag(){
-  const {ready,lines,lookup,note}=useShop();
-  if(!ready)return null;
-  if(!enquiryOnly||!lines.length)return "";
-  const items=lines.map(line=>{
-    const product=lookup(line.slug);
-    const option=product?.variants?.find(v=>v.id===line.option);
-    return line.quantity+" × "+[product?.name,option?.name].filter(Boolean).join(" · ");
-  });
-  return ["Could you confirm the price and availability of these items?",...items,"",note.trim()].join("\n").trim();
-}
-
-function useBagTotals(){
-  const {lines,lookup,preview,quote}=useShop();
+function useCartTotals(selection?:Line[]){
+  const {lines:cartLines,lookup,quote}=useShop();
+  const lines=selection??cartLines;
   const count=lines.reduce((n,l)=>n+l.quantity,0);
   function linePrice(line:Line){
-    const listed=enquiryOnly?lookup(line.slug)?.listedPrice:undefined;
+    const listed=disconnected?lookup(line.slug)?.listedPrice:undefined;
     const price=listed!==undefined?Math.round(listed*100):quote?.offers[keyFor(line)]?.price.paise;
     return price===undefined?undefined:price*line.quantity;
   }
@@ -237,45 +224,36 @@ function useBagTotals(){
   },0);
   const formatLine=(line:Line)=>{
     const price=linePrice(line);
-    return preview?sampleMoney(line.quantity):price===undefined?null:money({paise:price});
+    return price===undefined?null:money({paise:price});
   };
-  const subtotal=preview?sampleMoney(count):quote?money(quote.subtotal):
-    enquiryOnly?(total!==undefined?money({paise:total}):"On enquiry"):"—";
+  const subtotal=quote?money(quote.subtotal):
+    disconnected&&total!==undefined?money({paise:total}):"Unavailable";
   return {count,formatLine,subtotal};
 }
-
 function QuoteStatus(){
   const {lines,busy,message,quote,refresh,catalog,store}=useShop();
   return <div aria-live="polite">
     {busy&&<p>Checking with WooCommerce…</p>}
     {message&&<p role="status">{message}</p>}
-    {store&&!quote&&!busy&&<button className="btn" onClick={()=>{if(live)catalog.retry();void refresh(lines);}}>Retry cart</button>}
+    {store&&!quote&&!busy&&<button type="button" className="btn" onClick={()=>{if(live)catalog.retry();void refresh(lines);}}>Retry cart</button>}
   </div>;
 }
-
-function BagSummary({close}:{close?:()=>void}){
-  const {preview,store,quote,busy,note,setNote}=useShop();
-  const {count,subtotal}=useBagTotals();
-  return <aside className={styles.summary} aria-label="Bag summary">
-    {enquiryOnly&&<details className={styles.note}>
-      <summary>Add a note to your enquiry</summary>
-      <textarea aria-label="Enquiry note" placeholder="Any questions about your items?" rows={2} maxLength={300}
-        value={note} onChange={e=>setNote(e.target.value)}/>
-      <p>Included in your draft for this visit only.</p>
-    </details>}
+function CartSummary({close}:{close?:()=>void}){
+  const {store,quote,busy}=useShop();
+  const {count,subtotal}=useCartTotals();
+  return <aside className={styles.summary} aria-label="Cart summary">
     <div className={styles.summaryTotal}><span>Estimated subtotal ({count})</span><strong>{subtotal}</strong></div>
-    <p>{enquiryOnly?"Confirm prices and stock with LovyBêe. Online checkout is unavailable.":preview||store?"Shipping, taxes and discounts are confirmed at checkout.":"Checkout is unavailable."}</p>
+    <p>Stock, shipping, taxes and discounts are confirmed at checkout.</p>
     <QuoteStatus/>
-    {(preview||enquiryOnly||(store&&quote&&!busy))&&<Link className={styles.nextStep} href="/checkout/" onClick={close}>
-      {enquiryOnly?"Review enquiry":"Proceed to checkout"} <span aria-hidden="true">→</span>
+    {(disconnected||(store&&quote&&!busy))&&<Link className={styles.nextStep} href="/checkout/" onClick={close}>
+      Proceed to checkout <span aria-hidden="true">→</span>
     </Link>}
   </aside>;
 }
-
 function ShoppingBody({cart,close,full=false}:{cart:boolean;close?:()=>void;full?:boolean}){
-  const {clear,saved,lines,busy,message,quote,preview,temporary,toggle,change,store,lookup,catalog}=useShop();
+  const {clear,saved,lines,busy,message,quote,temporary,toggle,change,store,lookup,catalog}=useShop();
   const items=cart?lines:saved;
-  const {formatLine}=useBagTotals();
+  const {formatLine}=useCartTotals();
   const rows=<div className={full&&!cart?styles.wishCards:styles.lines}>
     {!items.length&&<div className={styles.empty}><Icon heart={!cart}/><h2>Your {cart?"cart":"wishlist"} is empty</h2><p>Explore the collections and save something you love.</p><Link href="/shop/" onClick={close} className="btn">Explore products</Link></div>}
     {items.map((item,index)=>{
@@ -290,14 +268,14 @@ function ShoppingBody({cart,close,full=false}:{cart:boolean;close?:()=>void;full
       const lineTotal=cart?formatLine(lines[index]):null;
       const existing=lines.find(l=>keyFor(l)===keyFor(item))?.quantity??0;
       const currentOffer=catalog.snapshot?.offers[keyFor(item)];
-      const allowed=enquiryOnly||preview|| (!!store?.mapping[keyFor(item)] && (!live || currentOffer?.available));
+      const allowed=disconnected?priced(item.slug):!!store?.mapping[keyFor(item)] && (!live || currentOffer?.available);
       return <article key={keyFor(item)} className={styles.row}>
         <Link className={styles.rowImage} href={href} onClick={close}>{image?<img alt={product.name} src={assetUrl(image.src)}/>:<span>Image coming soon</span>}</Link>
         <div className={styles.lineInfo}>
           <Link href={href} onClick={close}>{product.name}</Link>{variant&&<p>{variant.name}</p>}
-          {preview?<p className={styles.linePrice}>{sampleMoney()} {cart&&<small>/ item</small>}</p>:cart&&offer?<p className={styles.linePrice}>{money(offer.price)} each</p>:currentOffer?<p>{money(currentOffer.price)} · {currentOffer.available?"Available":"Unavailable"}</p>:!live&&!store?<ListedPrice slug={item.slug}/>:null}
+          {cart&&offer?<p className={styles.linePrice}>{money(offer.price)} each</p>:currentOffer?<p>{money(currentOffer.price)} · {currentOffer.available?"Available":"Unavailable"}</p>:!live&&!store?<ListedPrice slug={item.slug}/>:null}
           <div className={styles.actions}>
-            {cart?<Quantity value={qty} max={currentOffer?.max??offer?.max??99} disabled={busy||(!store&&!preview&&!enquiryOnly)} set={n=>change(item,n)}/>:allowed&&<button className="btn" disabled={busy||existing>=(currentOffer?.max??99)} onClick={()=>change(item,1,true)}>{enquiryOnly?"Add to enquiry bag":"Add to cart"}</button>}
+            {cart?<Quantity value={qty} max={currentOffer?.max??offer?.max??99} disabled={busy||(!store&&!disconnected)} set={n=>change(item,n)}/>:allowed&&<button className="btn" disabled={busy||existing>=(currentOffer?.max??99)} onClick={()=>change(item,1,true,true)}>Move to cart</button>}
             <button disabled={cart&&busy} className={styles.remove} onClick={()=>cart?change(item,0):toggle(item)}>Remove</button>
           </div>
           {cart&&<button className={styles.remove} onClick={()=>toggle(item)}>{saved.some(s=>keyFor(s)===keyFor(item))?"Remove from wishlist":"Save to wishlist"}</button>}
@@ -306,15 +284,15 @@ function ShoppingBody({cart,close,full=false}:{cart:boolean;close?:()=>void;full
       </article>;
     })}
   </div>;
-  const summary=cart&&!!lines.length?<BagSummary close={close}/>:null;
+  const summary=cart&&!!lines.length?<CartSummary close={close}/>:null;
   return <>
     {live && catalog.status!=="ready" && <CatalogueStatus/>}
     {cart && !lines.length && message && <p role="status">{message}</p>}
     <div className={styles.bagTools}>
-    {!full&&<Link href={cart?"/cart/":"/wishlist/"} onClick={close}>View full {cart?"cart":"wishlist"}</Link>}
+    {!full&&<Link href={cart?"/cart/":"/wishlist/"} onClick={close}>View {cart?"cart":"wishlist"}</Link>}
     {items.length>0 && <ClearButton key={cart?"cart":"wishlist"} cart={cart} busy={busy} onClear={()=>clear(cart)}/>}
     </div>
-    {(temporary||full)&&<p className="text-sm text-ink-soft">{temporary?"Browser storage unavailable. Changes last only until you reload.":cart?preview?"Review your shopping bag and update quantities before checkout.":store?"Selections saved in this browser. WooCommerce confirms checkout pricing and stock.":enquiryOnly?"Your selections are saved in this browser.":"Online checkout is not enabled.":preview?"Saved items are available whenever you return to this browser.":"Saved in this browser only."}</p>}
+    {(temporary||full)&&<p className="text-sm text-ink-soft">{temporary?"Browser storage unavailable. Changes last only until you reload.":"Your selections are saved in this browser."}</p>}
     <div className={cart&&full&&items.length?styles.cartLayout:styles.shoppingBody}>{rows}{summary}</div>
     {full && <div className={styles.pageLinks}><Link href={cart?"/wishlist/":"/cart/"} onClick={close}>View {cart?"wishlist":"cart"}</Link><Link href="/shop/" onClick={close}>Continue shopping</Link><Link href="/privacy-policy/" onClick={close}>Privacy</Link></div>}
   </>;
@@ -327,7 +305,7 @@ function ShoppingPanel(){
       onClick={e=>{if(e.target===dialog.current)close();}}>
       <div>
         <header>
-          <h2 id="shopping-title"><Icon heart={!cart}/>{cart&&enquiryOnly?"Enquiry bag":panel}</h2>
+          <h2 id="shopping-title"><Icon heart={!cart}/>{panel}</h2>
           <button aria-label="Close" onClick={close}><CloseIcon/></button>
         </header>
         <ShoppingBody cart={cart} close={close}/>
@@ -353,15 +331,14 @@ export function SaveChoice(item:Pick){
   const {ready,saved,toggle,temporary}=useShop(),chosen=saved.some(s=>keyFor(s)===keyFor(item));
   return <div><button type="button" className={styles.save} disabled={!ready} aria-pressed={chosen} onClick={()=>toggle(item)}><Icon heart filled={chosen}/>{chosen?"Remove from wishlist":"Save to wishlist"}</button>{temporary&&<p className="text-sm">Browser storage unavailable. Saved for this visit only.</p>}</div>;
 }
-
 function useBuyNow(item:Pick, quantity:number, offer:Offer|undefined, onError:()=>void) {
-  const {preview,store,catalog}=useShop();
+  const {store,catalog}=useShop();
   const [buying,setBuying]=useState(false);
   async function buyNow(){
     if(buying)return;
     setBuying(true);
     try {
-      if(preview&&isLocal()){
+      if(disconnected && priced(item.slug) && validLine({...item,quantity})){
         sessionStorage.setItem(directKey,JSON.stringify({...item,quantity}));
         window.location.assign(assetUrl("/checkout/")+"?buy=1");
         return;
@@ -380,29 +357,21 @@ function useBuyNow(item:Pick, quantity:number, offer:Offer|undefined, onError:()
   }
   return {buyNow,buying};
 }
-
 export function CardPurchase({slug,option,href,hasChoices}:Pick & {href:string;hasChoices:boolean}){
-  const {ready,preview,busy,store,lookup,catalog}=useShop();
-  const [pilotOffer,setOffer]=useState<Offer>(),[failed,setFailed]=useState(false);
+  const {ready,busy,store,lookup,catalog}=useShop();
+  const [failed,setFailed]=useState(false);
   const item={slug,option},mapped=!!store?.mapping[keyFor(item)];
-  const offer=live?catalog.snapshot?.offers[keyFor(item)]:pilotOffer;
+  const offer=catalog.snapshot?.offers[keyFor(item)];
   const {buyNow,buying}=useBuyNow(item,1,offer,()=>setFailed(true));
-  useEffect(()=>{
-    if(live||!store||!mapped)return;
-    let active=true;
-    readOffer(store,{slug,option}).then(o=>{if(active)setOffer(o);}).catch(()=>{if(active)setFailed(true);});
-    return()=>{active=false;};
-  },[slug,option,mapped,store]);
-
   const product=lookup(slug);
   const listed=!live&&!store ? product?.listedPrice : undefined;
   const discount=offer?.regularPrice ? Math.floor(100*(offer.regularPrice.paise-offer.price.paise)/offer.regularPrice.paise) : 0;
-  const canBuy=!hasChoices && !failed && (preview || (mapped && offer?.available));
+  const canBuy=!hasChoices && !failed && (listed!==undefined || (mapped && offer?.available));
   return <div className={styles.cardBuy}>
     {discount>0 ? <span className={styles.discount}>-{discount}%</span>
       : product?.badge && <span className={styles.discount}>{product.badge}</span>}
     <div className={styles.cardPrice}>
-      {preview ? <strong>{sampleMoney()}</strong> : offer ? <>
+      {offer ? <>
         {offer.regularPrice && <del>{money(offer.regularPrice)}</del>}
         <strong>{money(offer.price)}</strong>
         <small>{offer.available?"Available":"Unavailable"}</small>
@@ -417,27 +386,19 @@ export function CardPurchase({slug,option,href,hasChoices}:Pick & {href:string;h
     </Link>}
   </div>;
 }
-export function ProductPurchase({slug,option,fallback,children}:{slug:string;option:string;fallback:ReactNode;children:ReactNode}){
-  const {ready,preview,busy,lines,change,store,catalog,lookup}=useShop();
-  const [qty,setQty]=useState(1),[pilotOffer,setOffer]=useState<Offer>(),[failed,setFailed]=useState(false),[attempt,setAttempt]=useState(0);
+export function ProductPurchase({slug,option,children}:{slug:string;option:string;children:ReactNode}){
+  const {ready,busy,lines,change,store,catalog,lookup}=useShop();
+  const [qty,setQty]=useState(1),[failed,setFailed]=useState(false);
   const item={slug,option},mapped=!!store?.mapping[keyFor(item)];
-  const offer=live?catalog.snapshot?.offers[keyFor(item)]:pilotOffer;
-  useEffect(()=>{
-    if(live||!store||!mapped)return;
-    const shop=store;let seq=0;
-    async function load(){if(document.hidden)return;const n=++seq;setFailed(false);setOffer(undefined);try{const o=await readOffer(shop,{slug,option});if(n===seq)setOffer(o);}catch{if(n===seq)setFailed(true);}}
-    void load();const timer=setInterval(load,60000);document.addEventListener("visibilitychange",load);window.addEventListener("pageshow",load);
-    return()=>{seq++;clearInterval(timer);document.removeEventListener("visibilitychange",load);window.removeEventListener("pageshow",load);};
-  },[slug,option,mapped,attempt,store]);
+  const offer=catalog.snapshot?.offers[keyFor(item)];
   const {buyNow,buying}=useBuyNow(item,qty,offer,()=>setFailed(true));
   const existing=lines.find(l=>keyFor(l)===keyFor(item))?.quantity??0,max=offer?.max??99,locked=!ready||busy||buying||failed;
   const product=lookup(slug);
   const listed=!live&&!store ? product?.listedPrice : undefined;
-  const price=preview?sampleMoney():offer?money(offer.price):listed!==undefined?money({paise:Math.round(listed*100)}):null;
+  const price=offer?money(offer.price):listed!==undefined?money({paise:Math.round(listed*100)}):null;
   const discount=offer?.regularPrice ? Math.floor(100*(offer.regularPrice.paise-offer.price.paise)/offer.regularPrice.paise) : 0;
-  const checkout=preview||mapped;
-  const available=preview||!!offer?.available;
-  const enquiry="/contact/?item="+encodeURIComponent(slug)+(option?"&variant="+encodeURIComponent(option):"");
+  const checkout=listed!==undefined||!!(store&&mapped);
+  const available=listed!==undefined||!!offer?.available;
   const controls=useRef<HTMLDivElement>(null);
   const [compact,setCompact]=useState(false);
   useEffect(()=>{
@@ -474,38 +435,28 @@ export function ProductPurchase({slug,option,fallback,children}:{slug:string;opt
         </button>
         <button className={styles.primary} aria-busy={buying} disabled={locked||qty>max} onClick={buyNow}>{buying?"Checking…":"Buy now"}</button>
       </div>}
-      {(!checkout||preview)&&fallback}
-      {enquiryOnly&&<div className={styles.purchaseRow}>
-        <Quantity value={qty} max={99} disabled={locked||existing>=99} set={setQty}/>
-        <button type="button" className={styles.addItem} disabled={locked||qty+existing>99} onClick={()=>change(item,qty,true)}>
-          <Icon heart={false}/> Add to enquiry bag
-        </button>
-        <Link className={styles.primary} href={enquiry}>Ask about this item</Link>
-      </div>}
-      {!checkout&&!enquiryOnly&&<Link className={styles.primary} href={enquiry}>Ask about this item</Link>}
       <SaveChoice slug={slug} option={option}/>
-      {!checkout && <p className={styles.availability}>{!live&&!store?"Contact us to confirm stock. ":""}Online checkout is unavailable.</p>}
-      {failed&&<button className="underline" onClick={()=>{setFailed(false);if(live)catalog.retry();else setAttempt(x=>x+1);}}>Check again</button>}
+      {(!checkout||!available) && <p className={styles.availability}>This item is currently unavailable for purchase.</p>}
+      {failed&&<button className="underline" onClick={()=>{setFailed(false);if(live)catalog.retry();}}>Check again</button>}
     </div>
     {compact&&product&&<div className={styles.mobileDock}>
       <img src={assetUrl(product.thumbnail??product.featuredImage.src)} alt="" width={46} height={46}/>
       <div><p>{product.name}</p>{price&&<b>{price}</b>}</div>
-      {!checkout?<Link href={enquiry}>Enquire</Link>:<button type="button" onClick={()=>{
+      <button type="button" onClick={()=>{
         const first=controls.current?.querySelector<HTMLElement>("button:not(:disabled)");
         controls.current?.scrollIntoView({block:"center"});
         first?.focus({preventScroll:true});
-      }}>Options</button>}
+      }}>Options</button>
     </div>}
   </div>;
 }
 export function AccountPage(){
-  const {ready,preview,saved,lines,store}=useShop();
-  if(ready&&preview)return <LocalProfile savedCount={saved.length} cartCount={lines.reduce((n,l)=>n+l.quantity,0)}/>;
+  const {ready,saved,store}=useShop();
   return <section className={styles.shoppingPage}>
     <div className={styles.account}>
       <h1>My account</h1>
-      {!ready?<p role="status">Loading…</p>:store?<><p>Manage orders, delivery addresses and your account on our test store.</p>
-        <a className="btn mt-4" href={accountLink(store)}>Open test store account</a></>:
+      {!ready?<p role="status">Loading…</p>:store?<><p>Manage orders, delivery addresses and your account on our secure store.</p>
+        <a className="btn mt-4" href={accountLink(store)}>Open store account</a></>:
         <p>Sign-in is unavailable. You can still save your favourite pieces in this browser.</p>}
       <div className={styles.pageLinks}>
         <Link href="/wishlist/">Wishlist ({saved.length})</Link><Link href="/cart/">Shopping cart</Link>
@@ -514,23 +465,22 @@ export function AccountPage(){
     </div>
   </section>;
 }
-function CheckoutReview(){
-  const {lines,lookup,quote,refresh,store,note,busy,catalog}=useShop();
-  const {count,subtotal,formatLine}=useBagTotals();
+function CheckoutReview({lines}:{lines:Line[]}){
+  const {lookup,quote,refresh,store,busy,catalog}=useShop();
+  const {count,subtotal,formatLine}=useCartTotals(lines);
   const [coupon,setCoupon]=useState("");
   const signature=lines.map(l=>keyFor(l)+":"+l.quantity).join(",");
   useEffect(()=>{
     if(store)void refresh(lines);
   },[signature,!!store]); // eslint-disable-line react-hooks/exhaustive-deps
-
   return <section className={styles.review}>
     <div className={styles.reviewTop}>
       <Link href="/cart/"><span aria-hidden="true">←</span> Back to cart</Link>
       <img src={assetUrl(siteConfig.brand.logo.src)} alt={siteConfig.brand.name} width={56} height={56}/>
     </div>
-    <h1>{enquiryOnly?"Review your enquiry":"Checkout"}</h1>
+    <h1>Checkout</h1>
     <details className={styles.receipt} open>
-      <summary><span>{enquiryOnly?"Your bag":"Order summary"} ({count})</span><strong>{subtotal}</strong></summary>
+      <summary><span>Order summary ({count})</span><strong>{subtotal}</strong></summary>
       {lines.map(line=>{
         const product=lookup(line.slug);
         const variant=product?.variants?.find(v=>v.id===line.option);
@@ -540,17 +490,18 @@ function CheckoutReview(){
           {image&&<img src={assetUrl(image.src)} alt="" width={58} height={58}/>}
           <div><b>{product?.name??"Unavailable item"}</b>
             <p>{variant&&variant.name+" · "}Qty {line.quantity}</p></div>
-          <strong>{formatLine(line)??(enquiryOnly?"On enquiry":"—")}</strong>
+          <strong>{formatLine(line)??("—")}</strong>
         </div>;
       })}
       <div className={styles.summaryTotal}><span>Estimated subtotal</span><strong>{subtotal}</strong></div>
     </details>
     {live&&catalog.status!=="ready"&&<CatalogueStatus/>}
-    {enquiryOnly?<div className={styles.reviewAction}>
-      {note.trim()&&<blockquote>{note}</blockquote>}
-      <h2>Check price and availability</h2>
-      <p>Review your message and add contact details on the next page. This won’t place an order or reserve stock.</p>
-      <Link className={styles.nextStep} href="/contact/?type=bag">Continue to enquiry <span aria-hidden="true">→</span></Link>
+    {disconnected?<div className={styles.reviewAction}>
+      <h2>Contact &amp; delivery</h2>
+      <p>Enter your email and shipping address at secure checkout when ordering opens.</p>
+      <h2>Payment temporarily unavailable</h2>
+      <p>Shipping, taxes and stock are unconfirmed. No order has been placed or stock reserved.</p>
+      <Link className={styles.nextStep} href="/shop/">Continue shopping</Link>
     </div>:store?<form className={styles.reviewAction} onSubmit={event=>{
       event.preventDefault();
       if(quote&&!busy)void refresh(lines,true,coupon);
@@ -561,28 +512,29 @@ function CheckoutReview(){
       </label>
       <p>WooCommerce checks your code and calculates discounts, delivery and taxes at checkout.</p>
       <h2>Guest details</h2>
-      <p>Enter your details on the hosted test store. No live payments.</p>
+      <p>Enter your contact and shipping details at secure checkout.</p>
       <QuoteStatus/>
-      {quote&&<button className={styles.nextStep} disabled={busy}>Continue to test checkout <span aria-hidden="true">→</span></button>}
+      {quote&&<button className={styles.nextStep} disabled={busy}>Continue to secure checkout <span aria-hidden="true">→</span></button>}
     </form>:<p>Online checkout is unavailable.</p>}
     <div className={styles.reviewLinks}><Link href="/privacy-policy/">Privacy</Link><Link href="/terms/">Terms of use</Link></div>
   </section>;
 }
-
 export function CheckoutPage(){
-  const {ready,preview,lines}=useShop();
-  const [direct,setDirect]=useState<Line|null>(null);
-  const [directRequested,setDirectRequested]=useState(false);
+  const {ready,lines}=useShop();
+  const [direct,setDirect]=useState<Line[]|null|undefined>();
   useEffect(()=>{
-    if(!ready||!preview||!isLocal())return;
     const frame=requestAnimationFrame(()=>{
-      if(new URLSearchParams(location.search).get("buy")!=="1")return;
-      setDirectRequested(true);
-      try{const data=JSON.parse(sessionStorage.getItem(directKey)??"null");if(data&&validLine(data))setDirect({slug:data.slug,option:data.option,quantity:data.quantity});}catch{}
+      if(!disconnected||new URLSearchParams(location.search).get("buy")!=="1"){setDirect(null);return;}
+      try{
+        const data=JSON.parse(sessionStorage.getItem(directKey)??"null");
+        if(data&&validLine(data)){setDirect([{slug:data.slug,option:data.option,quantity:data.quantity}]);return;}
+      }catch{}
+      setDirect([]);
     });
     return()=>cancelAnimationFrame(frame);
-  },[ready,preview]);
-  if(ready&&!preview&&lines.length)return <CheckoutReview/>;
-  const orderLines=directRequested?(direct?[direct]:[]):lines;
-  return <section className={styles.shoppingPage}><Link href="/cart/" className="text-sm underline">Back to cart</Link><h1>Checkout</h1>{!ready?<p>Loading.</p>:!orderLines.length?<div className={styles.empty}><h2>Your cart is empty</h2><Link href="/shop/" className="btn">Explore products</Link></div>:<LocalCheckout lines={orderLines}/>}</section>;
+  },[]);
+  if(!ready || direct===undefined)return <section className={styles.shoppingPage}><h1>Checkout</h1><p role="status">Loading checkout…</p></section>;
+  const selection=direct??lines;
+  if(selection.length)return <CheckoutReview lines={selection}/>;
+  return <section className={styles.shoppingPage}><h1>Checkout</h1><h2>{direct?"Selection unavailable":"Your cart is empty"}</h2><Link href="/shop/" className="btn">Explore products</Link></section>;
 }

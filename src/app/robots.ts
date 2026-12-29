@@ -14,7 +14,7 @@ const DISALLOW_PRIVATE = [
 /**
  * Robots policy distinguishes indexing/staging builds from production releases.
  * Public content and CSS/JS assets remain crawlable for search and AI retrieval
- * bots when NEXT_PUBLIC_ALLOW_INDEXING="1". Utility/session routes stay disallowed.
+ * bots when LB_INDEX_APPROVED="yes" on a gated production build. Utility/session routes stay disallowed.
  */
 export default function robots(): MetadataRoute.Robots {
   const sitemap = `${siteConfig.siteUrl}/sitemap.xml`;

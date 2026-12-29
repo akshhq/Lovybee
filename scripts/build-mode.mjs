@@ -1,25 +1,37 @@
 import { spawnSync } from "node:child_process";
-import { resolve } from "node:path";
-const mode=process.argv[2];
-if(!["local","release","staging"].includes(mode))throw Error("Use local, release or staging.");
-const env={...process.env,NEXT_PUBLIC_LOVYBEE_LOCAL_SAMPLE:mode==="local"?"1":"0",NEXT_PUBLIC_WOO_MODE:"",NEXT_PUBLIC_WOO_TEST_ORIGIN:"",NEXT_PUBLIC_WOO_TEST_MAP:"",NEXT_PUBLIC_CONTACT_FORM_ENDPOINT:"",NEXT_PUBLIC_WOO_CATALOG_MODE:"",NEXT_PUBLIC_WOO_CATALOG_ORIGIN:"",NEXT_PUBLIC_ALLOW_INDEXING:mode==="release"?(process.env.NEXT_PUBLIC_ALLOW_INDEXING??"1"):"0"};
-if(mode==="staging"){
-  const origin=process.env.NEXT_PUBLIC_WOO_CATALOG_ORIGIN,kind=process.env.NEXT_PUBLIC_WOO_CATALOG_MODE;
-  if(!origin||!["staging-read","staging-checkout"].includes(kind))throw Error("Set an explicit staging catalogue origin and mode.");
-  const u=new URL(origin);if(u.protocol!=="https:"||u.origin!==origin||u.port||!/^(test|staging)\.[a-z0-9.-]+\.[a-z]{2,}$/.test(u.hostname))throw Error("Only an explicit HTTPS test/staging host is accepted.");
-  env.NEXT_PUBLIC_WOO_CATALOG_MODE=kind;env.NEXT_PUBLIC_WOO_CATALOG_ORIGIN=origin;env.NEXT_PUBLIC_BASE_PATH="";
+import { snapshot,validate } from "./snapshot.mjs";
+const mode=process.argv[2], prod=mode==="production",stage=mode==="staging";
+if(!["local","release","staging","production"].includes(mode))throw Error("Unknown build mode");
+const env={...process.env,NEXT_PUBLIC_WOO_MODE:"",NEXT_PUBLIC_WOO_TEST_ORIGIN:"",NEXT_PUBLIC_WOO_TEST_MAP:"",
+  NEXT_PUBLIC_BASE_PATH:"",NEXT_PUBLIC_WOO_CATALOG_MODE:"",NEXT_PUBLIC_WOO_CATALOG_ORIGIN:"",
+  NEXT_PUBLIC_ALLOW_INDEXING:"0",LB_INDEX_APPROVED:"0",LB_VALIDATED_CONTACT:"",LB_VALIDATED_SNAPSHOT:""};
+const origin=process.env.NEXT_PUBLIC_WOO_CATALOG_ORIGIN;
+const kind=process.env.NEXT_PUBLIC_WOO_CATALOG_MODE;
+if(prod){
+  if(origin!=="https://store.lovybee.com"||kind!=="production-read"||
+    process.env.LB_RELEASE_APPROVED!=="yes"||process.env.NEXT_PUBLIC_SITE_URL!=="https://lovybee.com"||
+    !process.env.LB_APPROVED_DIGEST)throw Error("Production requires a verified store, approved digest and explicit release approval.");
+  env.LB_INDEX_APPROVED=env.NEXT_PUBLIC_ALLOW_INDEXING=process.env.LB_INDEX_APPROVED==="yes"?"1":"0";
 }
-if(mode==="release"){
- env.NEXT_PUBLIC_BASE_PATH="";
- if(!env.NEXT_PUBLIC_SITE_URL && env.VERCEL_PROJECT_PRODUCTION_URL){
-   const host=env.VERCEL_PROJECT_PRODUCTION_URL;
-   if(!/^[a-z0-9][a-z0-9.-]+\.[a-z]{2,}$/i.test(host))throw Error("Invalid Vercel production host.");
-   env.NEXT_PUBLIC_SITE_URL="https://"+host;
- }
+if(stage&&(!["https://staging.example.test","https://staging.lovybee.com"].includes(origin)||
+    !["staging-read","staging-checkout"].includes(kind)))throw Error("Set an allowlisted staging origin and mode.");
+if(prod||stage){
+  env.NEXT_PUBLIC_WOO_CATALOG_MODE=kind;
+  env.NEXT_PUBLIC_WOO_CATALOG_ORIGIN=origin;
+  const contact=prod?env.LB_PRODUCTION_CONTACT:env.LB_STAGING_CONTACT;
+  if(contact&&contact!==origin+"/wp-json/lovybee/v1/contact")throw Error("Invalid contact endpoint");
+  env.LB_VALIDATED_CONTACT=contact||"";
+}
+const remote=prod||(stage&&origin!=="https://staging.example.test");
+const rows=await snapshot(remote?origin:undefined);
+const digest=validate(rows);
+if(remote){
+  if(digest!==env.LB_APPROVED_DIGEST)throw Error("Review the structural change with npm run snapshot -- --woo first");
+  env.LB_VALIDATED_SNAPSHOT=JSON.stringify(rows);
 }
 const npm=process.env.npm_execpath;
-if(!npm)throw Error("Invoke via npm run build:local or npm run build:release.");
-const run=(bin,args)=>{const r=spawnSync(bin,args,{env,stdio:"inherit"});if(r.status!==0)process.exit(r.status??1);};
-run(process.execPath,[npm,"run","build"]);
-if(mode==="release")run(process.execPath,[resolve("scripts/verify-static.mjs")]);
-else console.log(mode==="staging"?"STAGING ARTIFACT: never publish as production.":"LOCAL SAMPLE ARTIFACT: do not upload or publish.");
+if(!npm)throw Error("Invoke via npm run build:<mode>");
+const run=args=>{const r=spawnSync(process.execPath,args,{env,stdio:"inherit"});if(r.status!==0)process.exit(r.status??1);};
+run([npm,"run","build"]);
+if(!stage)run(["scripts/verify-static.mjs"]);
+console.log(mode,digest);

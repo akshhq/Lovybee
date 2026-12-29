@@ -26,7 +26,7 @@ All structured data is generated centrally in [src/lib/seo.ts](../src/lib/seo.ts
 | `/lifestyle/collection/` | `CollectionPage`, `BreadcrumbList`, `ItemList` | Filterable Lifestyle collection listing |
 | `/skin-care-beauty/` | `CollectionPage`, `BreadcrumbList`, `ItemList` | Skin care & Beauty products (7 visible) |
 | `/skin-care-beauty/collection/` | `CollectionPage`, `BreadcrumbList`, `ItemList` | Filterable Skin care & Beauty listing |
-| `/products/[slug]/` (19 pages) | `WebPage`, `BreadcrumbList`, `Product`, `ImageObject[]`, `PropertyValue[]`, `Offer` (factual) | `sku`, `mpn`, `color`, `material` emitted only when present in catalogue |
+| `/products/[slug]/` (19 pages) | `WebPage`, `BreadcrumbList`, `Product`, `ImageObject[]`, `PropertyValue[]`, `Offer` (factual) | `sku`, `color`, `material` emitted only when present in catalogue |
 | `/about/` | `AboutPage`, `BreadcrumbList`, `FAQPage` | Q&A matches visible Common questions `<details>` block |
 | `/contact/` | `ContactPage`, `BreadcrumbList`, `FAQPage` | Q&A matches visible Enquiry questions `<details>` block |
 | `/privacy-policy/` | `WebPage`, `BreadcrumbList` | Preserves draft legal transparency |

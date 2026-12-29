@@ -48,10 +48,16 @@ jobs:
       - name: Run catalog unit tests
         run: npm test
 
+      - name: Check discovery snapshot and offline commerce contracts
+        run: |
+          npm run snapshot
+          php woocommerce/shelves-test.php
+          php woocommerce/contact-test.php
+          php woocommerce/acceptance-test.php
+
       - name: Build static export
         env:
           NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL || 'https://lovybee.com' }}
-          NEXT_PUBLIC_CONTACT_FORM_ENDPOINT: ""
         run: npm run build:release
 
       - name: Verify static export artifacts
