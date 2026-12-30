@@ -243,7 +243,7 @@ function CartSummary({close}:{close?:()=>void}){
   const {count,subtotal}=useCartTotals();
   return <aside className={styles.summary} aria-label="Cart summary">
     <div className={styles.summaryTotal}><span>Estimated subtotal ({count})</span><strong>{subtotal}</strong></div>
-    <p>Stock, shipping, taxes and discounts are confirmed at checkout.</p>
+    <p>{disconnected?"Review your selections on the next page. Payment is currently unavailable.":"Stock, shipping, taxes and discounts are confirmed at checkout."}</p>
     <QuoteStatus/>
     {(disconnected||(store&&quote&&!busy))&&<Link className={styles.nextStep} href="/checkout/" onClick={close}>
       Proceed to checkout <span aria-hidden="true">→</span>
@@ -289,10 +289,11 @@ function ShoppingBody({cart,close,full=false}:{cart:boolean;close?:()=>void;full
     {live && catalog.status!=="ready" && <CatalogueStatus/>}
     {cart && !lines.length && message && <p role="status">{message}</p>}
     <div className={styles.bagTools}>
-    {!full&&<Link href={cart?"/cart/":"/wishlist/"} onClick={close}>View {cart?"cart":"wishlist"}</Link>}
-    {items.length>0 && <ClearButton key={cart?"cart":"wishlist"} cart={cart} busy={busy} onClear={()=>clear(cart)}/>}
+      {full ? <p className="font-normal text-ink-soft">{temporary?"Browser storage unavailable. Changes last only until you reload.":"Your selections are saved in this browser."}</p>
+        : <Link href={cart?"/cart/":"/wishlist/"} onClick={close}>View {cart?"cart":"wishlist"}</Link>}
+      {items.length>0 && <ClearButton key={cart?"cart":"wishlist"} cart={cart} busy={busy} onClear={()=>clear(cart)}/>}
     </div>
-    {(temporary||full)&&<p className="text-sm text-ink-soft">{temporary?"Browser storage unavailable. Changes last only until you reload.":"Your selections are saved in this browser."}</p>}
+    {temporary&&!full&&<p className="text-sm text-ink-soft">Browser storage unavailable. Changes last only until you reload.</p>}
     <div className={cart&&full&&items.length?styles.cartLayout:styles.shoppingBody}>{rows}{summary}</div>
     {full && <div className={styles.pageLinks}><Link href={cart?"/wishlist/":"/cart/"} onClick={close}>View {cart?"wishlist":"cart"}</Link><Link href="/shop/" onClick={close}>Continue shopping</Link><Link href="/privacy-policy/" onClick={close}>Privacy</Link></div>}
   </>;
@@ -436,6 +437,7 @@ export function ProductPurchase({slug,option,children}:{slug:string;option:strin
         <button className={styles.primary} aria-busy={buying} disabled={locked||qty>max} onClick={buyNow}>{buying?"Checking…":"Buy now"}</button>
       </div>}
       <SaveChoice slug={slug} option={option}/>
+      {disconnected&&available&&<p className={styles.availability}>Buy now opens an order summary. Payment is currently unavailable.</p>}
       {(!checkout||!available) && <p className={styles.availability}>This item is currently unavailable for purchase.</p>}
       {failed&&<button className="underline" onClick={()=>{setFailed(false);if(live)catalog.retry();}}>Check again</button>}
     </div>
@@ -461,7 +463,8 @@ export function AccountPage(){
       <div className={styles.pageLinks}>
         <Link href="/wishlist/">Wishlist ({saved.length})</Link><Link href="/cart/">Shopping cart</Link>
       </div>
-      <p>For guest orders, use the link in your confirmation if available, or <Link className="underline" href="/contact/">contact support</Link>.</p>
+      {store && <p>For guest orders, use the link in your confirmation if available.</p>}
+      <Link className="inline-flex min-h-11 items-center font-semibold text-berry underline underline-offset-4 hover:text-plum" href="/contact/">Contact support</Link>
     </div>
   </section>;
 }
@@ -497,8 +500,6 @@ function CheckoutReview({lines}:{lines:Line[]}){
     </details>
     {live&&catalog.status!=="ready"&&<CatalogueStatus/>}
     {disconnected?<div className={styles.reviewAction}>
-      <h2>Contact &amp; delivery</h2>
-      <p>Enter your email and shipping address at secure checkout when ordering opens.</p>
       <h2>Payment temporarily unavailable</h2>
       <p>Shipping, taxes and stock are unconfirmed. No order has been placed or stock reserved.</p>
       <Link className={styles.nextStep} href="/shop/">Continue shopping</Link>
@@ -536,5 +537,5 @@ export function CheckoutPage(){
   if(!ready || direct===undefined)return <section className={styles.shoppingPage}><h1>Checkout</h1><p role="status">Loading checkout…</p></section>;
   const selection=direct??lines;
   if(selection.length)return <CheckoutReview lines={selection}/>;
-  return <section className={styles.shoppingPage}><h1>Checkout</h1><h2>{direct?"Selection unavailable":"Your cart is empty"}</h2><Link href="/shop/" className="btn">Explore products</Link></section>;
+  return <section className={styles.shoppingPage}><h1>Checkout</h1><h2 className="mb-5 text-product">{direct?"Selection unavailable":"Your cart is empty"}</h2><Link href="/shop/" className="btn">Explore products</Link></section>;
 }

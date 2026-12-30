@@ -1,4 +1,4 @@
-import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { PolicyPage } from "@/components/PolicyPage";
 import { JsonLd } from "@/components/JsonLd";
 import { siteConfig } from "@/config/site";
 import { buildPageMetadata, buildWebPageJsonLd } from "@/lib/seo";
@@ -14,52 +14,37 @@ export const metadata = buildPageMetadata({
 
 export default function TermsPage() {
   return (
-    <div className="pb-24 pt-8">
-      <div className="mx-auto max-w-3xl space-y-10 px-4 sm:px-8">
-        <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Terms of Use" }]} />
+    <PolicyPage title="Terms of Use">
+      <section className="space-y-2 leading-relaxed">
+        <h2 className="font-display text-2xl">
+          Product selection and ordering
+        </h2>
+        <p>
+          Saving an item does not reserve stock. Where online ordering is available, WooCommerce
+          checks availability and confirms the final amount at checkout. For tracking, use the
+          private order status link if your confirmation includes one. Contact Lovy Bee for help.
+        </p>
+      </section>
 
-        <div className="bezel-outer">
-          <article className="bezel-inner space-y-8 bg-paper p-7 sm:p-12">
-            <div>
-              <span className="eyebrow-pill">Draft for review</span>
-              <h1 className="mt-4 text-[clamp(2.4rem,5.5vw,4rem)] leading-[0.95] tracking-[-0.03em]">
-                Terms of Use
-              </h1>
-            </div>
+      <section className="space-y-2 leading-relaxed">
+        <h2 className="font-display text-2xl">
+          Marketplace Purchase Disclaimer
+        </h2>
+        <p>
+          {siteConfig.marketplaces.disclaimer} {siteConfig.marketplaces.orderEnquiryNote}
+        </p>
+      </section>
 
-          <section className="space-y-2 leading-relaxed">
-            <h2 className="font-display text-2xl">
-              Product selection and ordering
-            </h2>
-            <p>
-              Saving an item does not reserve stock. Where online ordering is available, WooCommerce
-              checks availability and confirms the final amount at checkout. For tracking, use the
-              private order status link if your confirmation includes one. Contact Lovy Bee for help.
-            </p>
-          </section>
-
-          <section className="space-y-2 leading-relaxed">
-            <h2 className="font-display text-2xl">
-              Marketplace Purchase Disclaimer
-            </h2>
-            <p>
-              {siteConfig.marketplaces.disclaimer} {siteConfig.marketplaces.orderEnquiryNote}
-            </p>
-          </section>
-
-          <section className="space-y-2 leading-relaxed">
-            <h2 className="font-display text-2xl">
-              Brand Intellectual Property
-            </h2>
-            <p>
-              Lovy Bee branding, product creatives, and photography belong to{" "}
-              {siteConfig.brand.name}. Please do not reproduce brand imagery or copy without
-              permission.
-            </p>
-          </section>
-          </article>
-        </div>
-      </div>
+      <section className="space-y-2 leading-relaxed">
+        <h2 className="font-display text-2xl">
+          Brand Intellectual Property
+        </h2>
+        <p>
+          Lovy Bee branding, product creatives, and photography belong to{" "}
+          {siteConfig.brand.name}. Please do not reproduce brand imagery or copy without
+          permission.
+        </p>
+      </section>
       <JsonLd
         data={buildWebPageJsonLd({
           type: "WebPage",
@@ -72,6 +57,6 @@ export default function TermsPage() {
           ],
         })}
       />
-    </div>
+    </PolicyPage>
   );
 }

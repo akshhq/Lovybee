@@ -83,10 +83,10 @@ export default function ContactPage() {
 
       <header className="mb-8 mt-5">
         <span className="eyebrow-pill">Get in touch</span>
-        <h1 className="mt-5 text-[clamp(1.92rem,6vw,4.5rem)] leading-[0.9] tracking-[-0.03em]">
-          Contact &amp; <span className="layered">customisation</span>
+        <h1 className="mt-5 text-display leading-[1.05] text-balance tracking-[-0.03em]">
+          Contact &amp; <span className="text-berry">customisation</span>
         </h1>
-        <p className="mt-6 max-w-xl text-[1.1rem] leading-relaxed text-ink-soft">
+        <p className="mt-6 max-w-xl text-body sm:text-action leading-relaxed text-ink-soft">
           Colours, lamp compatibility, custom 3D batches, or bulk gifting. Orders already placed on
           Amazon or Flipkart are handled by that marketplace&apos;s support.
         </p>
@@ -120,7 +120,7 @@ export default function ContactPage() {
           </div>
 
           <div className="rounded-3xl bg-paper-deep p-6 ring-1 ring-ink/[0.08]">
-            <p className="text-[0.95rem] leading-relaxed text-ink-soft">
+            <p className="text-body leading-relaxed text-ink-soft">
               {siteConfig.marketplaces.orderEnquiryNote}
             </p>
           </div>
@@ -132,17 +132,17 @@ export default function ContactPage() {
       </div>
 
       <section aria-labelledby="contact-faq" className="mt-14 max-w-3xl">
-        <h2 id="contact-faq" className="text-3xl leading-tight sm:text-4xl">
+        <h2 id="contact-faq" className="text-section leading-tight">
           Enquiry questions
         </h2>
         <div className="mt-6 divide-y divide-ink/10 border-y border-ink/10">
           {contactFaq.map((item) => (
-            <details key={item.question} className="group py-4">
-              <summary className="cursor-pointer list-none font-display text-xl text-ink marker:hidden flex items-center justify-between gap-4">
+            <details key={item.question} className="group">
+              <summary className="cursor-pointer py-4 list-none font-display text-product hover:text-berry text-ink marker:hidden flex items-center justify-between gap-4">
                 <span>{item.question}</span>
                 <span aria-hidden="true" className="text-ink-soft transition-transform group-open:rotate-45">+</span>
               </summary>
-              <p className="mt-3 max-w-2xl leading-relaxed text-ink-soft">{item.answer}</p>
+              <p className="pb-4 max-w-2xl leading-relaxed text-ink-soft">{item.answer}</p>
             </details>
           ))}
         </div>

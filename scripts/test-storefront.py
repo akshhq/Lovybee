@@ -307,7 +307,24 @@ def release_test(page,base,width):
         check_view(path)
         if path == "/":
             check_home_design(page, width)
+        if path == "/shop/":
+            fills = page.locator("main article .btn").evaluate_all("els=>els.map(e=>getComputedStyle(e).backgroundColor)")
+            assert len(fills)==19 and len(set(fills))==1, (path,width,fills)
+            assert page.locator("main article h3 a").evaluate_all("els=>els.every(e=>e.offsetHeight>=44)")
+        if path in ["/about/", "/contact/"]:
+            summaries=page.locator("main summary")
+            assert summaries.count() and summaries.evaluate_all("els=>els.every(e=>e.offsetHeight>=44)")
+            summaries.first.click()
+            assert summaries.first.evaluate("s=>s.parentElement.open")
+            summaries.first.click()
+        if path == "/account/":
+            assert page.locator('main a[href="/wishlist/"], main a[href="/cart/"]').evaluate_all(
+                "els=>els.length===2 && els.every(e=>e.offsetHeight>=44)")
+        if path in ["/terms/", "/privacy-policy/", "/shipping-returns/"]:
+            expect(page.locator('nav[aria-label="Related policies and support"] a')).to_have_count(3)
         if path.startswith("/products/"):
+            assert page.locator('main nav[aria-label="Breadcrumb"] a').evaluate_all(
+                "els=>els.length && els.every(e=>e.offsetHeight>=44)")
             expect(page.locator('button[aria-label="Open the photo full screen"] img')).to_have_attribute("src",re.compile("-01.webp"))
             assert not page.get_by_text("View 360°",exact=True).count()
         if path in ["/","/shop/","/lifestyle/","/skin-care-beauty/collection/","/products/spiral-vase-3d-lamp-blue/"]:
@@ -514,7 +531,12 @@ def release_test(page,base,width):
     go("/products/spiral-vase-3d-lamp-blue/")
     button("Save to wishlist").click()
     go("/wishlist/")
-    button("Move to cart").click()
+    move=button("Move to cart")
+    expect(move).to_be_visible()
+    assert move.evaluate("e=>e.offsetHeight>=44 && e.offsetWidth>=110")
+    if width<=390:
+        assert page.locator("main article").first.bounding_box()["width"]>=width*0.7
+    move.click()
     expect(page.locator("dialog[open]")).to_contain_text("499.00")
     page.keyboard.press("Escape")
     expect(page.locator("main")).to_contain_text("wishlist is empty")
@@ -525,6 +547,8 @@ def release_test(page,base,width):
     button("Add to cart").click()
     panel=page.locator("dialog[open]")
     expect(panel).to_contain_text("499.00")
+    expect(panel).to_contain_text("Payment is currently unavailable")
+    assert panel.locator("button").evaluate_all("els=>els.every(e=>e.offsetHeight>=44)")
     page.keyboard.press("Escape")
     go("/cart/")
     button("Increase quantity").click()
@@ -546,12 +570,14 @@ def release_test(page,base,width):
     expect(page.locator("#enquiryType")).to_have_value("Custom 3D Creation")
     button("Prepare message").click()
     expect(page.locator("#fullName")).to_have_attribute("aria-invalid","true")
+    expect(page.locator("#fullName")).to_be_focused()
     page.locator("#fullName").fill("Synthetic Visitor")
     page.locator("#message").fill("Desk lamp design request")
     page.get_by_label("Quantity",exact=True).fill("2")
     phone = page.get_by_label("Phone number (WhatsApp)", exact=True)
     button("Prepare message").click()
     expect(page.locator("#email-error")).to_have_text("Email is required.")
+    expect(page.locator("#email")).to_be_focused()
     expect(phone).to_have_attribute("aria-invalid", "false")
     phone.fill("123")
     button("Prepare message").click()
@@ -561,7 +587,14 @@ def release_test(page,base,width):
     expect(page.locator("#email-error")).to_have_text("Email is required.")
     expect(page.locator("textarea[readonly]")).to_have_count(0)
     page.locator("#email").fill("visitor@example.test")
+    quantity=page.get_by_label("Quantity",exact=True)
+    quantity.fill("0")
     button("Prepare message").click()
+    expect(quantity).to_be_focused()
+    expect(quantity).to_have_attribute("aria-invalid","true")
+    quantity.fill("2")
+    button("Prepare message").click()
+    expect(page.locator("textarea[readonly]")).to_be_focused()
     expect(page.locator("textarea[readonly]")).to_have_value(re.compile("202 555 0142"))
     phone.fill("")
     button("Prepare message").click()

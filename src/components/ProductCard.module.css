@@ -24,12 +24,11 @@
 .info { padding:clamp(1rem,1.55vw,1.45rem); display:flex; flex-direction:column; flex:1; gap:.65rem; }
 .info h3 {
   font:650 var(--text-product)/1.3 var(--font-sans);
-  min-height:2.6em;
   margin:0;
   letter-spacing:-.012em;
   overflow-wrap:anywhere;
 }
-.info h3 a { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.info h3 a { min-height:max(44px,2.6em); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
 .info h3 a:hover { color:var(--card-accent); text-decoration:underline; }
 .rating { display:flex; align-items:center; gap:.5rem; font-size:var(--text-body); color:var(--color-ink-soft); }
 .stars { position:relative; display:inline-block; color:#ceb9d3; line-height:1.2; letter-spacing:.04em; }

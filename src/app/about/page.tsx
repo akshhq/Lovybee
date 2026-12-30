@@ -45,10 +45,10 @@ export default function AboutPage() {
         <div className="mt-10 grid items-center gap-12 lg:grid-cols-12">
           <div className="min-w-0 lg:col-span-7">
             <span className="eyebrow-pill">About Lovy Bee</span>
-            <h1 className="mt-5 text-[clamp(2.3rem,5.4vw,4.7rem)] leading-[0.93] tracking-[-0.03em]">
-              Thoughtfully made. <span className="layered">Lovely</span> by design.
+            <h1 className="mt-5 text-display leading-[1.06] text-balance tracking-[-0.03em]">
+              Thoughtfully made. <span className="text-berry">Lovely</span> by design.
             </h1>
-            <div className="mt-8 max-w-2xl space-y-5 text-[1.08rem] leading-relaxed text-ink-soft">
+            <div className="mt-8 max-w-2xl space-y-5 text-body sm:text-action leading-relaxed text-ink-soft">
               <p>
                 Lovy Bee is an independent Indian brand built around two collections. Skin care &amp; Beauty brings together acne patches and Korean nail designs. Lifestyle includes 3D-printed lamps, controller stands, dashboard idols and motorsport decor.
               </p>
@@ -136,17 +136,17 @@ export default function AboutPage() {
       </section>
 
       <section aria-labelledby="about-faq" className="mx-auto max-w-[88rem] px-4 py-12 sm:px-8">
-        <h2 id="about-faq" className="text-3xl leading-tight sm:text-4xl">
+        <h2 id="about-faq" className="text-section leading-tight">
           Common questions
         </h2>
         <div className="mt-6 max-w-3xl divide-y divide-ink/10 border-y border-ink/10">
           {aboutFaq.map((item) => (
-            <details key={item.question} className="group py-4">
-              <summary className="cursor-pointer list-none font-display text-xl text-ink marker:hidden flex items-center justify-between gap-4">
+            <details key={item.question} className="group">
+              <summary className="cursor-pointer py-4 list-none font-display text-product hover:text-berry text-ink marker:hidden flex items-center justify-between gap-4">
                 <span>{item.question}</span>
                 <span aria-hidden="true" className="text-ink-soft transition-transform group-open:rotate-45">+</span>
               </summary>
-              <p className="mt-3 max-w-2xl leading-relaxed text-ink-soft">{item.answer}</p>
+              <p className="pb-4 max-w-2xl leading-relaxed text-ink-soft">{item.answer}</p>
             </details>
           ))}
         </div>

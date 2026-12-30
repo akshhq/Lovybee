@@ -180,7 +180,7 @@
   }
 
   .bezel-inner {
-    border-radius: calc(2rem - 0.375rem);
+    border-radius: var(--radius-card);
     background-color: #ffffff;
     box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.85);
     overflow: hidden;
@@ -196,7 +196,7 @@
   }
 
   .bezel-inner-dark {
-    border-radius: calc(2rem - 0.375rem);
+    border-radius: var(--radius-card);
     background-color: var(--color-plum);
     box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12);
     overflow: hidden;
@@ -212,7 +212,7 @@
   }
 
   .bezel-inner-sm {
-    border-radius: calc(1.5rem - 0.3125rem);
+    border-radius: var(--radius-tile);
     background-color: #ffffff;
     box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.85);
     overflow: hidden;
@@ -280,6 +280,8 @@
       box-shadow 0.5s var(--ease-agency),
       color 0.35s var(--ease-agency);
   }
+
+  .btn:not(:has(.btn-disc)) { justify-content:center; padding-inline:1.25rem; }
 
   .btn:hover {
     background-color: var(--btn-bg-hover);
@@ -404,7 +406,8 @@
     background-color: #ffffff;
     border-radius: 1rem;
     padding: 0.8rem 1rem;
-    font-size: 0.97rem;
+    font-size: var(--text-body);
+    min-width: 0;
     color: var(--color-ink);
     box-shadow:
       0 0 0 1px rgba(65, 34, 26, 0.11),
@@ -424,6 +427,7 @@
       0 0 0 2px var(--color-berry),
       0 8px 20px -12px rgba(118, 48, 67, 0.25);
   }
+  .field[aria-invalid=true] { border-color:var(--color-berry); }
   .field:disabled {
     opacity: 0.55;
   }

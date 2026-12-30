@@ -126,7 +126,7 @@ export function CatalogExplorer({lockedCategory,renderGallery}:Props) {
   const section=lockedCategory??category;
   const searchString=params.toString();
   return <div className={styles.catalogue} data-theme={section==="skin-care-beauty"?"beauty":"3d"}
-    data-shop={section==="skin-care-beauty"?"beauty":"lifestyle"} data-gallery={!!renderGallery}>
+    data-shop={section==="skin-care-beauty"?"beauty":section} data-gallery={!!renderGallery}>
     {!renderGallery && <FilterBar query={query} order={order} count={ready?results.length:undefined} arrivals={arrivals}
       showPrices={showPrices} best={!!best.length}
       onSearch={q=>change({q},true)} onSort={sort=>change({sort})}>

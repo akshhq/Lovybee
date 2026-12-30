@@ -181,7 +181,7 @@
   justify-self: end;
   min-height: 48px;
   padding: 0 20px;
-  border-radius: 28px;
+  border-radius: var(--radius-pill);
   white-space: nowrap;
   font-weight: 600;
   background: var(--accent);
@@ -230,6 +230,7 @@
 }
 .listing h1 {color:var(--strong);}
 .catalogue { max-width:88rem; margin:clamp(1.4rem,3vw,3rem) auto 0; }
+.catalogue[data-shop="all"] { --purchase-color:var(--color-berry); --strong:var(--color-berry); --tint:var(--color-blush); }
 .catalogue[data-gallery=true] { max-width:96rem; margin-top:1.45rem; }
 .grid {
   display:grid;
@@ -240,9 +241,9 @@
 .grid article h3 { color:var(--ink); }
 .resultsLine {
   display:flex; align-items:center; flex-wrap:wrap; gap:.35rem .65rem;
-  margin-top:.75rem; font-weight:600; font-size:.9rem;
+  margin-top:.75rem; font-weight:600; font-size:var(--text-ui);
 }
-.resultsLine span { background:var(--paper); color:var(--ink); border-radius:2rem; padding:.35rem .9rem; overflow-wrap:anywhere; }
+.resultsLine span { background:var(--paper); color:var(--ink); border-radius:var(--radius-pill); padding:.35rem .9rem; overflow-wrap:anywhere; }
 .resultsLine button { min-height:44px; text-decoration:underline; text-underline-offset:.25rem; cursor:pointer; }
 .catalogue[data-gallery=true] .resultsLine { margin-inline:4%; }
 @media(max-width:1080px){.grid {grid-template-columns:repeat(3,minmax(0,1fr));}}
@@ -252,7 +253,7 @@
 .opening { background-image:var(--paper-contours),radial-gradient(ellipse at 50% 36%,var(--halo),var(--base) 74%); background-size:440px,cover; }
 .card img { background:white; }
 .card[data-offset="0"] > a { box-shadow: 0 28px 38px -21px #36201c55; }
-.productLink { padding:0 1.25rem; border:1px solid; border-radius:2rem; text-decoration:none; }
+.productLink { padding:0 1.25rem; border:1px solid; border-radius:var(--radius-pill); text-decoration:none; }
 .details h2 { letter-spacing:-.028em; }
 
-@media(max-width:600px){.introCopy {font-size:.94rem;} .opening {padding-top:1.6rem;} }
+@media(max-width:600px){.introCopy {font-size:var(--text-body);} .opening {padding-top:1.6rem;} }

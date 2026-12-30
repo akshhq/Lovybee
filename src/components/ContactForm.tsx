@@ -2,6 +2,7 @@
 
 import { ArrowRight, ArrowUpRight } from "@/components/BrandIcons";
 import { Suspense, useState } from "react";
+import { flushSync } from "react-dom";
 import { siteConfig } from "@/config/site";
 import { useCatalog } from "./LiveCatalog";
 
@@ -76,17 +77,23 @@ function EnquiryFields({custom,subject}:{custom:boolean;subject:string}){
       nextErrors.message = "Please enter a message of at least 10 characters.";
     }
 
-    setErrors(nextErrors);
+    if (printing && form.quantity && !/^[1-9]\d{0,5}$/.test(form.quantity)) {
+      nextErrors.quantity = "Enter a whole number greater than zero.";
+    }
+    // Commit error descriptions before focusing, without stealing focus on a later frame.
+    flushSync(() => setErrors(nextErrors));
     return Object.keys(nextErrors).length === 0;
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (status === "submitting") return;
-    if(printing && form.quantity && !/^[1-9]\d{0,5}$/.test(form.quantity)){
-      setErrors({quantity:"Enter a whole number greater than zero."});return;
+    if (!validate()) {
+      const first = e.currentTarget.querySelector<HTMLElement>('[aria-invalid="true"]');
+      first?.focus({preventScroll:true});
+      first?.scrollIntoView({block:"center", behavior:"instant"});
+      return;
     }
-    if (!validate()) return;
 
     const details=printing ? [
       form.dimensions && "Dimensions — "+form.dimensions+" "+units,
@@ -99,7 +106,7 @@ function EnquiryFields({custom,subject}:{custom:boolean;subject:string}){
       setDraft([form.enquiryType,form.fullName.trim(),form.email.trim(),form.phone.trim(),message].filter(Boolean).join("\n"));
       return;
     }
-    const trap=new FormData(e.currentTarget as HTMLFormElement).get("website");
+    const trap=new FormData(e.currentTarget).get("website");
     setStatus("submitting");
     setStatusMessage("");
 
@@ -143,15 +150,15 @@ function EnquiryFields({custom,subject}:{custom:boolean;subject:string}){
 
   return (
     <div className="bezel-outer">
-      <div className="bezel-inner bg-paper p-6 sm:p-10 space-y-8">
+      <div className="bezel-inner bg-paper p-4 sm:p-10 space-y-5">
         <div>
           <span className="eyebrow-pill">Enquiry</span>
-          <h2 className="mt-4 font-display text-3xl text-ink">{printing?"Request a custom product":"Get in touch"}</h2>
+          <h2 className="mt-4 font-display text-lead text-ink">{printing?"Request a custom product":"Get in touch"}</h2>
         </div>
 
         {!formEnabled && <p className="text-ink-soft">Prepare your enquiry here, then copy it into an Instagram message. Nothing is sent automatically.</p>}
         <p id="contact-help" className="text-sm text-ink-soft">Email is required. Your WhatsApp number is optional.</p>
-        <form method="post" onSubmit={handleSubmit} onChange={()=>{setCopied(false);setDraft("");setStatus("idle");}} noValidate className="space-y-6">
+        <form method="post" onSubmit={handleSubmit} onChange={()=>{setCopied(false);setDraft("");setStatus("idle");}} noValidate className="space-y-5">
           <input hidden name="website" autoComplete="off" tabIndex={-1} aria-hidden="true"/>
           <div className="grid gap-6 sm:grid-cols-2">
             <div>
@@ -167,7 +174,7 @@ function EnquiryFields({custom,subject}:{custom:boolean;subject:string}){
                 autoComplete="name"
                 disabled={status==="submitting"}
                 value={form.fullName}
-                onChange={(e) => setForm({ ...form, fullName: e.target.value })}
+                onChange={(e) => {setForm({ ...form, fullName: e.target.value });setErrors({...errors,fullName:undefined});}}
                 className="field"
               />
               {errors.fullName && <p id="fullName-error" role="alert" className={errorClass}>{errors.fullName}</p>}
@@ -251,7 +258,7 @@ function EnquiryFields({custom,subject}:{custom:boolean;subject:string}){
               required
               disabled={status==="submitting"}
               value={form.message}
-              onChange={(e) => setForm({ ...form, message: e.target.value })}
+              onChange={(e) => {setForm({ ...form, message: e.target.value });setErrors({...errors,message:undefined});}}
               className="field resize-y"
             />
             {errors.message && <p id="message-error" role="alert" className={errorClass}>{errors.message}</p>}
@@ -260,8 +267,13 @@ function EnquiryFields({custom,subject}:{custom:boolean;subject:string}){
           {printing && <fieldset className="grid gap-4 sm:grid-cols-2">
             <legend className="label mb-3">Project details</legend>
             <label>Approximate dimensions<input className="field mt-1" maxLength={120} placeholder="Length × width × height" value={form.dimensions} onChange={e=>setForm({...form,dimensions:e.target.value})}/></label>
-            <label>Quantity<input className="field mt-1" inputMode="numeric" maxLength={6} value={form.quantity} onChange={e=>setForm({...form,quantity:e.target.value})}/>
-              {errors.quantity && <span role="alert">{errors.quantity}</span>}</label>
+            <div>
+              <label htmlFor="quantity">Quantity</label>
+              <input id="quantity" className="field mt-1" inputMode="numeric" maxLength={6} aria-invalid={!!errors.quantity}
+              aria-describedby={errors.quantity?"quantity-error":undefined} value={form.quantity}
+              onChange={e=>{setForm({...form,quantity:e.target.value});setErrors({...errors,quantity:undefined});}}/>
+              {errors.quantity && <span id="quantity-error" className={errorClass} role="alert">{errors.quantity}</span>}
+            </div>
             <label>Units<select className="field mt-1" value={units} onChange={e=>setUnits(e.target.value)}>
               <option>mm</option><option>cm</option><option>in</option>
             </select></label>
@@ -279,14 +291,14 @@ function EnquiryFields({custom,subject}:{custom:boolean;subject:string}){
             </p>
           )}
 
-          <button type="submit" aria-busy={status === "submitting"} data-prepared={!!draft} disabled={status === "submitting"} className="btn group">
+          <button type="submit" aria-busy={status === "submitting"} data-prepared={!!draft} disabled={status === "submitting"} className="btn group max-sm:w-full">
             <span>{status === "submitting" ? "Sending…" : formEnabled ? "Send message" : "Prepare message"}</span>
             <span className="btn-disc" aria-hidden="true">
               <ArrowRight className="h-4 w-4" strokeWidth={1.35} />
             </span>
           </button>
-          {draft && <div role="status" className="space-y-3">
-            <label>Copy your message<textarea className="field" rows={7} readOnly value={draft} onFocus={e=>e.target.select()}/></label>
+          {draft && <div role="status" className="grid gap-3 sm:grid-cols-2">
+            <label className="sm:col-span-2">Copy your message<textarea className="field mt-2" rows={7} autoFocus readOnly value={draft} onFocus={e=>e.target.select()}/></label>
             <button type="button" className="btn" onClick={async()=>{
               try{await navigator.clipboard.writeText(draft);setCopied(true);}
               catch{document.querySelector<HTMLTextAreaElement>("textarea[readonly]")?.select();}

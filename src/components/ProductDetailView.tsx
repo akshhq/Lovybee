@@ -43,6 +43,8 @@ export function ProductDetailView({ product, relatedProducts, frames }: ProductD
   const images = galleryImages(product);
   const photos = images.filter(isProductPhoto);
   const specs = product.specifications?.filter((spec) => spec.label !== "Colours" || !product.variants?.length);
+  const enquiry = new URLSearchParams({item:product.slug});
+  if (variant) enquiry.set("variant", variant.id);
   const linkedImage = product.images[variant?.imageIndex ?? -1];
   const exactPhoto = !!linkedImage && isProductPhoto(linkedImage);
   const initialPhoto = exactPhoto ? Math.max(0, images.indexOf(linkedImage)) : 0;
@@ -160,12 +162,12 @@ export function ProductDetailView({ product, relatedProducts, frames }: ProductD
             </details>}
             <details>
               <summary>Delivery &amp; returns</summary>
-              <p><Link href={"/contact/?item="+encodeURIComponent(product.slug)}>Ask us about delivery to your PIN code and return options for this item.</Link> <Link href="/shipping-returns/">Shipping &amp; returns</Link></p>
+              <p><Link href={"/contact/?"+enquiry.toString()}>Ask us about delivery to your PIN code and return options for this item.</Link> <Link href="/shipping-returns/">Shipping &amp; returns</Link></p>
             </details>
             {is3D && <details>
               <summary>Custom 3D printing</summary>
               <p>Tell us the size, quantity and finish you have in mind so we can check what’s possible.</p>
-              <Link className={styles.custom} href={"/contact/?type=custom&item="+encodeURIComponent(product.slug)}>
+              <Link className={styles.custom} href={"/contact/?type=custom&"+enquiry.toString()}>
                 Request a Custom 3D Print <ArrowRight />
               </Link>
             </details>}
