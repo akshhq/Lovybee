@@ -203,11 +203,11 @@ export function ShoppingNav({onOpen}:{onOpen:()=>void}){
   return (["Wishlist","Cart"] as const).map(tab=>{
     const count=tab==="Wishlist"?saved.length:lines.reduce((sum,l)=>sum+l.quantity,0);
     const badge=count>99?"99+":String(count);
-    return <button key={tab} type="button" aria-label={count?tab+", "+badge+(count===1?" item":" items"):tab} title={tab} disabled={!ready} aria-haspopup="dialog" className={styles.nav} onClick={()=>{onOpen();show(tab);}}><Icon heart={tab==="Wishlist"}/>{count>0&&<small>{badge}</small>}</button>;
+    return <button key={tab} type="button" aria-label={count?tab+", "+badge+(count===1?" item":" items"):tab} title={tab} disabled={!ready} aria-haspopup="dialog" className={`icon-action ${styles.nav}`} onClick={()=>{onOpen();show(tab);}}><Icon heart={tab==="Wishlist"}/>{count>0&&<small>{badge}</small>}</button>;
   });
 }
 export function AccountNav(){
-  return <Link href="/account/" className={styles.nav} aria-label="My account" title="My account"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg></Link>;
+  return <Link href="/account/" className={`icon-action ${styles.nav}`} aria-label="My account" title="My account"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg></Link>;
 }
 function useCartTotals(selection?:Line[]){
   const {lines:cartLines,lookup,quote}=useShop();
@@ -325,7 +325,7 @@ function Quantity({value,set,disabled,max=99}:{value:number;set:(n:number)=>void
 }
 export function CardWish(item:Pick){
   const {ready,saved,toggle,lookup}=useShop(),chosen=saved.some(s=>keyFor(s)===keyFor(item));
-  return <button type="button" className={styles.cardWish} aria-label={(chosen?"Remove from wishlist: ":"Add to wishlist: ")+lookup(item.slug)?.name} aria-pressed={chosen} disabled={!ready} onClick={()=>toggle(item)}><Icon heart filled={chosen}/></button>;
+  return <button type="button" className={`icon-action icon-surface ${styles.cardWish}`} aria-label={(chosen?"Remove from wishlist: ":"Add to wishlist: ")+lookup(item.slug)?.name} aria-pressed={chosen} disabled={!ready} onClick={()=>toggle(item)}><Icon heart filled={chosen}/></button>;
 }
 export function SaveChoice(item:Pick){
   const {ready,saved,toggle,temporary}=useShop(),chosen=saved.some(s=>keyFor(s)===keyFor(item));
@@ -379,9 +379,9 @@ export function CardPurchase({slug,option,href,hasChoices}:Pick & {href:string;h
         : <span>{!live&&!store?"Price on enquiry":mapped&&!failed?"Checking price…":"Price unavailable"}</span>}
     </div>
     {failed && <small role="status">Check product details before ordering.</small>}
-    {canBuy ? <button type="button" className={styles.cardAdd} aria-busy={buying} disabled={!ready||busy||buying} onClick={buyNow}>
+    {canBuy ? <button type="button" className={`btn ${styles.cardAdd}`} aria-busy={buying} disabled={!ready||busy||buying} onClick={buyNow}>
       <Icon heart={false}/>{buying?"Checking…":"Buy Now"}
-    </button> : <Link href={href} className={styles.cardAdd}>
+    </button> : <Link href={href} className={`btn ${styles.cardAdd}`}>
       <Icon heart={false}/>{hasChoices?"Choose options":"View product"}
     </Link>}
   </div>;

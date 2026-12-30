@@ -67,7 +67,7 @@ export function HomeHero() {
           <span className="sr-only"> — Skin care &amp; Beauty and Lifestyle</span>
         </h1>
         <p className={styles.slogan}>{siteConfig.brand.tagline}</p>
-        <Link className={styles.shop} href="/shop/"
+        <Link className={`btn ${styles.shop}`} href="/shop/"
           onPointerDown={event=>{
             if(reduce || event.pointerType==="mouse")return;
             const el=event.currentTarget,rect=el.getBoundingClientRect();
@@ -84,12 +84,12 @@ export function HomeHero() {
         >Shop all products <ArrowRight /></Link>
       </div>
       <div className={styles.controls}>
-        <button type="button" aria-label="Previous slide" onClick={() => move(-1)}><ChevronLeft /></button>
+        <button className="icon-action icon-surface" type="button" aria-label="Previous slide" onClick={() => move(-1)}><ChevronLeft /></button>
         {scenes.map(({ name, alt }, index) => (
           <button
             key={name}
             type="button"
-            className={styles.dot}
+            className={`icon-action ${styles.dot}`}
             aria-label={`Show slide ${index + 1}, ${alt}`}
             aria-current={active === index}
             onClick={() => setActive(index)}
@@ -98,7 +98,7 @@ export function HomeHero() {
               layoutId={reduce?undefined:"campaign-indicator"} transition={{duration:.38,ease:"easeOut"}}/>}
           </button>
         ))}
-        <button type="button" aria-label="Next slide" onClick={() => move(1)}><ChevronRight /></button>
+        <button className="icon-action icon-surface" type="button" aria-label="Next slide" onClick={() => move(1)}><ChevronRight /></button>
       </div>
       <span className="sr-only" aria-live="polite" aria-atomic="true">
         {active + 1} of {scenes.length}. {scenes[active].alt}

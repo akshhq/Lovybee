@@ -1,10 +1,10 @@
 .link {
-  color:var(--color-ink-soft); display:flex; align-items:center; gap:.4rem; min-height:42px; border-radius:2rem;
-  padding:0 clamp(.6rem,1vw,1rem); font-weight:650; font-size:.9rem; white-space:nowrap;
+  color:var(--color-ink-soft); display:flex; align-items:center; gap:.4rem; min-height:44px; border-radius:var(--radius-pill);
+  padding:0 clamp(.6rem,1vw,1rem); font-weight:650; font-size:var(--text-ui); white-space:nowrap;
 }
 .link svg {color:var(--color-berry);}
 .link:is(:hover,:focus-visible,[aria-expanded=true]) {background:var(--color-blush);color:var(--color-plum);}
-.link[aria-current=page] {background:#ba1455;color:white;}
+.link[aria-current=page] {background:var(--color-berry);color:var(--color-paper);}
 .link[aria-current=page] svg {color:inherit;}
 .link[aria-expanded=true] svg {transform:rotate(180deg);}
 /* Padding keeps the pointer inside the same target on its way to the list. */
@@ -12,18 +12,18 @@
 .flyout ul {
   width:15rem;
   padding:.45rem; background:var(--color-paper); border:1px solid var(--color-line);
-  border-radius:1.25rem; box-shadow:0 14px 28px #44261c1c; color:var(--color-ink);
+  border-radius:var(--radius-tile); box-shadow:0 14px 28px #44261c1c; color:var(--color-ink);
 }
-.flyout a {display:block; padding:.8rem 1rem; border-radius:.85rem; font-size:.95rem; font-weight:650;}
+.flyout a {display:block; padding:.8rem 1rem; border-radius:var(--radius-control); font-size:var(--text-body); font-weight:650;}
 .flyout a:is(:hover,:focus-visible) {background:var(--color-blush);color:var(--color-plum);}
 @media(prefers-reduced-motion:no-preference){
   .link,.flyout a {transition:color .18s,background-color .18s;}
   .link svg {transition:transform .2s;}
 }
-@media(min-width:64rem) and (max-width:70rem){.link {font-size:.82rem;padding:0 .55rem;}}
+@media(min-width:64rem) and (max-width:70rem){.link {padding:0 .45rem;}}
 
 .link {position:relative;isolation:isolate;}
-.pill {position:absolute;inset:0;z-index:-1;border-radius:inherit;background:#ba1455;}
+.pill {position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--color-berry);}
 .link:has(.pill) {background:transparent;}
 @media(prefers-reduced-motion:no-preference){
   .flyout:not([hidden]) {transform-origin:50% top; animation:openMenu .31s var(--ease-agency);}

@@ -224,6 +224,43 @@ def swipe(page,locator):
     page.mouse.up()
 
 
+def check_home_design(page, width):
+    # Compare rendered styles on the resting homepage, after fonts and images load.
+    metrics = page.evaluate("""() => {
+        const rect = el => el.getBoundingClientRect();
+        const visible = [...document.body.querySelectorAll('*')].filter(el =>
+            !el.closest('svg') && rect(el).width > 1 && el.checkVisibility({checkOpacity:true}));
+        const text = visible.filter(el => [...el.childNodes].some(n =>
+            n.nodeType === Node.TEXT_NODE && n.textContent.trim()));
+        const buttons = visible.filter(el => el.tagName === 'BUTTON');
+        const distinct = (items, ...props) => new Set(items.map(el =>
+            props.map(prop => getComputedStyle(el)[prop]).join('|'))).size;
+        const hero = document.querySelector('section[aria-label="Lovy Bee collections"] a[href="/shop/"]');
+        const actions = [...document.querySelectorAll('section[aria-labelledby="featured"] article .btn')];
+        const cards = [...document.querySelectorAll('section[aria-labelledby="collections"] a')];
+        const wordmark = document.querySelector('footer p[aria-hidden="true"]');
+        return {
+            buttons: distinct(buttons, 'backgroundColor','color','fontSize','fontWeight','borderRadius','borderWidth'),
+            sizes: distinct(text, 'fontSize'), colors: distinct(text, 'color'), radii: distinct(visible, 'borderRadius'),
+            hero: rect(hero).width, height: rect(hero).height,
+            cards: actions.map(el => rect(el).width),
+            fills: distinct([hero, ...actions], 'backgroundColor'),
+            headings: cards.map(el => rect(el.querySelector('h3')).top),
+            links: cards.map(el => rect(el.querySelector('span')).top),
+            wordmark: rect(wordmark).width ? parseFloat(getComputedStyle(wordmark).fontSize) : 0
+        };
+    }""")
+    for key, limit in [('buttons', 5), ('sizes', 10), ('colors', 12), ('radii', 6)]:
+        assert metrics[key] <= limit, (width, key, metrics)
+    assert metrics['height'] >= 44 and metrics['fills'] == 1 and metrics['cards'], metrics
+    if width > 880:
+        assert metrics['hero'] > max(metrics['cards']), metrics
+        for positions in (metrics['headings'], metrics['links']):
+            assert len(positions) == 2 and abs(positions[0] - positions[1]) < 1, metrics
+    if width >= 768:
+        assert 0 < metrics['wordmark'] <= 64, metrics
+
+
 def release_test(page,base,width):
     issues=[]
     links=set()
@@ -268,6 +305,8 @@ def release_test(page,base,width):
     for path in routes:
         go(path)
         check_view(path)
+        if path == "/":
+            check_home_design(page, width)
         if path.startswith("/products/"):
             expect(page.locator('button[aria-label="Open the photo full screen"] img')).to_have_attribute("src",re.compile("-01.webp"))
             assert not page.get_by_text("View 360°",exact=True).count()

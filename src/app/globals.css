@@ -15,6 +15,24 @@
   --color-violet: #70405d;
   --color-line: #62372b26;
 
+  /* Shared storefront type scale, from captions to campaign headlines. */
+  --text-caption: .75rem;
+  --text-ui: .875rem;
+  --text-body: 1rem;
+  --text-action: 1.125rem;
+  --text-product: 1.25rem;
+  --text-price: 1.375rem;
+  --text-lead: 1.75rem;
+  --text-section: clamp(1.75rem, 3.1vw, 2.75rem);
+  --text-display: clamp(2rem, 4vw, 3.5rem);
+
+  --radius-field: .5rem;
+  --radius-control: .75rem;
+  --radius-tile: 1rem;
+  --radius-card: 1.5rem;
+  --radius-panel: 2rem;
+  --radius-pill: 9999px;
+
   --font-display: "Young Serif", Georgia, "Times New Roman", serif;
   --font-sans: "Hanken Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
@@ -52,7 +70,7 @@
   }
   ::-webkit-scrollbar-thumb {
     background: rgba(65, 34, 26, 0.22);
-    border-radius: 9999px;
+    border-radius: var(--radius-pill);
   }
   ::-webkit-scrollbar-thumb:hover {
     background: rgba(65, 34, 26, 0.4);
@@ -100,7 +118,7 @@
 
   .label {
     font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-size: var(--text-caption);
     line-height: 1.25;
     letter-spacing: 0.07em;
     text-transform: uppercase;
@@ -111,7 +129,7 @@
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    border-radius: 9999px;
+    border-radius: var(--radius-pill);
     padding: 0.42rem 0.9rem;
     font-family: var(--font-mono);
     font-size: 10px;
@@ -202,6 +220,35 @@
 
   /* ───────── Button-in-Button Pill CTAs ───────── */
 
+  .icon-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: var(--radius-pill);
+    font-size: var(--text-ui);
+    font-weight: 500;
+    color: var(--color-ink);
+    cursor: pointer;
+  }
+
+  .icon-surface {
+    background: var(--color-paper);
+    color: var(--color-berry);
+    box-shadow: 0 2px 10px #4023161a;
+  }
+
+  .icon-action:hover {
+    color: var(--color-plum);
+    background: var(--color-blush);
+  }
+
+  .icon-action[aria-pressed="true"] {
+    background: var(--color-berry);
+    color: var(--color-paper);
+  }
+
   .btn {
     --btn-bg: var(--color-berry);
     --btn-fg: var(--color-paper);
@@ -213,12 +260,12 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.875rem;
-    min-height: 3.125rem;
+    min-height: 3rem;
     padding: 0.45rem 0.55rem 0.45rem 1.45rem;
-    border-radius: 9999px;
+    border-radius: var(--radius-pill);
     font-family: var(--font-sans);
-    font-size: 0.875rem;
-    font-weight: 500;
+    font-size: var(--text-ui);
+    font-weight: 650;
     letter-spacing: -0.005em;
     line-height: 1;
     color: var(--btn-fg);
@@ -250,7 +297,7 @@
     width: 2.125rem;
     height: 2.125rem;
     flex-shrink: 0;
-    border-radius: 9999px;
+    border-radius: var(--radius-pill);
     background-color: var(--disc-bg);
     color: var(--disc-fg);
     transition:

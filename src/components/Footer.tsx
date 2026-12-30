@@ -18,24 +18,24 @@ export function Footer() {
   const shelves = footerShelves(new Set(products.map((p) => p.subcategory)));
 
   return (
-    <footer className="on-dark relative overflow-hidden rounded-t-[2rem] bg-ink text-paper md:rounded-t-[2.25rem]">
+    <footer className="on-dark relative overflow-hidden rounded-t-panel bg-ink text-paper">
       {/* Mobile footer */}
       <div className="px-5 pb-8 pt-9 md:hidden">
         <div>
-          <Link href="/" aria-label={`${siteConfig.brand.name} home`} className="inline-block rounded-full">
+          <Link href="/" aria-label={`${siteConfig.brand.name} home`} className="inline-block rounded-pill">
             <img
               src={assetUrl(siteConfig.brand.logo.src)}
               alt={siteConfig.brand.logo.alt}
               width={44}
               height={44}
               loading="lazy"
-              className="h-11 w-11 rounded-full bg-blush/95 object-cover ring-1 ring-white/15"
+              className="h-11 w-11 rounded-pill bg-blush/95 object-cover ring-1 ring-white/15"
             />
           </Link>
-          <p className="mt-5 text-balance font-display text-[2rem] leading-[1.08] tracking-[-0.02em] text-paper">
+          <p className="mt-5 text-balance font-display text-display leading-[1.08] tracking-[-0.02em] text-paper">
             Little things. Lovely living.
           </p>
-          <p className="mt-3 max-w-sm text-[0.95rem] leading-relaxed text-[#e6d8d0]">
+          <p className="mt-3 max-w-sm text-body leading-relaxed text-paper/85">
             {siteConfig.brand.shortDescription}
           </p>
         </div>
@@ -45,14 +45,14 @@ export function Footer() {
             href={siteConfig.social.instagramUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-glow px-5 py-3 text-[0.95rem] font-medium text-ink transition-colors hover:bg-[#ffe3bb] active:scale-[0.99]"
+            className="btn btn-glow w-full justify-center gap-2 px-5"
           >
             <span>Follow {siteConfig.social.instagramHandle}</span>
             <ArrowUpRight className="h-4 w-4 shrink-0" strokeWidth={1.6} />
           </a>
           <Link
             href="/contact/?type=custom"
-            className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-white/28 px-5 py-3 text-[0.95rem] font-medium text-paper transition-colors hover:border-white/50 hover:bg-white/[0.06] active:scale-[0.99]"
+            className="btn btn-line w-full justify-center gap-2 px-5"
           >
             <span>Custom 3D Print</span>
             <ArrowUpRight className="h-4 w-4 shrink-0" strokeWidth={1.5} />
@@ -64,18 +64,18 @@ export function Footer() {
             <details key={shelf.href} open={index === 0} className="group">
               <summary className="flex min-h-[3.25rem] cursor-pointer list-none items-center justify-between gap-4 py-3 text-[1rem] font-medium text-paper marker:hidden [&::-webkit-details-marker]:hidden">
                 <span>{shelf.label}</span>
-                <span aria-hidden="true" className="text-xl font-light leading-none text-paper/80">
+                <span aria-hidden="true" className="text-xl font-light leading-none text-paper/85">
                   <span className="group-open:hidden">+</span>
                   <span className="hidden group-open:inline">−</span>
                 </span>
               </summary>
               <nav aria-label={`${shelf.label} mobile`} className="pb-4">
-                <ul className="space-y-1 text-[0.95rem]">
+                <ul className="space-y-1 text-body">
                   {shelf.children.map((link) => (
                     <li key={link.href}>
                       <Link
                         href={link.href}
-                        className="flex min-h-10 items-center text-[#e6d8d0] transition-colors hover:text-glow"
+                        className="flex min-h-10 items-center text-paper/85 transition-colors hover:text-glow"
                       >
                         {link.label}
                       </Link>
@@ -98,18 +98,18 @@ export function Footer() {
           <details className="group">
             <summary className="flex min-h-[3.25rem] cursor-pointer list-none items-center justify-between gap-4 py-3 text-[1rem] font-medium text-paper marker:hidden [&::-webkit-details-marker]:hidden">
               <span>Help &amp; Information</span>
-              <span aria-hidden="true" className="text-xl font-light leading-none text-paper/80">
+              <span aria-hidden="true" className="text-xl font-light leading-none text-paper/85">
                 <span className="group-open:hidden">+</span>
                 <span className="hidden group-open:inline">−</span>
               </span>
             </summary>
             <nav aria-label="Help and information mobile" className="pb-4">
-              <ul className="space-y-1 text-[0.95rem]">
+              <ul className="space-y-1 text-body">
                 {footerPageLinks.map((link) => (
                   <li key={link.href}>
                     <Link
                       href={link.href}
-                      className="flex min-h-10 items-center text-[#e6d8d0] transition-colors hover:text-glow"
+                      className="flex min-h-10 items-center text-paper/85 transition-colors hover:text-glow"
                     >
                       {link.label}
                     </Link>
@@ -120,22 +120,22 @@ export function Footer() {
           </details>
         </div>
 
-        <nav aria-label="Quick links mobile" className="mt-4 flex flex-wrap items-center gap-x-2.5 gap-y-2 text-[0.9rem] text-[#e6d8d0] [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center">
+        <nav aria-label="Quick links mobile" className="mt-4 flex flex-wrap items-center gap-x-2.5 gap-y-2 text-ui text-paper/85 [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center">
           <Link href="/shop/" className="transition-colors hover:text-paper">
             All Products
           </Link>
-          <span aria-hidden="true" className="text-white/30">·</span>
+          <span aria-hidden="true" className="text-paper/85">·</span>
           <Link href="/account/" className="transition-colors hover:text-paper">
             My Account
           </Link>
-          <span aria-hidden="true" className="text-white/30">·</span>
+          <span aria-hidden="true" className="text-paper/85">·</span>
           <Link href="/contact/" className="transition-colors hover:text-paper">
             Contact
           </Link>
         </nav>
 
         <div className="mt-6 flex flex-wrap items-end justify-between gap-4">
-          <div className="space-y-1 text-[0.82rem] leading-snug text-paper/85">
+          <div className="space-y-1 text-ui leading-snug text-paper/85">
             <p>
               © {siteConfig.copyrightYear} {siteConfig.brand.name} · {siteConfig.contact.locationLabel}
             </p>
@@ -143,7 +143,7 @@ export function Footer() {
               <Link href="/privacy-policy/" className="underline-offset-4 hover:text-paper hover:underline">
                 Privacy Policy
               </Link>
-              <span aria-hidden="true" className="text-white/30">·</span>
+              <span aria-hidden="true" className="text-paper/85">·</span>
               <Link href="/terms/" className="underline-offset-4 hover:text-paper hover:underline">
                 Terms of Use
               </Link>
@@ -152,7 +152,7 @@ export function Footer() {
           <button
             type="button"
             onClick={scrollToTop}
-            className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border border-white/22 px-4 py-2 text-[0.82rem] font-medium text-paper transition-colors hover:border-white/45 hover:bg-white/[0.06]"
+            className="btn btn-line min-h-11 shrink-0 gap-1.5 px-4"
           >
             <span>Back to top</span>
             <span aria-hidden="true">↑</span>
@@ -161,16 +161,16 @@ export function Footer() {
       </div>
 
       {/* Desktop footer */}
-      <div className="lamp-room hidden md:block">
+      <div className="lamp-room hidden pb-6 md:block">
         <div className="mx-auto max-w-[88rem] px-5 pt-12 sm:px-8 lg:pt-16">
           <div className="grid gap-8 lg:grid-cols-12">
             <div className="lg:col-span-4">
-              <p className="font-display text-3xl leading-tight text-paper sm:text-4xl">
+              <p className="font-display text-lead leading-tight text-paper">
                 Little things.
                 <br />
                 Lovely living.
               </p>
-              <p className="mt-5 max-w-xs text-[0.95rem] leading-relaxed text-paper/75">
+              <p className="mt-5 max-w-xs text-body leading-relaxed text-paper/85">
                 {siteConfig.brand.shortDescription}
               </p>
               <div className="mt-7">
@@ -196,12 +196,12 @@ export function Footer() {
                       {shelf.label}
                     </Link>
                   </h2>
-                  <ul className="mt-4 space-y-3 text-[0.95rem]">
+                  <ul className="mt-4 space-y-3 text-body">
                     {shelf.children.map((link) => (
                       <li key={link.href}>
                         <Link
                           href={link.href}
-                          className="text-paper/75 transition-colors duration-300 ease-[var(--ease-agency)] hover:text-glow"
+                          className="text-paper/85 transition-colors duration-300 ease-[var(--ease-agency)] hover:text-glow"
                         >
                           {link.label}
                         </Link>
@@ -213,12 +213,12 @@ export function Footer() {
 
               <nav aria-label="Pages" className="col-span-2 sm:col-span-1">
                 <h2 className="label text-glow">Help &amp; information</h2>
-                <ul className="mt-4 space-y-3 text-[0.95rem]">
+                <ul className="mt-4 space-y-3 text-body">
                   {footerPageLinks.map((link) => (
                     <li key={link.href}>
                       <Link
                         href={link.href}
-                        className="text-paper/75 transition-colors duration-300 ease-[var(--ease-agency)] hover:text-glow"
+                        className="text-paper/85 transition-colors duration-300 ease-[var(--ease-agency)] hover:text-glow"
                       >
                         {link.label}
                       </Link>
@@ -243,7 +243,7 @@ export function Footer() {
 
         <p
           aria-hidden="true"
-          className="layered layered-blush pointer-events-none mt-6 select-none whitespace-nowrap text-center font-display text-[clamp(3rem,12vw,10rem)] leading-[1.08] tracking-[-0.04em] opacity-85"
+          className="layered layered-blush pointer-events-none mt-6 select-none whitespace-nowrap text-center font-display text-display leading-[1.08] tracking-[-0.04em] opacity-45"
         >
           Lovy Bee
         </p>

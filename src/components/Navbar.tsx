@@ -102,14 +102,14 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 px-2 pointer-events-none py-2 sm:py-3 sm:px-6">
-      <div className="mx-auto bg-paper/95 backdrop-blur-2xl ring-1 ring-ink/8 shadow-[0_12px_36px_-14px_rgba(23,17,15,0.14)] text-ink flex w-full max-w-[78rem] items-center justify-between gap-1 pointer-events-auto rounded-full px-1.5 py-1.5 sm:px-3.5">
+      <div className="mx-auto bg-paper/95 backdrop-blur-2xl ring-1 ring-ink/8 shadow-[0_12px_36px_-14px_rgba(23,17,15,0.14)] text-ink flex w-full max-w-[78rem] items-center justify-between gap-1 pointer-events-auto rounded-pill px-1.5 py-1.5 sm:px-3.5">
         <Link
           id="storefront-home"
           href="/"
           aria-label={`${siteConfig.brand.name} home`}
-          className="flex shrink-0 items-center gap-2.5 rounded-full pl-1 pr-2 py-0.5 transition-opacity duration-300 ease-[var(--ease-agency)] hover:opacity-80"
+          className="flex shrink-0 items-center gap-2.5 rounded-pill pl-1 pr-2 py-0.5 transition-opacity duration-300 ease-[var(--ease-agency)] hover:opacity-80"
         >
-          <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full ring-1 ring-ink/10">
+          <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-pill ring-1 ring-ink/10">
             <img
               src={assetUrl(siteConfig.brand.logo.src)}
               alt=""
@@ -118,7 +118,7 @@ export function Navbar() {
               className="h-full w-full object-cover"
             />
           </span>
-          <span className="hidden min-[410px]:inline font-display text-[1.1rem] leading-none tracking-tight sm:text-[1.45rem]">
+          <span className="hidden min-[410px]:inline font-display text-action leading-none tracking-tight sm:text-price">
             Lovy Bee
           </span>
         </Link>
@@ -177,10 +177,10 @@ export function Navbar() {
             aria-expanded={searchOpen}
             aria-controls="site-search"
             aria-label={searchOpen ? "Close search" : "Open search"}
-            className={`flex h-11 min-w-11 justify-center items-center gap-2 rounded-full px-2.5 sm:px-3.5 text-[0.8125rem] font-medium transition-colors motion-reduce:transition-none duration-300 ease-[var(--ease-agency)] cursor-pointer ${
+            className={`icon-action gap-2 px-2.5 sm:px-3.5 transition-colors motion-reduce:transition-none duration-300 ease-[var(--ease-agency)] cursor-pointer ${
               searchOpen
                 ? "bg-ink text-paper"
-                : "bg-ink/[0.05] text-ink hover:bg-ink/[0.1]"
+                : "text-ink"
             }`}
           >
             {searchOpen ? (
@@ -201,7 +201,7 @@ export function Navbar() {
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
             aria-label={menuOpen ? "Close menu" : "Open menu"}
-            className={styles.menuToggle+" relative flex h-11 w-11 items-center justify-center rounded-full bg-ink text-paper transition-transform motion-reduce:transition-none duration-300 ease-[var(--ease-agency)] lg:hidden"}
+            className={styles.menuToggle+" icon-action relative bg-ink text-paper hover:bg-plum hover:text-paper transition-transform motion-reduce:transition-none duration-300 ease-[var(--ease-agency)] lg:hidden"}
           >
             <span className="sr-only">{menuOpen ? "Close menu" : "Open menu"}</span>
             <span
@@ -236,7 +236,7 @@ export function Navbar() {
             transition={{ duration: reduce ? 0 : 0.35, ease: AGENCY_EASE }}
             className={styles.searchPanel}
           >
-            <div className="rounded-full bg-paper p-1.5 shadow-xl ring-1 ring-ink/10">
+            <div className="rounded-pill bg-paper p-1.5 shadow-xl ring-1 ring-ink/10">
               <form
                 onSubmit={handleSearchSubmit}
                 role="search"
@@ -252,7 +252,7 @@ export function Navbar() {
                   value={searchValue}
                   onChange={(e) => setSearchValue(e.target.value)}
                   placeholder="Search products…"
-                  className="min-w-0 flex-1 rounded-full px-4 py-3 text-base"
+                  className="min-w-0 flex-1 rounded-pill px-4 py-3 text-base"
                 />
                 <button type="submit" className="btn shrink-0 max-sm:pl-2">
                   <span className="max-sm:sr-only">Find products</span>
@@ -302,7 +302,7 @@ export function Navbar() {
                         <span className="font-display text-3xl leading-none text-paper">
                           {item.label}
                         </span>
-                        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-glow">
+                        <span className="flex h-9 w-9 items-center justify-center rounded-pill bg-white/10 text-glow">
                           <ArrowUpRight className="h-4 w-4" strokeWidth={1.35} aria-hidden="true" />
                         </span>
                       </Link>
@@ -313,7 +313,7 @@ export function Navbar() {
                               <Link
                                 href={collectionHref(cat.slug, sub.slug)}
                                 onClick={closeAll}
-                                className="inline-block rounded-full bg-blush px-3 py-2 text-sm text-ink transition-colors hover:bg-glow hover:text-ink"
+                                className="inline-block rounded-pill bg-blush px-3 py-2 text-sm text-ink transition-colors hover:bg-glow hover:text-ink"
                               >
                                 {sub.name}
                               </Link>
