@@ -119,7 +119,7 @@ export function Navbar() {
             />
           </span>
           <span className="hidden min-[410px]:inline font-display text-action leading-none tracking-tight sm:text-price">
-            Lovy Bee
+            LovyBee
           </span>
         </Link>
 

@@ -1,3 +1,5 @@
+import { connection } from "next/server";
+import { live, currentDetail } from "@/lib/live-catalog";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/JsonLd";
@@ -34,7 +36,7 @@ export async function generateMetadata({
   if (!product) {
     return buildPageMetadata({
       title: "Product Not Found",
-      description: "The requested Lovy Bee product could not be found.",
+      description: "The requested LovyBee product could not be found.",
       path: `/products/${slug}/`,
     });
   }
@@ -63,12 +65,19 @@ export default async function ProductDetailPage({
   }
 
   const related = getRelatedProducts(product, 4);
-  const productJsonLd = buildProductJsonLd(product);
+  let detail;
+  if (live?.origin === "https://store.lovybee.com" && product.wooId) {
+    await connection();
+    detail = await currentDetail(live, product, AbortSignal.timeout(4500)).catch(() => undefined);
+    if (detail === null) notFound();
+  }
+  const purchase = live?.checkout ? detail : undefined;
+  const productJsonLd = buildProductJsonLd(product, purchase);
 
   return (
     <>
-      <LiveProduct oldSlug={slug} originalSku={product.sku} original={product} related={related} frames={getFrameRegistry()}/>
-      {<JsonLd data={productJsonLd} />}
+      <LiveProduct initialOffers={purchase?.offers} oldSlug={slug} originalSku={product.sku} original={product} related={related} frames={getFrameRegistry()}/>
+      <JsonLd data={productJsonLd} />
     </>
   );
 }

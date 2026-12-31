@@ -1,5 +1,6 @@
+import type { CatalogSnapshot } from "./live-catalog";
 import type { Metadata } from "next";
-import { categoryConfigs, collectionHref } from "../config/categories";
+import { categoryConfigs, categoryHref } from "../config/categories";
 import { siteConfig } from "../config/site";
 import type { Product, ProductImage } from "../types/catalog";
 import { getSubcategoryName } from "./catalog";
@@ -64,7 +65,7 @@ export function buildContextualImageAlt(
   allImages: ProductImage[],
 ): string {
   const baseAlt = image.alt.trim();
-  if (!baseAlt) return image.label?.trim() || "Lovy Bee product image";
+  if (!baseAlt) return image.label?.trim() || "LovyBee product image";
   const sameCount = allImages.filter((item) => item.alt.trim() === baseAlt).length;
   if (sameCount <= 1) return baseAlt;
   const positionAmongDuplicates =
@@ -87,9 +88,6 @@ export function buildProductMetaDescription(product: Product): string {
   const categoryName = categoryConfigs[product.category].name;
   const subName = getSubcategoryName(product.subcategory);
   const parts = [base.endsWith(".") ? base : `${base}.`, `${subName} (${categoryName}) by ${siteConfig.brand.name}.`];
-  if (typeof product.listedPrice === "number") {
-    parts.push(`Listed price ₹${product.listedPrice.toLocaleString("en-IN")}.`);
-  }
   if (product.sku) {
     parts.push(`SKU ${product.sku}.`);
   }
@@ -111,15 +109,15 @@ export function buildPageMetadata({
   const canonical = buildCanonicalUrl(path);
   const absoluteImage = absoluteAssetUrl(image);
   const alt =
-    imageAlt ??
+    imageAlt ?? (image === siteConfig.brand.logo.src ? siteConfig.brand.logo.alt : undefined) ??
     (title.includes(siteConfig.brand.name)
       ? title
       : `${title} — ${siteConfig.brand.name}`);
-  const allowIndex = index ?? siteConfig.allowIndexing;
-  const allowFollow = follow ?? siteConfig.allowIndexing;
+  const allowIndex = siteConfig.allowIndexing && index !== false;
+  const allowFollow = siteConfig.allowIndexing && follow !== false;
 
   return {
-    title: absoluteTitle ? { absolute: title } : title,
+    title: absoluteTitle || title.toLowerCase().includes("lovybee") ? { absolute: title } : title,
     description,
     alternates: {
       canonical,
@@ -183,11 +181,7 @@ export function buildOrganizationNode() {
       "@type": "Country",
       name: "India",
     },
-    sameAs: [
-      siteConfig.social.instagramUrl,
-      ...(siteConfig.marketplaces.amazonStoreUrl ? [siteConfig.marketplaces.amazonStoreUrl] : []),
-      ...(siteConfig.marketplaces.flipkartStoreUrl ? [siteConfig.marketplaces.flipkartStoreUrl] : []),
-    ],
+    ...(siteConfig.social.instagramVerified ? { sameAs: [siteConfig.social.instagramUrl] } : {}),
     ...(siteConfig.contact.email || siteConfig.contact.phone
       ? {
           contactPoint: {
@@ -362,7 +356,7 @@ export function buildFaqJsonLd(
   };
 }
 
-export function buildProductJsonLd(product: Product) {
+export function buildProductJsonLd(product: Product, fresh?: CatalogSnapshot) {
   const category = categoryConfigs[product.category];
   const subName = getSubcategoryName(product.subcategory);
   const canonicalPath = `/products/${product.slug}/`;
@@ -370,44 +364,11 @@ export function buildProductJsonLd(product: Product) {
   const productEntityId = productId(product.slug);
 
   const photos = product.images.filter(isProductPhoto);
-  const schemaImages = (photos.length > 0 ? photos : product.images).map((img, idx, arr) => ({
+  const schemaImages = photos.map((img, idx, arr) => ({
     "@type": "ImageObject",
     url: absoluteAssetUrl(img.src),
     caption: buildContextualImageAlt(img, idx, arr.length, arr),
   }));
-
-  const offers: Record<string, unknown>[] = [];
-  if (product.amazonUrl) {
-    offers.push({
-      "@type": "Offer",
-      url: product.amazonUrl,
-      ...(typeof product.listedPrice === "number"
-        ? { price: product.listedPrice, priceCurrency: siteConfig.currency }
-        : {}),
-      seller: { "@type": "Organization", name: "Amazon" },
-    });
-  }
-  if (product.flipkartUrl) {
-    offers.push({
-      "@type": "Offer",
-      url: product.flipkartUrl,
-      ...(typeof product.listedPrice === "number"
-        ? { price: product.listedPrice, priceCurrency: siteConfig.currency }
-        : {}),
-      seller: { "@type": "Organization", name: "Flipkart" },
-    });
-  }
-  // Emit a factual listed-price offer only when visible on the page.
-  // Intentionally omits availability ("InStock") because live stock is unconfirmed.
-  if (offers.length === 0 && typeof product.listedPrice === "number") {
-    offers.push({
-      "@type": "Offer",
-      url,
-      price: product.listedPrice,
-      priceCurrency: siteConfig.currency,
-      seller: { "@id": ORG_ID },
-    });
-  }
 
   const colorSpec = product.specifications?.find((s) => s.label.toLowerCase() === "colour" || s.label.toLowerCase() === "colours");
   const materialSpec = product.specifications?.find((s) => s.label.toLowerCase() === "material");
@@ -416,7 +377,7 @@ export function buildProductJsonLd(product: Product) {
     "@type": "Product",
     "@id": productEntityId,
     name: product.name,
-    description: product.detailedDescription,
+    description: product.detailedDescription || product.shortDescription,
     category: `${category.name} > ${subName}`,
     brand: { "@id": ORG_ID },
     url,
@@ -434,22 +395,53 @@ export function buildProductJsonLd(product: Product) {
           })),
         }
       : {}),
-    ...(offers.length === 1 ? { offers: offers[0] } : offers.length > 1 ? { offers } : {}),
-    ...(product.rating
-      ? {
-          aggregateRating: {
-            "@type": "AggregateRating",
-            ratingValue: product.rating.average,
-            reviewCount: product.rating.count,
-          },
-        }
-      : {}),
   };
+
+  // Only the request-scoped production handoff supplies fresh observations.
+  const active = fresh?.products.find(p => p.wooId === product.wooId && p.sku === product.sku);
+  function offerFields(option: string, sku: string | undefined, link: string) {
+    if (!fresh || !active || !sku || !product.wooId || fresh.shop.origin !== "https://store.lovybee.com") return {};
+    const key = active.slug + "|" + option;
+    const map = fresh.shop.mapping[key], offer = fresh.offers[key];
+    if (map?.parentId !== product.wooId || map.sku !== sku || map.id !== Number(option || product.wooId) ||
+        !offer?.available || offer.id !== map.id || offer.max < 1 || !Number.isSafeInteger(offer.price.paise) ||
+        offer.price.paise <= 0) return {};
+    return { offers: {
+      "@type": "Offer", url: link, seller: { "@id": ORG_ID },
+      availability: "https://schema.org/InStock", priceCurrency: "INR",
+      price: (offer.price.paise / 100).toFixed(2),
+    } };
+  }
+  if (product.wooId && product.variants?.length && product.variants.every(v => v.sku && v.attributes?.length)) {
+    const axes = new Map([["colour","color"],["color","color"],["size","size"],["material","material"],["pattern","pattern"]]);
+    const axis = (name: string) => axes.get(name.toLowerCase().replace(/^pa_/, ""));
+    const varies = new Set(product.variants.flatMap(v => v.attributes!.map(a => axis(a.name) ?? a.name)));
+    const group = "woo-" + product.wooId;
+    Object.assign(productNode, {
+      "@type": "ProductGroup", productGroupID: group,
+      variesBy: [...varies].map(a => axes.has(a) ? "https://schema.org/" + a : a),
+      hasVariant: product.variants.map(v => {
+        const link = url + "?variant=" + v.id;
+        const image = product.images[v.imageIndex ?? 0] ?? product.featuredImage;
+        const extra = v.attributes!.filter(a => !axis(a.name));
+        return {
+          "@type": "Product", "@id": link + "#product", url: link, sku: v.sku,
+          name: product.name + " — " + v.name, description: product.shortDescription,
+          image: absoluteAssetUrl(image.src), brand: { "@id": ORG_ID },
+          ...Object.fromEntries(v.attributes!.filter(a => axis(a.name)).map(a => [axis(a.name), a.value])),
+          ...(extra.length ? {additionalProperty: extra.map(a => ({"@type":"PropertyValue", ...a}))} : {}),
+          ...offerFields(v.id, v.sku, link),
+        };
+      }),
+    });
+  } else if (!product.variants?.length) {
+    Object.assign(productNode, offerFields("", product.sku, url));
+  }
 
   const breadcrumbs: BreadcrumbNode[] = [
     { name: "Home", path: "/" },
     { name: category.name, path: category.href },
-    { name: subName, path: collectionHref(product.category, product.subcategory) },
+    { name: subName, path: categoryHref(product.subcategory) },
     { name: product.name, path: canonicalPath },
   ];
 
@@ -466,7 +458,6 @@ export function buildProductJsonLd(product: Product) {
         isPartOf: { "@id": WEBSITE_ID },
         breadcrumb: { "@id": breadcrumbId(canonicalPath) },
         mainEntity: { "@id": productEntityId },
-        ...(product.lastUpdated ? { dateModified: product.lastUpdated } : {}),
       },
       buildBreadcrumbNode(canonicalPath, breadcrumbs),
       productNode,

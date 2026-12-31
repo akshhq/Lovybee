@@ -41,7 +41,10 @@ export async function snapshot(origin){
   validate(local);
   if(!origin)return local;
   if(!["https://store.lovybee.com","https://staging.lovybee.com"].includes(origin))throw Error("Unapproved snapshot origin");
-  const {products:rows,shop}=await loadCatalogue({origin,checkout:false},AbortSignal.timeout(30000));
+  return canonicalRows(await loadCatalogue({origin,checkout:false},AbortSignal.timeout(30000)),local);
+}
+
+export function canonicalRows({products:rows,shop},local=products.filter(p=>p.visible)){
   return rows.map(p=>{
     const match=local.find(row=>row.sku&&row.sku===p.sku);
     for(const v of p.variants??[{id:""}]){
@@ -49,6 +52,9 @@ export async function snapshot(origin){
     }
     return {...p,slug:match?.slug??p.wooSlug};
   });
+}
+export function readMerchantCatalogue(){
+  return loadCatalogue({origin:"https://store.lovybee.com",checkout:false},AbortSignal.timeout(30000));
 }
 if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href){
   const origin=process.argv.includes("--woo")?process.env.NEXT_PUBLIC_WOO_CATALOG_ORIGIN:undefined;

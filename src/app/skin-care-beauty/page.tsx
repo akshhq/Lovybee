@@ -1,3 +1,4 @@
+import { CategoryLinks } from "@/components/CategoryLinks";
 import { JsonLd } from "@/components/JsonLd";
 import { CollectionStorefront } from "@/components/CollectionStorefront";
 import { categoryConfigs } from "@/config/categories";
@@ -6,7 +7,7 @@ import { buildCollectionJsonLd, buildPageMetadata } from "@/lib/seo";
 
 const category = categoryConfigs["skin-care-beauty"];
 const description =
-  "Explore the Lovy Bee Skin care & Beauty showcase featuring heart and star acne patches and decorative Korean nail designs.";
+  "Explore the LovyBee Skin Care & Beauty showcase featuring heart and star acne patches and decorative Korean nail designs.";
 
 export const metadata = buildPageMetadata({
   title: category.name,
@@ -18,18 +19,14 @@ export const metadata = buildPageMetadata({
 
 export default function SkinCareBeautyPage() {
   const products = getVisibleProducts().filter((p) => p.category === category.slug);
-  const latestModified = products
-    .map((product) => product.lastUpdated)
-    .filter((value): value is string => Boolean(value))
-    .sort()
-    .at(-1);
 
   return (
     <>
       <CollectionStorefront categorySlug="skin-care-beauty" />
+      <CategoryLinks parent="skin-care-beauty" />
       <JsonLd
         data={buildCollectionJsonLd({
-          name: `${category.name} — Lovy Bee`,
+          name: `${category.name} — LovyBee`,
           description,
           path: category.href,
           products,
@@ -37,7 +34,6 @@ export default function SkinCareBeautyPage() {
             { name: "Home", path: "/" },
             { name: category.name, path: category.href },
           ],
-          dateModified: latestModified,
         })}
       />
     </>

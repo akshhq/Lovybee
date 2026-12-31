@@ -6,7 +6,7 @@ import { buildCollectionJsonLd, buildPageMetadata } from "@/lib/seo";
 
 const shopTitle = "All Products";
 const shopDescription =
-  "Every Lovy Bee product: 3D-printed lamps, controller stands and desk pieces, plus acne patches and Korean nails.";
+  "Every LovyBee product: 3D-printed lamps, controller stands and desk pieces, plus acne patches and Korean nails.";
 
 export const metadata = buildPageMetadata({
   title: shopTitle,
@@ -16,11 +16,6 @@ export const metadata = buildPageMetadata({
 
 export default function ShopAllPage() {
   const products = getVisibleProducts();
-  const latestModified = products
-    .map((product) => product.lastUpdated)
-    .filter((value): value is string => Boolean(value))
-    .sort()
-    .at(-1);
 
   return (
     <div className="mx-auto max-w-[88rem] px-4 pb-16 pt-5 sm:px-8">
@@ -41,7 +36,7 @@ export default function ShopAllPage() {
 
       <JsonLd
         data={buildCollectionJsonLd({
-          name: "All Products — Lovy Bee",
+          name: "All Products — LovyBee",
           description: shopDescription,
           path: "/shop/",
           products,
@@ -49,7 +44,6 @@ export default function ShopAllPage() {
             { name: "Home", path: "/" },
             { name: "All Products", path: "/shop/" },
           ],
-          dateModified: latestModified,
         })}
       />
     </div>

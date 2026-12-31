@@ -4,7 +4,7 @@ import {liveConfig,normalizeCatalogue,loadCatalogue,plain} from "./live-catalog"
 import {filterProducts,productHref} from "./catalog";
 import {quoteCart} from "./woocommerce";
 
-const origin="https://staging.lovybee.test",config={origin,checkout:true};
+const origin="https://staging.example.test",config={origin,checkout:true};
 const base={id:101,parent:0,sku:"LBGCPS5",slug:"ps5-controller-stand",type:"simple",name:"PS5 Controller Stand",is_password_protected:false,is_purchasable:true,is_in_stock:true,low_stock_remaining:7,prices:{price:"84900",currency_code:"INR",currency_minor_unit:2},images:[{src:origin+"/wp-content/uploads/stand.webp",alt:"Stand"}],categories:[{slug:"lifestyle",name:"Lifestyle"},{slug:"gaming-accessories",name:"Gaming"}],tags:[{slug:"play-station-5",name:"Play Station 5"},{slug:"gamepad-holder",name:"Gamepad holder"},{slug:"ps",name:"PS"}],short_description:"<p>Controller holder</p>"};
 const lamp={...base,id:201,sku:"",slug:"spiral-lamp",type:"variable",name:"Spiral lamp",tags:[],short_description:"Spiral lamp",categories:[{slug:"lifestyle",name:"Lifestyle"},{slug:"lamps-lighting",name:"Lamps"}],variations:[{id:202,attributes:[{name:"Colour",value:"Blue"}]},{id:203,attributes:[{name:"Colour",value:"White"}]}]};
 const blue={...base,parent:201,id:202,sku:"LAMP-BLUE",type:"variation",name:"Blue",slug:"spiral-lamp-blue",prices:{...base.prices,price:"49900"}};
@@ -14,7 +14,7 @@ test("stage settings disallow real domain / malformed URLs",()=>{
  assert.deepEqual(liveConfig("staging-read",origin),{origin,checkout:false});
  assert.equal(liveConfig("staging-checkout","https://store.lovybee.com"),null);
  assert.equal(liveConfig("staging-read",origin+"/secret"),null);
- assert.equal(liveConfig("staging-read","http://staging.lovybee.test"),null);
+ assert.equal(liveConfig("staging-read","http://staging.example.test"),null);
 });
 test("cards use matching Woo sale prices and valid review aggregates only",()=>{
  const item={...base,on_sale:true,prices:{...base.prices,regular_price:"99900",sale_price:"84900"},average_rating:"4.50",review_count:7};
@@ -135,6 +135,9 @@ test("production is read-only and exact-origin only",()=>{
  assert.equal(liveConfig("production-read","https://store.lovybee.com")?.checkout,false);
  assert.equal(liveConfig("production-read","https://store.lovybee.com.invalid"),null);
  assert.equal(liveConfig("production-checkout","https://store.lovybee.com"),null);
+ assert.equal(liveConfig("production-handoff","https://store.lovybee.com"),null);
+ assert.equal(liveConfig("production-handoff","https://store.lovybee.com.invalid",true),null);
+ assert.equal(liveConfig("production-handoff","https://store.lovybee.com",true)?.checkout,true);
 });
 test("malformed, oversized, empty, repeated and aborted reads fail closed",async()=>{
  for(const body of ["null","[]","{}",JSON.stringify([base,base])," ".repeat(4194305)]){
@@ -153,4 +156,39 @@ test("second page is read and a repeated boundary item is rejected",async()=>{
  };
  assert.equal((await loadCatalogue(config,new AbortController().signal,pages(base))).products.length,51);
  await assert.rejects(loadCatalogue(config,new AbortController().signal,pages(first[49])));
+});
+
+import { currentDetail } from "./live-catalog";
+import { buildProductJsonLd } from "./seo";
+
+test("fresh production identity allows only the matched available variant offer",async()=>{
+  const origin="https://store.lovybee.com";
+  const settings={origin,checkout:true};
+  const parent={...lamp,images:[{src:origin+"/wp-content/uploads/lamp.webp"}]};
+  const product=normalizeCatalogue(settings,[parent],[blue,white],new Set()).products[0];
+  const detail=await currentDetail(settings,product,new AbortController().signal,async (url,init)=>{
+    assert.equal(init?.cache,"no-store");
+    assert.equal(init?.credentials,"omit");
+    return Response.json(String(url).includes("type=variation")?[blue,white]:[parent]);
+  });
+  assert.ok(detail);
+  const text=JSON.stringify(buildProductJsonLd(product,detail));
+  assert.match(text,/ProductGroup/);
+  assert.match(text,/"color":"Blue"/);
+  assert.match(text,/"price":"499.00"/);
+  assert.equal(text.match(/"@type":"Offer"/g)?.length,1);
+  assert.doesNotMatch(JSON.stringify(buildProductJsonLd(product)),/"offers"/);
+  detail.shop.mapping["woo-201|202"].sku="changed";
+  assert.doesNotMatch(JSON.stringify(buildProductJsonLd(product,detail)),/"offers"/);
+});
+test("removed products and read errors differ from temporary unavailability",async()=>{
+  const item=normalizeCatalogue(config,[base],[],new Set()).products[0];
+  const check=(body:unknown)=>currentDetail(config,item,new AbortController().signal,async()=>Response.json(body));
+  assert.equal(await check([]),null);
+  assert.equal(await check([{...base,sku:"DIFFERENT"}]),null);
+  await assert.rejects(check({}));
+  const data=await check([{...base,is_in_stock:false}]);
+  assert.ok(data);
+  assert.equal(data.offers["woo-101|"].available,false);
+  assert.doesNotMatch(JSON.stringify(buildProductJsonLd(item,data)),/"offers"/);
 });

@@ -1,39 +1,38 @@
+import { CategoryLinks } from "@/components/CategoryLinks";
 import { JsonLd } from "@/components/JsonLd";
 import { StorefrontHome } from "@/components/StorefrontHome";
-import { getFeaturedProducts, getVisibleProducts } from "@/lib/catalog";
+import { getVisibleProducts } from "@/lib/catalog";
+import { emptyShelves, selectHighlights } from "@/lib/shelves";
 import { buildCollectionJsonLd, buildPageMetadata } from "@/lib/seo";
 
-const homeTitle = "Lovy Bee — Skin care & Beauty and Lifestyle";
+const homeTitle = "LovyBee | Skincare, Beauty & 3D-Printed Lifestyle Goods";
 const homeDescription =
-  "Explore Lovy Bee lamps, controller stands, acne patches and Korean nails, or enquire about a custom 3D print.";
+  "Explore LovyBee lamps, controller stands, acne patches and Korean nails, or enquire about a custom 3D print.";
 
 export const metadata = buildPageMetadata({
   title: homeTitle,
   absoluteTitle: true,
+  image: "/images/home/spiral-tablet.webp",
+  imageAlt: "LovyBee blue Spiral Vase lamp and Heart & Star acne patches",
   description: homeDescription,
   path: "/",
 });
 
 export default function HomePage() {
   const visible = getVisibleProducts();
-  const featured = getFeaturedProducts(8);
-  const latestModified = visible
-    .map((product) => product.lastUpdated)
-    .filter((value): value is string => Boolean(value))
-    .sort()
-    .at(-1);
+  const featured = selectHighlights(visible, emptyShelves).items;
 
   return (
     <>
       <StorefrontHome />
+      <CategoryLinks />
       <JsonLd
         data={buildCollectionJsonLd({
           name: homeTitle,
           description: homeDescription,
           path: "/",
-          products: featured.length ? featured : visible.slice(0, 8),
+          products: featured,
           breadcrumbs: [{ name: "Home", path: "/" }],
-          dateModified: latestModified,
         })}
       />
     </>

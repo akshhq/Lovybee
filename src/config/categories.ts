@@ -1,5 +1,9 @@
 import type { CategoryConfig, PrimaryCategorySlug, SubcategorySlug } from "../types/catalog";
 
+export function categoryHref(type: SubcategorySlug) {
+  return `/category/${type}/`;
+}
+
 export function collectionHref(category: PrimaryCategorySlug, type?: SubcategorySlug) {
   return `/${category}/collection/${type ? `?subcategory=${type}` : ""}`;
 }
@@ -80,7 +84,7 @@ export const categoryConfigs: Record<PrimaryCategorySlug, CategoryConfig> = {
   },
   "skin-care-beauty": {
     slug: "skin-care-beauty",
-    name: "Skin care & Beauty",
+    name: "Skin Care & Beauty",
     theme: "beauty",
     eyebrow: "Collection",
     headline: "Everyday skincare and beauty essentials.",

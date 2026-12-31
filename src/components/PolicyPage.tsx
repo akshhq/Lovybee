@@ -20,7 +20,7 @@ export function PolicyPage({ title, children }: { title: typeof policies[number]
           </header>
           {children}
           <nav aria-label="Related policies and support" className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-ink/10 pt-5">
-            <Link href="/contact/" className="btn">Contact Lovy Bee</Link>
+            <Link href="/contact/" className="btn">Contact LovyBee</Link>
             {policies.filter(([name]) => name !== title).map(([name, href]) => (
               <Link key={href} href={href} className="inline-flex min-h-11 items-center text-ui font-semibold text-berry underline underline-offset-4 hover:text-plum">
                 {name}

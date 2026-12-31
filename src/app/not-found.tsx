@@ -4,7 +4,7 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Page not found",
-  description: "The requested Lovy Bee page or product could not be found.",
+  description: "The requested LovyBee page or product could not be found.",
   robots: { index: false, follow: false },
 };
 

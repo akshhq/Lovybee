@@ -1,16 +1,19 @@
+import { readFileSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { snapshot,validate } from "./snapshot.mjs";
 const mode=process.argv[2], prod=mode==="production",stage=mode==="staging";
 if(!["local","release","staging","production"].includes(mode))throw Error("Unknown build mode");
 const env={...process.env,NEXT_PUBLIC_WOO_MODE:"",NEXT_PUBLIC_WOO_TEST_ORIGIN:"",NEXT_PUBLIC_WOO_TEST_MAP:"",
   NEXT_PUBLIC_BASE_PATH:"",NEXT_PUBLIC_WOO_CATALOG_MODE:"",NEXT_PUBLIC_WOO_CATALOG_ORIGIN:"",
-  NEXT_PUBLIC_ALLOW_INDEXING:"0",LB_INDEX_APPROVED:"0",LB_VALIDATED_CONTACT:"",LB_VALIDATED_SNAPSHOT:""};
+  NEXT_PUBLIC_ALLOW_INDEXING:"0",LB_INDEX_APPROVED:"0",LB_HANDOFF_APPROVED:prod?process.env.LB_HANDOFF_APPROVED??"":"",LB_VALIDATED_CONTACT:"",LB_VALIDATED_SNAPSHOT:""};
 const origin=process.env.NEXT_PUBLIC_WOO_CATALOG_ORIGIN;
 const kind=process.env.NEXT_PUBLIC_WOO_CATALOG_MODE;
 if(prod){
-  if(origin!=="https://store.lovybee.com"||kind!=="production-read"||
+  if(origin!=="https://store.lovybee.com"||!(kind==="production-read"||kind==="production-handoff"&&env.LB_HANDOFF_APPROVED==="yes")||
     process.env.LB_RELEASE_APPROVED!=="yes"||process.env.NEXT_PUBLIC_SITE_URL!=="https://lovybee.com"||
     !process.env.LB_APPROVED_DIGEST)throw Error("Production requires a verified store, approved digest and explicit release approval.");
+  if((process.env.LB_INDEX_APPROVED==="yes"||kind==="production-handoff")&&env.LB_DOMAIN_VALIDATED!=="yes")
+    throw Error("Validate DNS, HTTPS and canonical ownership before indexing or checkout");
   env.LB_INDEX_APPROVED=env.NEXT_PUBLIC_ALLOW_INDEXING=process.env.LB_INDEX_APPROVED==="yes"?"1":"0";
 }
 if(stage&&(!["https://staging.example.test","https://staging.lovybee.com"].includes(origin)||
@@ -27,11 +30,17 @@ const rows=await snapshot(remote?origin:undefined);
 const digest=validate(rows);
 if(remote){
   if(digest!==env.LB_APPROVED_DIGEST)throw Error("Review the structural change with npm run snapshot -- --woo first");
+  if(prod && env.LB_INDEX_APPROVED==="1" && new Set(rows.map(p=>p.category)).size!==2)
+    throw Error("Review the homepage and both collection routes before indexing a partial catalogue");
   env.LB_VALIDATED_SNAPSHOT=JSON.stringify(rows);
 }
 const npm=process.env.npm_execpath;
 if(!npm)throw Error("Invoke via npm run build:<mode>");
 const run=args=>{const r=spawnSync(process.execPath,args,{env,stdio:"inherit"});if(r.status!==0)process.exit(r.status??1);};
 run([npm,"run","build"]);
-if(!stage)run(["scripts/verify-static.mjs"]);
+
+// Written only after the server probes, browser-asset checks and SEO audit succeed.
+const buildId=readFileSync(".next/BUILD_ID","utf8").trim();
+const commit=spawnSync("git",["rev-parse","HEAD"],{encoding:"utf8"}).stdout.trim();
+writeFileSync(".next/lovybee-release.json",JSON.stringify({mode,buildId,commit,digest,indexing:env.LB_INDEX_APPROVED==="1",handoff:prod&&kind==="production-handoff"}));
 console.log(mode,digest);

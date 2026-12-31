@@ -10,23 +10,23 @@ import { JsonLd } from "@/components/JsonLd";
 import { buildFaqJsonLd, buildPageMetadata, buildWebPageJsonLd } from "@/lib/seo";
 
 const aboutDescription =
-  "Lovy Bee is an independent Indian brand with two collections: Skin care & Beauty and Lifestyle, including 3D-printed objects.";
+  "LovyBee is an independent Indian brand with two collections: Skin Care & Beauty and Lifestyle, including 3D-printed objects.";
 
 const aboutFaq = [
   {
-    question: "What does Lovy Bee sell?",
+    question: "What does LovyBee sell?",
     answer:
-      "Lovy Bee is an independent Indian brand with two collections: Skin care & Beauty (acne patches and Korean nail designs) and Lifestyle (3D-printed lamps, PlayStation controller stands, dashboard idols and motorsport decor).",
+      "LovyBee is an independent Indian brand with two collections: Skin Care & Beauty (acne patches and Korean nail designs) and Lifestyle (3D-printed lamps, PlayStation controller stands, dashboard idols and motorsport decor).",
   },
   {
-    question: "How do I buy Lovy Bee products?",
+    question: "How do I buy LovyBee products?",
     answer:
       "Browse the collections on this website, save favourites in your browser and check each product page for available ordering options. Where online ordering is enabled, WooCommerce handles checkout; orders placed on Amazon or Flipkart are handled by that marketplace.",
   },
   {
     question: "Can I request a custom 3D-printed product?",
     answer:
-      "Yes. Use the custom 3D print option on the contact page and share dimensions, quantity, deadline and any reference images so Lovy Bee can confirm what is possible.",
+      "Yes. Use the custom 3D print option on the contact page and share dimensions, quantity, deadline and any reference images so LovyBee can confirm what is possible.",
   },
 ];
 
@@ -44,13 +44,13 @@ export default function AboutPage() {
 
         <div className="mt-10 grid items-center gap-12 lg:grid-cols-12">
           <div className="min-w-0 lg:col-span-7">
-            <span className="eyebrow-pill">About Lovy Bee</span>
+            <span className="eyebrow-pill">About LovyBee</span>
             <h1 className="mt-5 text-display leading-[1.06] text-balance tracking-[-0.03em]">
               Thoughtfully made. <span className="text-berry">Lovely</span> by design.
             </h1>
             <div className="mt-8 max-w-2xl space-y-5 text-body sm:text-action leading-relaxed text-ink-soft">
               <p>
-                Lovy Bee is an independent Indian brand built around two collections. Skin care &amp; Beauty brings together acne patches and Korean nail designs. Lifestyle includes 3D-printed lamps, controller stands, dashboard idols and motorsport decor.
+                LovyBee is an independent Indian brand built around two collections. Skin Care &amp; Beauty brings together acne patches and Korean nail designs. Lifestyle includes 3D-printed lamps, controller stands, dashboard idols and motorsport decor.
               </p>
               <p>
                   Browse the collections, compare finishes and save favourites in this browser.
@@ -190,7 +190,7 @@ export default function AboutPage() {
       <JsonLd
         data={buildWebPageJsonLd({
           type: "AboutPage",
-          name: "About — Lovy Bee",
+          name: "About — LovyBee",
           description: aboutDescription,
           path: "/about/",
           breadcrumbs: [

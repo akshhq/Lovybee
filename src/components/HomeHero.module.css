@@ -35,6 +35,7 @@
 .mark img {
   position: absolute;
   width: 121.212%;
+  height: auto;
   max-width: none;
   top: -73.585%;
   left: -12.12%;

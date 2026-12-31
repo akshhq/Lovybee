@@ -1,8 +1,10 @@
 # Hosting security and commerce release gates
 
+Use [the site-specific CloudPanel runbook](VPS.md) and [commerce gates](READINESS.md) for the current Node deployment.
+
 ## Pre-hosting review
 
-Treat the optional WordPress shelves route as public. Expose only currently visible product IDs. Require exact allowed frontend origins, no ambient credentials, bounded responses and cache bypass on the CDN. Rate-limit upstream reads and schedule aggregation outside requests. Review the plugin on isolated staging. Never ship its source or tests on the static site. Keep the live-capture verifier on the merchant server and fail closed if order provenance is unknown.
+Treat the optional WordPress shelves route as public. Expose only currently visible product IDs. Require exact allowed frontend origins, no ambient credentials, bounded responses and cache bypass on the CDN. Rate-limit upstream reads and schedule aggregation outside requests. Review the plugin on isolated staging. Never ship its source or tests in the storefront artifact. Keep the live-capture verifier on the merchant server and fail closed if order provenance is unknown.
 
 Keep custom enquiries disconnected until the receiver validates fields and size, rate-limits abuse, checks origins, prevents mail-header injection and reports acceptance safely. Exclude message contents from analytics, URLs and error logs. Confirm authenticated sending, access controls, retention and deletion with the merchant.
 

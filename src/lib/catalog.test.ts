@@ -155,3 +155,42 @@ test("the two collections expose only populated, non-overlapping categories",()=
    assert.equal(sub.name,collectionLabels[sub.slug]);
  }
 });
+
+import { discoveryMap } from "./discovery";
+import { buildPageMetadata, buildProductJsonLd, buildRootJsonLd } from "./seo";
+import { buyingNote, guides } from "./buying";
+
+test("discovery covers only approved, populated canonical pages",()=>{
+  assert.deepEqual(discoveryMap(false),[]);
+  const map=discoveryMap(true);
+  assert.equal(map.length,33);
+  assert.equal(new Set(map.map(e=>e.url)).size,map.length);
+  for (const entry of map) {
+    assert.match(entry.url,/^https:\/\/lovybee\.com\/(?:[a-z0-9-]+\/)*$/);
+    assert.equal(entry.lastModified,undefined);
+    assert.doesNotMatch(entry.url,/checkout|cart|wishlist|account|terms|privacy|shipping|search/);
+  }
+  for (const category of getActiveSubcategories()) {
+    assert.ok(guides[category.slug]);
+    assert.ok(map.some(e=>e.url.endsWith("/category/"+category.slug+"/")));
+  }
+  const rows=getVisibleProducts();
+  for (const p of rows) {
+    assert.ok(buyingNote(p));
+    assert.ok(map.find(e=>e.url.endsWith("/products/"+p.slug+"/"))?.images?.length);
+    assert.doesNotMatch(JSON.stringify(buildProductJsonLd(p)),/Offer|AggregateRating|InStock|priceCurrency/);
+  }
+  const escaped = discoveryMap(true,[{...rows[0],images:[{src:"/images/a&b.webp",alt:"A & B"}]}]);
+  assert.match(escaped.at(-1)?.images?.[0] ?? "",/a&amp;b/);
+  const limited=discoveryMap(true,rows.map(p=>({...p,visible:p.subcategory==="acne-patches"})));
+  assert.ok(!limited.some(e=>e.url.includes("lifestyle")||e.url.includes("lamp")));
+});
+
+test("metadata cannot grant indexing by page override",()=>{
+  const md=buildPageMetadata({title:"Category",description:"Description",path:"/shop/",index:true,follow:true});
+  assert.equal(md.alternates?.canonical,"https://lovybee.com/shop/");
+  assert.equal(typeof md.robots==="object" && md.robots?.index,false);
+  const org=buildRootJsonLd()["@graph"][0];
+  assert.equal(org.name,"LovyBee");
+  assert.equal(org["@id"],"https://lovybee.com/#organization");
+});

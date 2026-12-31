@@ -1,14 +1,15 @@
-// Dependency-free SEO, AEO, GEO & LLMO audit for the exported `out/` directory.
+// Dependency-free SEO, AEO, GEO & LLMO audit for measured Next.js HTTP responses.
 // Usage: node scripts/seo-audit.mjs --mode=audit|validate|sitemap
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, posix } from "node:path";
 
 const args = process.argv.slice(2);
 const modeArg = args.find((a) => a.startsWith("--mode="))?.split("=")[1] ?? "audit";
-const OUT_DIR = "out";
+const OUT_DIR = ".next/lovybee-http";
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://lovybee.com").replace(/\/+$/, "");
 const BASE_PATH = (process.env.NEXT_PUBLIC_BASE_PATH || "").replace(/\/+$/, "");
 const EXPECT_NOINDEX_PATHS = new Set([
+  "/privacy-policy/", "/terms/", "/shipping-returns/",
   "/cart/",
   "/checkout/",
   "/account/",
@@ -17,7 +18,7 @@ const EXPECT_NOINDEX_PATHS = new Set([
   "/product/",
 ]);
 const ERROR_ROUTES = new Set(["/404.html", "/404/", "/_not-found/"]);
-const SKIP_SITEMAP_CHECK_ALLOW_NOINDEX = process.env.NEXT_PUBLIC_ALLOW_INDEXING !== "1";
+const SKIP_SITEMAP_CHECK_ALLOW_NOINDEX = process.env.LB_INDEX_APPROVED !== "1";
 
 if (!existsSync(OUT_DIR)) {
   console.error(`Missing "${OUT_DIR}/" directory. Run a production build first.`);
@@ -163,7 +164,7 @@ function parseSitemap(xml) {
 function runSitemapReport() {
   const sitemapPath = join(OUT_DIR, "sitemap.xml");
   if (!existsSync(sitemapPath)) {
-    console.error("ERROR: out/sitemap.xml is missing.");
+    console.error("ERROR: sitemap.xml is missing.");
     return false;
   }
   const xml = readFileSync(sitemapPath, "utf8");
@@ -189,8 +190,8 @@ function runSitemapReport() {
     console.error(`ERROR: Duplicate sitemap URLs: ${dups.join(", ")}`);
     return false;
   }
-  if (entries.length === 0) {
-    console.error("ERROR: Sitemap contains 0 URLs.");
+  if (SKIP_SITEMAP_CHECK_ALLOW_NOINDEX !== (entries.length === 0)) {
+    console.error("ERROR: Sitemap contents disagree with approval.");
     return false;
   }
   return true;
@@ -258,7 +259,7 @@ for (const [route, rel] of routes.entries()) {
       } else {
         titles.set(title, route);
       }
-      if (title.includes("Lovy Bee") && (title.match(/Lovy Bee/g) ?? []).length > 1) {
+      if (title.includes("LovyBee") && (title.match(/LovyBee/g) ?? []).length > 1) {
         errors.push(`${route}: duplicate brand suffix in <title> "${title}"`);
       }
       if (title.length > 70) {
@@ -300,10 +301,12 @@ for (const [route, rel] of routes.entries()) {
     } else if (canonical !== expectedCanonical) {
       errors.push(`${route}: canonical "${canonical}" !== expected "${expectedCanonical}"`);
     }
-    if (!ogTitle) warnings.push(`${route}: missing og:title`);
-    if (!ogDescription) warnings.push(`${route}: missing og:description`);
-    if (!ogImage) warnings.push(`${route}: missing og:image`);
-    if (!twitterCard) warnings.push(`${route}: missing twitter:card`);
+    if (extractMeta(html,"property","og:url") !== expectedCanonical) errors.push(route+": wrong social URL");
+    if (ogImage?.startsWith(SITE_URL+"/") && !existsSync(join("public",new URL(ogImage).pathname.slice(1)))) errors.push(route+": missing share image");
+    if (!ogTitle) errors.push(`${route}: missing og:title`);
+    if (!ogDescription) errors.push(`${route}: missing og:description`);
+    if (!ogImage) errors.push(`${route}: missing og:image`);
+    if (!twitterCard) errors.push(`${route}: missing twitter:card`);
   }
 
   // Single H1 (skip /product/ which is a noindex client-only Suspense staging shell)
@@ -346,7 +349,14 @@ for (const [route, rel] of routes.entries()) {
       for (const value of Object.values(node)) visitNode(value);
     };
     visitNode(parsed);
+    if (parsed["@graph"]?.some(n=>n["@type"]==="Organization" && n.name!=="LovyBee")) errors.push(route+": wrong organization");
+    if (process.env.NEXT_PUBLIC_WOO_CATALOG_MODE!=="production-handoff" && /"@type":"Offer"/.test(raw)) errors.push(route+": unverified offer");
   }
+  for (const id of ["organization","website","logo"]) {
+    if (!definedIds.has(SITE_URL+"/#"+id)) errors.push(route+": missing "+id);
+  }
+  if (route.startsWith("/products/") && !definedIds.has(SITE_URL+route+"#product")) errors.push(route+": missing product entity");
+  if (SKIP_SITEMAP_CHECK_ALLOW_NOINDEX && !hasNoindex) errors.push(route+": missing prelaunch noindex");
   schemaIdsDefined += definedIds.size;
 
   // Allow cross-reference to root entities (#organization, #website, #logo) defined in layout
@@ -381,7 +391,7 @@ for (const [route, rel] of routes.entries()) {
     const normalized = target.endsWith("/") || target.includes(".") ? target : `${target}/`;
     if (inboundLinks.has(normalized)) {
       inboundLinks.get(normalized).add(route);
-    } else if (!existsSync(join(OUT_DIR, normalized.slice(1)))) {
+    } else if (!existsSync(join("public", normalized.slice(1)))) {
       errors.push(`${route}: broken internal link "${target}"`);
     }
   }
@@ -399,21 +409,25 @@ for (const route of routes.keys()) {
 // robots.txt, sitemap.xml, llms.txt, llms-full.txt checks
 const robotsPath = join(OUT_DIR, "robots.txt");
 if (!existsSync(robotsPath)) {
-  errors.push("out/robots.txt is missing");
+  errors.push("robots.txt is missing");
 } else {
   const robotsTxt = readFileSync(robotsPath, "utf8");
-  if (!robotsTxt.includes(`Sitemap: ${SITE_URL}/sitemap.xml`)) {
-    warnings.push(`out/robots.txt does not reference Sitemap: ${SITE_URL}/sitemap.xml`);
+  if (SKIP_SITEMAP_CHECK_ALLOW_NOINDEX && /Sitemap:/i.test(robotsTxt)) errors.push("Closed build advertises sitemap");
+  if (!SKIP_SITEMAP_CHECK_ALLOW_NOINDEX && !robotsTxt.includes(`Sitemap: ${SITE_URL}/sitemap.xml`)) {
+    errors.push(`robots.txt does not reference Sitemap: ${SITE_URL}/sitemap.xml`);
   }
 }
 
 const sitemapPath = join(OUT_DIR, "sitemap.xml");
 let sitemapCount = 0;
 if (!existsSync(sitemapPath)) {
-  errors.push("out/sitemap.xml is missing");
+  errors.push("sitemap.xml is missing");
 } else {
   const sitemapEntries = parseSitemap(readFileSync(sitemapPath, "utf8"));
   sitemapCount = sitemapEntries.length;
+  const expected = SKIP_SITEMAP_CHECK_ALLOW_NOINDEX ? [] : [...routes.keys()].filter(p => !ERROR_ROUTES.has(p) && !EXPECT_NOINDEX_PATHS.has(p));
+  if (sitemapCount !== expected.length || expected.some(p => !sitemapEntries.some(e => e.loc === SITE_URL + p)))
+    errors.push("Sitemap differs from approved canonical responses");
   const seen = new Set();
   for (const entry of sitemapEntries) {
     if (seen.has(entry.loc)) errors.push(`sitemap.xml duplicate URL: ${entry.loc}`);
@@ -431,11 +445,11 @@ if (!existsSync(sitemapPath)) {
 for (const llmsFile of ["llms.txt", "llms-full.txt"]) {
   const p = join(OUT_DIR, llmsFile);
   if (!existsSync(p)) {
-    errors.push(`out/${llmsFile} is missing`);
+    errors.push(`${llmsFile} is missing`);
   } else {
     const content = readFileSync(p, "utf8");
     if (!content.startsWith("# ")) {
-      errors.push(`out/${llmsFile} does not start with a Markdown H1`);
+      errors.push(`${llmsFile} does not start with a Markdown H1`);
     }
   }
 }

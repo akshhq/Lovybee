@@ -1,18 +1,20 @@
+> Historical reference. For the current Node storefront use [Search discovery](SEO.md) and [Owner activation](SEO-LAUNCH.md).
+
 # Lovy Bee — SEO, Crawler & Analytics Configuration
 
 Reference for environment variables, build modes, indexing controls, crawler policies, and manual external integrations.
 
 ## 1. Environment Variables
 
-All SEO variables are read at **build time** (Next.js static export `output: "export"`).
+All SEO variables are read at **build time** for public discovery and Next.js route generation.
 
 | Variable | Default | Purpose |
 |---|---|---|
 | `NEXT_PUBLIC_SITE_URL` | `https://lovybee.com` | Canonical origin used for `<link rel="canonical">`, Open Graph URLs, JSON-LD `@id` references, `sitemap.xml`, `robots.txt`, `llms.txt`, and `llms-full.txt`. No trailing slash. |
-| `LB_INDEX_APPROVED` | Off | Only `yes` on an approved production build enables indexing. |
+| `LB_INDEX_APPROVED` | Off | Only `yes` together with `LB_DOMAIN_VALIDATED=yes` on an approved production build enables indexing. |
 | `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` | `""` | Optional Google Search Console HTML verification meta token (`<meta name="google-site-verification">`). Rendered only when set. |
 | `NEXT_PUBLIC_BING_SITE_VERIFICATION` | `""` | Optional Bing Webmaster Tools token (`<meta name="msvalidate.01">`). Rendered only when set. |
-| `NEXT_PUBLIC_BASE_PATH` | `""` | Optional subpath prefix (for example `/Lovybee`). Checked by `scripts/verify-static.mjs` and `scripts/seo-audit.mjs`. |
+| `NEXT_PUBLIC_BASE_PATH` | `""` | Optional subpath prefix (for example `/Lovybee`). Checked by `scripts/audit-server.mjs` and `scripts/seo-audit.mjs`. |
 | `LB_STAGING_CONTACT`, `LB_PRODUCTION_CONTACT` | Off | See [allowlisted endpoints](READINESS.md). |
 
 ## 2. Build Modes & Indexing Safety
@@ -54,7 +56,7 @@ When `siteConfig.allowIndexing === false`:
 
 - `/llms.txt` (`src/app/llms.txt/route.ts`) — Concise Markdown overview of brand identity, ordering constraints, collections, key pages, and all visible products.
 - `/llms-full.txt` (`src/app/llms-full.txt/route.ts`) — Expanded plain-text catalogue reference including specifications and availability caveats.
-- Both files are static (`export const dynamic = "force-static"`), derived from centralized configs/data, and whitelisted in `scripts/verify-static.mjs`.
+- Both files are static (`export const dynamic = "force-static"`), derived from centralized configs/data, and whitelisted in `scripts/audit-server.mjs`.
 - Treat `/llms.txt` and `/llms-full.txt` as experimental discovery aids — they are not established ranking factors and do not guarantee ingestion or citation.
 
 ## 6. External Integrations (Manual Setup Required)
@@ -70,7 +72,7 @@ No analytics tags or tracking pixels are loaded by default. To complete producti
 ## 7. Automated Commands
 
 ```bash
-npm run seo:audit     # Full audit of out/ (titles, descriptions, H1, canonicals, robots, JSON-LD, links, alts, llms.txt)
+npm run seo:audit     # Full audit of measured responses (titles, descriptions, H1, canonicals, robots, JSON-LD, links, alts, llms.txt)
 npm run seo:validate  # Strict CI gate (same checks, fails build on errors)
 npm run seo:sitemap   # Prints sitemap URL count, lastmod coverage, and image references
 ```

@@ -2,8 +2,9 @@ import { PolicyPage } from "@/components/PolicyPage";
 import {buildPageMetadata} from "@/lib/seo";
 
 export const metadata=buildPageMetadata({
+  index: false, follow: false,
   title:"Shipping & returns",
-  description:"Contact Lovy Bee for delivery, cancellation, returns and refund questions.",
+  description:"Contact LovyBee for delivery, cancellation, returns and refund questions.",
   path:"/shipping-returns/",
 });
 export default function ShippingReturns(){

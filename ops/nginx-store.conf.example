@@ -1,0 +1,19 @@
+# Merge with CloudPanel's WordPress template on the store site only.
+# Keep the existing PHP socket, WordPress try_files rules, SSL and ACME.
+# Disable the site page cache and CDN caching first. Put these inside the
+# existing PHP location, replacing conflicting values. No new PHP handler.
+fastcgi_cache off;
+fastcgi_cache_bypass 1;
+fastcgi_no_cache 1;
+add_header Cache-Control "private, no-store, max-age=0" always;
+add_header Referrer-Policy "no-referrer" always;
+add_header X-Content-Type-Options "nosniff" always;
+add_header X-Robots-Tag "noindex, nofollow" always;
+# NGINX add_header can replace inherited headers. Preserve other site headers.
+# SSL server scope, only if not already present
+# location = /wp-config.php { deny all; }
+# location = /xmlrpc.php { deny all; }
+# Put this BEFORE the general PHP handler
+# location ~* ^/wp-content/uploads/.*\.(php[0-9]*|phtml|phar)(/|$) { deny all; }
+# If the template proxies through another layer, bypass its cache at site level too.
+# Do not add global CORS, HTTP-context maps or shared rate-limit zones.

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { getVisibleProducts } from "./catalog";
-import { testStore, quoteCart, readOffer, keyFor, validQuantity, money } from "./woocommerce";
+import { readStoreJson, testStore, quoteCart, readOffer, keyFor, validQuantity, money } from "./woocommerce";
 const product={...getVisibleProducts().find(p=>p.id==="lamp-blue")!,variants:[
  {id:"spiral-blue",name:"Blue"},{id:"spiral-white",name:"White"}
 ]};
@@ -73,4 +73,16 @@ test("reject stock, price, parent and identity mismatches; reject bad quantity b
  item=variant(102,"SPIRAL-BLUE");await assert.rejects(quoteCart(config,[{...blue,quantity:6}],true));
  parentData={...parent,slug:"different"};await assert.rejects(readOffer(config,blue));
  parentData={...parent,variations:[{id:102,attributes:[{name:"Colour",value:"Wrong"}]}]};await assert.rejects(readOffer(config,blue));
+});
+
+test("reject malformed, oversized, redirected or non-JSON product responses",async()=>{
+  for(const response of [new Response("{}"),Response.redirect(origin),Response.json({}, {status:503}),
+    new Response("{",{headers:{"Content-Type":"application/json"}}),Response.json({too:"large"})]){
+    await assert.rejects(readStoreJson(response,8));
+  }
+});
+test("block unknown checkout domains and duplicate Woo identities before network access",async()=>{
+  const lines=[{...blue,quantity:1},{...white,quantity:1}];
+  await assert.rejects(quoteCart({...config,origin:"https://store.lovybee.com.invalid"},lines,true),/origin/);
+  await assert.rejects(quoteCart({...config,mapping:{...mapping,[keyFor(white)]:mapping[keyFor(blue)]}},lines,true),/Ambiguous/);
 });

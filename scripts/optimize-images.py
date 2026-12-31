@@ -1,4 +1,4 @@
-"""Convert brand logo and sorted media files into optimized WebP assets for Next.js static export."""
+"""Convert brand logo and sorted media files into optimized WebP assets for Next.js storefront."""
 
 from pathlib import Path
 from PIL import Image, ImageOps

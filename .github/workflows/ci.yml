@@ -1,79 +1,47 @@
-name: CI — Validate & Static Build
-
+name: Verify Next.js and prepare offline release
 on:
   push:
-    branches: [main, master]
-    paths-ignore:
-      - "**/*.md"
-      - "media files/**"
-      - "*.docx"
-      - "*.doc"
-      - "*.pdf"
-      - "*.3mf"
-      - "*.stl"
+    branches: [main]
   pull_request:
-    branches: [main, master]
-
+    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
-
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
-
 jobs:
-  validate:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
         with:
-          node-version: "22"
-          cache: "npm"
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: TypeScript typecheck
-        run: npm run typecheck
-
-      - name: ESLint check
-        run: npm run lint
-
-      - name: Run catalog unit tests
-        run: npm test
-
-      - name: Check discovery snapshot and offline commerce contracts
-        run: |
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm audit --audit-level=high
+      - run: npm run typecheck && npm run lint && npm test
+      - run: |
           npm run snapshot
-          php woocommerce/shelves-test.php
-          php woocommerce/contact-test.php
-          php woocommerce/acceptance-test.php
-
-      - name: Build static export
-        env:
-          NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL || 'https://lovybee.com' }}
-        run: npm run build:release
-
-      - name: Verify static export artifacts
-        run: |
-          test -f out/index.html
-          test -f out/shop/index.html
-          test -f out/lifestyle/index.html
-          test -f out/lifestyle/collection/index.html
-          test -f out/skin-care-beauty/index.html
-          test -f out/skin-care-beauty/collection/index.html
-          test -f out/about/index.html
-          test -f out/contact/index.html
-          test -f out/404.html
-          test -f out/sitemap.xml
-          test -f out/robots.txt
-          test -f out/llms.txt
-          test -f out/llms-full.txt
-          node scripts/verify-static.mjs
-          npm run seo:validate
+          for file in woocommerce/*.php; do php -l "$file"; done
+          for file in woocommerce/*-test.php; do php "$file"; done
+          for file in ops/*.sh; do bash -n "$file"; done
+      - run: npm run build:release
+      - name: Package and boot a disconnected Ubuntu release
+        if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
+        run: bash ops/package.sh
+      - uses: actions/upload-artifact@v4
+        if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
+        with:
+          name: lovybee-${{ github.sha }}
+          path: |
+            lovybee-*.tar.gz
+            lovybee-*.sha256
+          retention-days: 5
+          if-no-files-found: error

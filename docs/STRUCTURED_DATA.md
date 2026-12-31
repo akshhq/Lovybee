@@ -1,3 +1,7 @@
+> Historical reference. For the current Node storefront use [Search discovery](SEO.md) and [Owner activation](SEO-LAUNCH.md).
+
+> Historical evidence. For the Node runtime, use [current verification](VERIFICATION.md) and [VPS guide](VPS.md).
+
 # Lovy Bee — Structured Data Architecture (`JSON-LD`)
 
 All structured data is generated centrally in [src/lib/seo.ts](../src/lib/seo.ts) and rendered through [src/components/JsonLd.tsx](../src/components/JsonLd.tsx), which escapes `<` as `\u003c` inside `<script type="application/ld+json">`.

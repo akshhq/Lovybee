@@ -3,9 +3,10 @@ import { JsonLd } from "@/components/JsonLd";
 import { buildPageMetadata, buildWebPageJsonLd } from "@/lib/seo";
 
 const privacyDescription =
-  "Privacy Policy for the Lovy Bee digital product catalogue website.";
+  "Privacy Policy for the LovyBee digital product catalogue website.";
 
 export const metadata = buildPageMetadata({
+  index: false, follow: false,
   title: "Privacy Policy",
   description: privacyDescription,
   path: "/privacy-policy/",
@@ -51,7 +52,7 @@ export default function PrivacyPolicyPage() {
       <JsonLd
         data={buildWebPageJsonLd({
           type: "WebPage",
-          name: "Privacy Policy — Lovy Bee",
+          name: "Privacy Policy — LovyBee",
           description: privacyDescription,
           path: "/privacy-policy/",
           breadcrumbs: [

@@ -1,9 +1,10 @@
 import { categoryConfigs } from "../config/categories";
 import type { Product, ProductImage, PrimaryCategorySlug, SubcategorySlug } from "../types/catalog";
-import { parseOffer, variationSignature, type Mapping, type Offer, type ProductResponse, type WooSettings } from "./woocommerce";
+import { readStoreJson, parseOffer, variationSignature, type Mapping, type Offer, type ProductResponse, type WooSettings } from "./woocommerce";
 
 export type LiveConfig={origin:string;checkout:boolean};
-export function liveConfig(mode?:string,origin?:string):LiveConfig|null {
+export function liveConfig(mode?:string,origin?:string,approved=false):LiveConfig|null {
+  if(mode==="production-handoff"&&approved&&origin==="https://store.lovybee.com")return {origin,checkout:true};
   if(mode==="production-read"&&origin==="https://store.lovybee.com")return {origin,checkout:false};
   if(!origin||!["staging-read","staging-checkout"].includes(mode??""))return null;
   try { const u=new URL(origin);
@@ -11,7 +12,7 @@ export function liveConfig(mode?:string,origin?:string):LiveConfig|null {
     return {origin,checkout:mode==="staging-checkout"};
   }catch{return null;}
 }
-export const live=liveConfig(process.env.NEXT_PUBLIC_WOO_CATALOG_MODE,process.env.NEXT_PUBLIC_WOO_CATALOG_ORIGIN);
+export const live=liveConfig(process.env.NEXT_PUBLIC_WOO_CATALOG_MODE,process.env.NEXT_PUBLIC_WOO_CATALOG_ORIGIN,process.env.LOVYBEE_HANDOFF==="1");
 export type CatalogSnapshot={products:Product[];shop:WooSettings;offers:Record<string,Offer>;fetchedAt:number};
 type Term={slug:string;name:string};
 type Raw=ProductResponse & {
@@ -89,7 +90,9 @@ export function normalizeCatalogue(config:LiveConfig,parents:Raw[],variations:Ra
         const variantPhotos=imageList(child,config.origin);
         let imageIndex:number|undefined;
         if(variantPhotos.length){imageIndex=images.findIndex(i=>i.src===variantPhotos[0].src);if(imageIndex===-1){imageIndex=images.length;images.push(variantPhotos[0]);}}
-        variants.push({id:option,name:label,imageIndex});
+        variants.push({id:option,name:label,imageIndex,
+          sku:validSku(child.sku)?child.sku:undefined,
+          attributes:v.attributes.map(a=>({name:plain(a.name,80),value:plain(a.value,80)}))});
         parent.keywords?.push(label,...(validSku(child.sku)?[child.sku]:[]));
         insert(child,option,signature);
         const offer=offers[slug+"|"+option];
@@ -108,19 +111,7 @@ async function list(config:LiveConfig,params:Record<string,string>,signal:AbortS
   for(let page=1;page<=10;page++){
     const qs=new URLSearchParams({...params,per_page:String(limit),page:String(page)});
     const response=await fetcher(config.origin+"/wp-json/wc/store/v1/products?"+qs,{method:"GET",headers:{Accept:"application/json"},credentials:"omit",redirect:"error",referrerPolicy:"no-referrer",cache:"no-store",signal});
-    if(!response.ok)throw Error("Catalogue unavailable");
-    const limitBytes=4*1024*1024;
-    if(!response.body||Number(response.headers.get("content-length"))>limitBytes)throw Error("Invalid catalogue size");
-    const reader=response.body.getReader(),decoder=new TextDecoder();
-    let size=0,text="";
-    for(;;){
-      const {done,value}=await reader.read();
-      if(done)break;
-      size+=value.length;
-      if(size>limitBytes){await reader.cancel();throw Error("Invalid catalogue size");}
-      text+=decoder.decode(value,{stream:true});
-    }
-    const body:unknown=JSON.parse(text+decoder.decode());
+    const body=await readStoreJson(response,4*1024*1024);
     if(!Array.isArray(body)||body.length>limit)throw Error("Invalid catalogue response");
     for(const item of body){if(!item||!validId(item.id)||seen.has(item.id))throw Error("Invalid catalogue page");seen.add(item.id);out.push(item as Raw);}
     if(body.length<limit)return out;
@@ -137,4 +128,26 @@ export async function loadCatalogue(config:LiveConfig,signal:AbortSignal,fetcher
   const result=normalizeCatalogue(config,parents,variations,new Set(featured.map(p=>p.id)));
   if(!result.products.length)throw Error("No valid products in response");
   return result;
+}
+
+// A missing public parent differs from a failed read or a temporary stock change.
+export async function currentDetail(config: LiveConfig, approved: Product, signal: AbortSignal, fetcher: typeof fetch = fetch) {
+  if (!approved.wooId) throw Error("Missing Woo identity");
+  const id = String(approved.wooId);
+  const parents = await list(config, {catalog_visibility:"visible", include:id}, signal, fetcher);
+  if (!parents.length) return null;
+  if (parents.length !== 1 || parents[0].id !== approved.wooId) throw Error("Wrong parent");
+  const variations = parents[0].type === "variable"
+    ? await list(config, {type:"variation", parent:id}, signal, fetcher) : [];
+  const data = normalizeCatalogue(config, parents, variations, new Set());
+  const item = data.products[0];
+  if (!item || item.sku !== approved.sku || item.wooSlug !== approved.wooSlug ||
+      item.category !== approved.category || item.subcategory !== approved.subcategory) return null;
+  if (item.name !== approved.name || item.shortDescription !== approved.shortDescription ||
+      item.detailedDescription !== approved.detailedDescription ||
+      JSON.stringify(item.images) !== JSON.stringify(approved.images) ||
+      JSON.stringify(item.variants) !== JSON.stringify(approved.variants)) {
+    throw Error("Review changed Woo product before advertising offers");
+  }
+  return data;
 }

@@ -7,12 +7,13 @@
     "dev": "next dev",
     "prebuild": "node scripts/check-public-assets.mjs public",
     "build": "next build",
-    "postbuild": "node scripts/windows-export.mjs && node scripts/check-public-assets.mjs out && node scripts/filter-export.mjs",
-    "start": "next start",
+    "postbuild": "node scripts/audit-server.mjs",
+    "start": "next start --hostname 127.0.0.1",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "optimize-images": "python scripts/optimize-images.py",
-    "test": "npx tsc --ignoreConfig --types node --module commonjs --target es2022 --esModuleInterop --skipLibCheck --outDir .test-dist src/lib/catalog.test.ts src/lib/woocommerce.test.ts src/lib/live-catalog.test.ts && node --test scripts/snapshot.test.mjs .test-dist/lib/catalog.test.js .test-dist/lib/woocommerce.test.js .test-dist/lib/live-catalog.test.js && node -e \"require('fs').rmSync('.test-dist', { recursive: true, force: true })\"",
+    "test": "npx tsc --ignoreConfig --types node --module commonjs --target es2022 --esModuleInterop --skipLibCheck --outDir .test-dist src/lib/catalog.test.ts src/lib/woocommerce.test.ts src/lib/live-catalog.test.ts && node --test scripts/snapshot.test.mjs scripts/merchant-feed.test.mjs .test-dist/lib/catalog.test.js .test-dist/lib/woocommerce.test.js .test-dist/lib/live-catalog.test.js && node -e \"require('fs').rmSync('.test-dist', { recursive: true, force: true })\"",
+    "merchant:prepare": "node scripts/merchant-feed.mjs",
     "snapshot": "node scripts/snapshot.mjs",
     "build:production": "node scripts/build-mode.mjs production",
     "build:local": "node scripts/build-mode.mjs local",
@@ -20,7 +21,12 @@
     "build:staging": "node scripts/build-mode.mjs staging",
     "seo:audit": "node scripts/seo-audit.mjs --mode=audit",
     "seo:validate": "node scripts/seo-audit.mjs --mode=validate",
-    "seo:sitemap": "node scripts/seo-audit.mjs --mode=sitemap"
+    "seo:sitemap": "node scripts/seo-audit.mjs --mode=sitemap",
+    "prestart": "node scripts/port.cjs",
+    "check:server": "node scripts/audit-server.mjs",
+    "check:assets": "node scripts/check-public-assets.mjs public && node scripts/scan-release.mjs",
+    "test:browser": "python scripts/test-storefront.py release",
+    "test:performance": "python scripts/check-discovery.py"
   },
   "dependencies": {
     "@fontsource-variable/hanken-grotesk": "^5.3.0",
@@ -36,9 +42,13 @@
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "axe-core": "4.14.1",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.4.6",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3"
+  },
+  "engines": {
+    "node": "24.x"
   }
 }

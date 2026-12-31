@@ -54,10 +54,30 @@ export type ProductResponse = {
   prices:{price:string;regular_price?:string;sale_price?:string;currency_code:string;currency_minor_unit:number};
   _links?:{up?:{href:string}[]};
 };
+// Bound decoded bytes as well as Content-Length (which may reflect compression).
+export async function readStoreJson(response:Response, limit=512*1024):Promise<unknown>{
+  const type=response.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
+  if(!response.ok||response.redirected||type!=="application/json"||!response.body||
+      Number(response.headers.get("content-length"))>limit)throw Error("Invalid store response");
+  const reader=response.body.getReader(),decoder=new TextDecoder("utf-8",{fatal:true});
+  let size=0,text="";
+  try {
+    for(;;){
+      const {done,value}=await reader.read();
+      if(done)break;
+      size+=value.length;
+      if(size>limit)throw Error("Oversized store response");
+      text+=decoder.decode(value,{stream:true});
+    }
+    return JSON.parse(text+decoder.decode());
+  } catch {
+    await reader.cancel().catch(()=>{});
+    throw Error("Invalid store response");
+  }
+}
 async function get<T>(shop:WooSettings,path:string):Promise<T> {
   const r=await fetch(shop.origin+"/wp-json/wc/store/v1/"+path,{method:"GET",cache:"no-store",credentials:"omit",redirect:"error",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(12000),headers:{Accept:"application/json"}});
-  if(!r.ok)throw Error("Store unavailable");
-  return r.json();
+  return await readStoreJson(r) as T;
 }
 export function variationSignature(attributes: {name:string;value:string}[]|undefined): string {
   if(!Array.isArray(attributes)||!attributes.length||attributes.some(a=>typeof a?.name!=="string"||typeof a?.value!=="string"||!a.name.trim()||!a.value.trim()))return "";
@@ -85,7 +105,7 @@ export function parseOffer(shop:WooSettings,p:Pick,m:Mapping,item:ProductRespons
   if(stock!==null&&stock!==undefined&&(!Number.isSafeInteger(stock)||stock<0))throw Error("Invalid stock");
   if(reportedMax!==undefined&&(!Number.isSafeInteger(reportedMax)||reportedMax < -1))throw Error("Invalid quantity limit");
   const max=Math.min(99,item.sold_individually?1:99,stock??99,reportedMax===undefined||reportedMax<0?99:reportedMax);
-  return {id:m.id,price,regularPrice,max,available:item.is_purchasable&&item.is_in_stock&&item.is_on_backorder!==true&&max>=1&&min===1&&multiple===1};
+  return {id:m.id,price,regularPrice,max,available:price.paise>0&&item.is_purchasable&&item.is_in_stock&&item.is_on_backorder!==true&&max>=1&&min===1&&multiple===1};
 }
 export async function readOffer(shop:WooSettings,p:Pick):Promise<Offer|undefined>{
   if(!validPick(p,shop.products))throw Error("Invalid selection");
@@ -104,9 +124,16 @@ export async function readOffer(shop:WooSettings,p:Pick):Promise<Offer|undefined
   return parseOffer(shop,p,m,await get<ProductResponse>(shop,"products/"+m.id));
 }
 export async function quoteCart(shop:WooSettings,lines:Line[],checkout=false,coupon=""):Promise<Quote> {
+  const fixtureOrigin=process.env.NODE_ENV==="production"
+    ? process.env.NEXT_PUBLIC_WOO_CATALOG_ORIGIN : "https://staging.example.test";
+  if(shop.origin!=="https://store.lovybee.com"&&shop.origin!=="https://staging.lovybee.com"&&
+     (!fixtureOrigin||shop.origin!==fixtureOrigin))
+    throw Error("Unexpected store origin");
   if(coupon&&!/^[A-Za-z0-9_-]{1,64}$/.test(coupon))throw Error("Invalid coupon");
   if(!lines.length||lines.length>40||new Set(lines.map(keyFor)).size!==lines.length
     ||lines.some(l=>!validPick(l,shop.products)||!validQuantity(l.quantity)||!shop.mapping[keyFor(l)]))throw Error("Invalid cart");
+  const ids=lines.map(l=>shop.mapping[keyFor(l)].id);
+  if(!ids.every(validId)||new Set(ids).size!==ids.length)throw Error("Ambiguous cart");
   const resolved:{l:Line;offer:Offer|undefined}[]=[];
   for(let i=0;i<lines.length;i+=4)resolved.push(...await Promise.all(lines.slice(i,i+4).map(async l=>({l,offer:await readOffer(shop,l)}))));
   const offers:Record<string,Offer>=Object.create(null);

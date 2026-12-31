@@ -1,3 +1,7 @@
+> Historical reference. For the current Node storefront use [Search discovery](SEO.md) and [Owner activation](SEO-LAUNCH.md).
+
+> Historical evidence. For the Node runtime, use [current verification](VERIFICATION.md) and [VPS guide](VPS.md).
+
 > Historical reference. Use [current readiness gates](READINESS.md) and the [README](../README.md) for current behaviour, configuration and acceptance. Hosting and provider activation are deferred.
 
 # Lovy Bee — SEO, AEO, GEO, LLMO & AIO Validation Report

@@ -4,9 +4,10 @@ import { siteConfig } from "@/config/site";
 import { buildPageMetadata, buildWebPageJsonLd } from "@/lib/seo";
 
 const termsDescription =
-  "Terms of Use and marketplace purchase disclaimer for Lovy Bee.";
+  "Terms of Use and marketplace purchase disclaimer for LovyBee.";
 
 export const metadata = buildPageMetadata({
+  index: false, follow: false,
   title: "Terms of Use",
   description: termsDescription,
   path: "/terms/",
@@ -22,7 +23,7 @@ export default function TermsPage() {
         <p>
           Saving an item does not reserve stock. Where online ordering is available, WooCommerce
           checks availability and confirms the final amount at checkout. For tracking, use the
-          private order status link if your confirmation includes one. Contact Lovy Bee for help.
+          private order status link if your confirmation includes one. Contact LovyBee for help.
         </p>
       </section>
 
@@ -40,7 +41,7 @@ export default function TermsPage() {
           Brand Intellectual Property
         </h2>
         <p>
-          Lovy Bee branding, product creatives, and photography belong to{" "}
+          LovyBee branding, product creatives, and photography belong to{" "}
           {siteConfig.brand.name}. Please do not reproduce brand imagery or copy without
           permission.
         </p>
@@ -48,7 +49,7 @@ export default function TermsPage() {
       <JsonLd
         data={buildWebPageJsonLd({
           type: "WebPage",
-          name: "Terms of Use — Lovy Bee",
+          name: "Terms of Use — LovyBee",
           description: termsDescription,
           path: "/terms/",
           breadcrumbs: [

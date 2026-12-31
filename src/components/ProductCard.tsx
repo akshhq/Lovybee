@@ -46,7 +46,7 @@ export function ProductCard({product}:{product:Product}){
           ref={node=>{if(node?.complete)node.dataset.ready="true";}}
           onLoad={event=>event.currentTarget.dataset.ready="true"}
           onError={event=>event.currentTarget.dataset.ready="true"} alt={photo.alt} loading="lazy" decoding="async"/>
-      </Link>:<div className={styles.placeholder}><span>LOVY BEE</span><small>Product photography pending</small></div>}
+      </Link>:<div className={styles.placeholder}><span>LovyBee</span><small>Product photography pending</small></div>}
       <CardWish slug={product.slug} option={selected}/>
     </div>
     <div className={styles.info}>

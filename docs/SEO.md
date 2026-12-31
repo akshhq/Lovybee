@@ -1,0 +1,43 @@
+# LovyBee search and product discovery
+
+This is the current Node storefront guide. Use the [activation checklist](SEO-LAUNCH.md) for owner approvals and [query map](SEO-KEYWORDS.md) for editorial work. Earlier static-export audits are historical. Nothing here authorizes publication.
+
+## Release contract
+
+The public site is https://lovybee.com/ with HTTPS, no www and trailing slashes on pages. CloudPanel owns the public redirects. Next also redirects www and the old collection aliases permanently, including the keychain exception. Test a real path with two query parameters using `node scripts/check-public-redirects.mjs`. A successful home page alone does not verify query handling. See the [edge check](SEO-LAUNCH.md#1-fix-and-retest-the-public-edge).
+
+Use [Node 24 and the dedicated site process](VPS.md). Preserve the matching build, source, lockfile and release digest privately before changing versions. A Git SHA alone cannot describe a dirty working tree. Work from the reviewed Node inputs. Do not publish static exports, tests, backups, source geometry, customer records or environment files.
+
+| Build | Discovery | Commerce |
+| --- | --- | --- |
+| Local / release | Local rows, noindex, no advertised sitemap | Catalogue and local selections only |
+| Isolated staging | Noindex, no sitemap entries | Intercepted rehearsal or separately approved staging only |
+| Production read | Approved Woo discovery snapshot. Indexing needs separate approval | Live reads, no hosted handoff |
+| Production handoff | Same independent indexing gate | Handoff needs domain and merchant approval. Only matched, currently purchasable offers qualify |
+
+`scripts/build-mode.mjs` verifies the structural digest, domain, mode and approvals. `next.config.mjs` fixes the origin and gates header and metadata output. Do not set internal build flags yourself. With the gate closed, all pages carry noindex and the HTTP header, robots keeps the launch crawl fence and the sitemap XML contains zero entries. Do not submit this file. A crawl prohibition cannot remove an already indexed page. For an incident, use the owner's removals tools and an approved crawlable noindex response or a real 404/410. [Google noindex guidance](https://developers.google.com/search/docs/crawling-indexing/block-indexing)
+
+After approval robots allows crawling, including assets and pages where crawlers need to see noindex. Personal routes, API paths and the temporary product lookup keep private no-store headers. Filters, search, option links and enquiry parameters get a noindex header and retain the clean canonical. Keep private services authenticated independently. The dedicated Woo must-use guard adds noindex on WordPress pages and suppresses Woo product schema. It does not change checkout URLs or redirect REST responses. Install and test it separately before Woo opens, including logged-out pages, payment callbacks and image accessibility. Do not extend HTML noindex rules to product image files.
+
+## Where content comes from
+
+- `src/lib/seo.ts` builds canonical, social and robots metadata, breadcrumbs and escaped entity graphs with stable `/#organization` and `/#website` identifiers. The logo, slogan, favicons and two collection identities are shared. Verification values are public codes only. Instagram is linked for enquiries, but its entity association requires owner confirmation. Blank support details stay absent.
+- The homepage uses the existing first campaign scene for shares, collection pages use their cover, and categories and products use the first real photo. Existing local fonts, responsive WebP and reserved image space remain. Hidden hero scenes wait for interaction or a short delay. Turntable frames and adjacent views load on demand. No mesh is sent.
+- `src/lib/discovery.ts` generates clean routes at build time from visible rows. Currently the test projection contains 33 URLs across home, shop, about, contact, two showcases, two listings, six populated categories and 19 products. Draft policies, search, query strings, personal pages, redirects and errors stay out. No invented modification dates or priorities. Only add lastmod for reliable per-page substantive revisions. [Next sitemap](https://nextjs.org/docs/app/api-reference/file-conventions/metadata/sitemap) and [Google sitemap guidance](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap)
+- `src/app/category/[slug]` provides one indexable destination per populated type. Home and collection guides and product breadcrumbs lead there. Original filter shortcuts still work. `src/lib/buying.ts` keeps reviewed local comparisons separate from Woo copy. Transfer approved notes into matching Woo descriptions before migration. Review guide titles and category examples on every assortment change. A new guide requires a real product and useful advice.
+- Product JSON-LD uses approved descriptions, SKU where present, photos and facts. True Woo variants carry the child SKU and axes under ProductGroup. Separate local finishes remain separate. No invented GTIN, MPN, rating, testimonial, ingredient, shipping rule or return term. Add independently verified public identifiers to the corresponding Woo record and schema only after mapping review. Local list prices and marketplace links never generate Offer. Product markup alone may not qualify for merchant or product rich results. [Google variants](https://developers.google.com/search/docs/appearance/structured-data/product-variants) and [merchant requirements](https://developers.google.com/search/docs/appearance/structured-data/merchant-listing)
+
+## Price, inventory and changes
+
+Run `npm run snapshot -- --woo` only in the approved environment. Review the digest, URL list and image mapping. The public [Woo Store API](https://developer.woocommerce.com/docs/apis/store-api/resources-endpoints/products/) supplies discovery and live data. Keep Woo and payment keys off Node. Structural changes require a reviewed rebuild and sitemap replacement. A known exact SKU keeps its path. New products use the Woo slug after approval. Do not reuse one SKU for a different product. Before a rename, map the previous path to a genuine equivalent or return 404. Remove retired products from Woo, the release and feed together. Keep temporarily out-of-stock pages accessible.
+
+Production detail requests use a fresh, bounded Store API read for the exact public parent and its variants. Missing identity returns not-found. A timeout or inconsistent copy suppresses offers while leaving catalogue information available. Check the actual 404 status on the production adapter before launch, including streaming responses. A stale listing or expired feed requires an immediate rebuild or withdrawal. Never cache personalized responses or live prices at the proxy. The display observation cannot authorize a cart. The browser rechecks the current Woo identity, quantity, stock and price. Only Woo checkout sets the payable amount. Never infer payment from a browser redirect. Preserve the Razorpay verification and ShipKia release gates in [readiness](READINESS.md).
+
+The existing plain-text references omit price and stock. Maintain the visible HTML as the source for buyers and AI search. Useful answers, meaningful images, internal links and consistent entity data take priority. [Google AI search guidance](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) and [Next metadata](https://nextjs.org/docs/app/api-reference/functions/generate-metadata)
+
+## Repeat verification
+
+1. Run `npm ci`, `npm run typecheck`, `npm run lint`, `npm test`, `npm audit` and `npm run snapshot`. Run the PHP checks and isolated rehearsal in [READINESS](READINESS.md#offline-rehearsal-from-a-clean-shell).
+2. Rebuild with `npm run build:release`. The postbuild starts Next on loopback and checks status, alias and host redirects, query canonicals, private caching, JSON-LD references, unique metadata, internal links and release files. `npm run seo:validate` and `npm run seo:sitemap` reuse those responses. On an approved build the server audit requires exact agreement between sitemap URLs and canonical 200 responses.
+3. Run `npm run test:browser` and `npm run test:performance` in the disconnected release. Check keyboard, touch, motion preference, asset failures, overflow, accessibility scans and no-script discovery. Event Timing is a lab sample, not field INP. Check real 75th-percentile data separately on mobile and desktop using [Web Vitals](https://web.dev/articles/vitals).
+4. Run the public edge check separately. No automated release job sends pages to validators or search engines. See [launch checks](SEO-LAUNCH.md) for manual tests and rollback.

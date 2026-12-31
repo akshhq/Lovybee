@@ -387,7 +387,7 @@ export function CardPurchase({slug,option,href,hasChoices}:Pick & {href:string;h
     </Link>}
   </div>;
 }
-export function ProductPurchase({slug,option,children}:{slug:string;option:string;children:ReactNode}){
+export function ProductPurchase({slug,option,children,initialOffer}:{slug:string;option:string;children:ReactNode;initialOffer?:Offer}){
   const {ready,busy,lines,change,store,catalog,lookup}=useShop();
   const [qty,setQty]=useState(1),[failed,setFailed]=useState(false);
   const item={slug,option},mapped=!!store?.mapping[keyFor(item)];
@@ -396,7 +396,10 @@ export function ProductPurchase({slug,option,children}:{slug:string;option:strin
   const existing=lines.find(l=>keyFor(l)===keyFor(item))?.quantity??0,max=offer?.max??99,locked=!ready||busy||buying||failed;
   const product=lookup(slug);
   const listed=!live&&!store ? product?.listedPrice : undefined;
-  const price=offer?money(offer.price):listed!==undefined?money({paise:Math.round(listed*100)}):null;
+  // The server observation is display-only. Cart actions require a fresh browser check.
+  const loading=catalog.enabled && catalog.status==="loading";
+  const displayOffer=offer??(loading?initialOffer:undefined);
+  const price=displayOffer?money(displayOffer.price):listed!==undefined?money({paise:Math.round(listed*100)}):null;
   const discount=offer?.regularPrice ? Math.floor(100*(offer.regularPrice.paise-offer.price.paise)/offer.regularPrice.paise) : 0;
   const checkout=listed!==undefined||!!(store&&mapped);
   const available=listed!==undefined||!!offer?.available;
@@ -423,9 +426,9 @@ export function ProductPurchase({slug,option,children}:{slug:string;option:strin
   return <div className={styles.buy}>
     <div role="status" className={styles.productPrice}>
       {offer?.regularPrice&&<del>{money(offer.regularPrice)}</del>}
-      <strong>{price??(!live&&!store?"Price on enquiry":failed||!mapped?"Price unavailable":"Checking price…")}</strong>
+      <strong>{price??(loading?"Checking price…":!live&&!store?"Price on enquiry":failed||!mapped?"Price unavailable":"Checking price…")}</strong>
       {discount>0&&<span>{discount}% off</span>}
-      {offer&&<small>{offer.available?"Available":"Unavailable"}</small>}
+      {displayOffer&&<small>{displayOffer.available?"Available":"Unavailable"}</small>}
     </div>
     {children}
     <div ref={controls} className={styles.productActions}>
@@ -438,7 +441,7 @@ export function ProductPurchase({slug,option,children}:{slug:string;option:strin
       </div>}
       <SaveChoice slug={slug} option={option}/>
       {disconnected&&available&&<p className={styles.availability}>Buy now opens an order summary. Payment is currently unavailable.</p>}
-      {(!checkout||!available) && <p className={styles.availability}>This item is currently unavailable for purchase.</p>}
+      {!loading && (!checkout||!available) && <p className={styles.availability}>This item is currently unavailable for purchase.</p>}
       {failed&&<button className="underline" onClick={()=>{setFailed(false);if(live)catalog.retry();}}>Check again</button>}
     </div>
     {compact&&product&&<div className={styles.mobileDock}>

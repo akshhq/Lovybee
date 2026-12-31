@@ -24,6 +24,8 @@ export interface ProductImage {
 }
 
 export interface ProductVariant {
+  sku?: string;
+  attributes?: {name:string; value:string}[];
   id: string;
   name: string;
   swatchHex?: string;

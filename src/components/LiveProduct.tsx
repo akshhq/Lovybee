@@ -5,13 +5,14 @@ import {Suspense} from "react";
 import {useSearchParams} from "next/navigation";
 import {useCatalog,CatalogueStatus} from "./LiveCatalog";
 import {ProductDetailView} from "./ProductDetailView";
+import type {Offer} from "../lib/woocommerce";
 import type {Product} from "../types/catalog";
-function Content({oldSlug,originalSku,original,related=[],frames={}}:{oldSlug?:string;originalSku?:string;original?:Product;related?:Product[];frames?:Record<string,string[]>}){
+function Content({oldSlug,originalSku,original,related=[],frames={},initialOffers}:{initialOffers?:Record<string,Offer>;oldSlug?:string;originalSku?:string;original?:Product;related?:Product[];frames?:Record<string,string[]>}){
   const {products,enabled,status}=useCatalog();const params=useSearchParams();
   if(!enabled&&original)return <ProductDetailView product={original} relatedProducts={related} frames={frames}/>;
   if(enabled&&status!=="ready"&&oldSlug){
     const previous=products.find(p=>original?.wooId ? p.wooId===original.wooId : originalSku ? p.sku===originalSku : p.wooSlug===oldSlug)??original;
-    return <><CatalogueStatus/>{previous&&<ProductDetailView product={previous} relatedProducts={related} frames={frames}/>}</>;
+    return <><CatalogueStatus/>{previous&&<ProductDetailView product={previous} initialOffers={status==="loading"?initialOffers:undefined} relatedProducts={related} frames={frames}/>}</>;
   }
   const id=params.get("id");
   const matches=enabled ? products.filter(p=>{
@@ -29,4 +30,4 @@ function Content({oldSlug,originalSku,original,related=[],frames={}}:{oldSlug?:s
   if(!product)return <section className="mx-auto max-w-4xl p-10"><h1>Product unavailable</h1><p>This item is not in the current catalogue.</p><Link href="/shop/" className="btn mt-4">Browse all products</Link></section>;
   return <ProductDetailView key={product.id} product={product} relatedProducts={products.filter(p=>p.id!==product.id&&p.category===product.category).slice(0,4)} frames={frames}/>;
 }
-export function LiveProduct(props:Parameters<typeof Content>[0]){return <Suspense fallback={props.original?<ProductDetailView product={props.original} relatedProducts={props.related??[]} frames={props.frames??{}}/>:<CatalogueStatus/>}><Content {...props}/></Suspense>;}
+export function LiveProduct(props:Parameters<typeof Content>[0]){return <Suspense fallback={props.original?<ProductDetailView product={props.original} initialOffers={props.initialOffers} relatedProducts={props.related??[]} frames={props.frames??{}}/>:<CatalogueStatus/>}><Content {...props}/></Suspense>;}

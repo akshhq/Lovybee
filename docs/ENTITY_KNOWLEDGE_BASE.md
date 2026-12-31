@@ -1,3 +1,5 @@
+> Historical reference. For the current Node storefront use [Search discovery](SEO.md) and [Owner activation](SEO-LAUNCH.md).
+
 # Lovy Bee — Entity & Terminology Knowledge Base
 
 Authoritative reference for keeping brand, collection, product, and ordering facts consistent across HTML, metadata, structured data, and LLM discovery files.

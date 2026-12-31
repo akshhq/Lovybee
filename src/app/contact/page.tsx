@@ -6,13 +6,21 @@ import { siteConfig } from "@/config/site";
 import { buildFaqJsonLd, buildPageMetadata, buildWebPageJsonLd } from "@/lib/seo";
 
 const contactDescription =
-  "Ask Lovy Bee about a product, a colour, a custom 3D print or a bulk order.";
+  "Ask LovyBee about a product, a colour, a custom 3D print or a bulk order.";
 
 const contactFaq = [
   {
+    question: "Can you deliver to my PIN code?",
+    answer: "Send the product name, quantity and destination PIN code so we can check coverage, charges and timing before you decide.",
+  },
+  {
+    question: "How do I check if I can return an item?",
+    answer: "Tell us which product you are considering and whether you need a custom finish. Ask about eligibility, deadlines and return postage before ordering.",
+  },
+  {
     question: "What should I include in a custom 3D printing enquiry?",
     answer:
-      "Include dimensions, quantity, your deadline and any reference images so Lovy Bee can discuss what is possible.",
+      "Include dimensions, quantity, your deadline and any reference images so LovyBee can discuss what is possible.",
   },
   {
     question: "Where do I get help with an Amazon or Flipkart order?",
@@ -20,13 +28,13 @@ const contactFaq = [
       "Orders placed on Amazon or Flipkart are handled by that marketplace. For order status, shipping, replacements or returns, contact that marketplace's support team.",
   },
   {
-    question: "How can I reach Lovy Bee directly?",
-    answer: `You can message Lovy Bee on Instagram (${siteConfig.social.instagramHandle}) or use the enquiry form on this page.`,
+    question: "How can I reach LovyBee directly?",
+    answer: `You can message LovyBee on Instagram (${siteConfig.social.instagramHandle}) or use the enquiry form on this page.`,
   },
 ];
 
 export const metadata = buildPageMetadata({
-  title: "Contact",
+  title: "Contact & Custom 3D Printing Enquiries",
   description: contactDescription,
   path: "/contact/",
 });
@@ -151,7 +159,7 @@ export default function ContactPage() {
       <JsonLd
         data={buildWebPageJsonLd({
           type: "ContactPage",
-          name: "Contact — Lovy Bee",
+          name: "Contact — LovyBee",
           description: contactDescription,
           path: "/contact/",
           breadcrumbs: [

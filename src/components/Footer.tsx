@@ -245,7 +245,7 @@ export function Footer() {
           aria-hidden="true"
           className="layered layered-blush pointer-events-none mt-6 select-none whitespace-nowrap text-center font-display text-display leading-[1.08] tracking-[-0.04em] opacity-45"
         >
-          Lovy Bee
+          LovyBee
         </p>
       </div>
     </footer>

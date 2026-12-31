@@ -1,11 +1,10 @@
-# LovyBee | E-commerce Storefront
+# LovyBee storefront
 
-[![CI](https://github.com/akshhq/Lovybee/actions/workflows/ci.yml/badge.svg)](https://github.com/akshhq/Lovybee/actions/workflows/ci.yml)
-[Development website](https://lovybee.vercel.app/) · [Source code](https://github.com/akshhq/Lovybee)
+[Search and catalogue discovery](docs/SEO.md) · [Owner launch checklist](docs/SEO-LAUNCH.md) · [Keyword and content map](docs/SEO-KEYWORDS.md)
 
-LovyBee is a custom direct-to-consumer storefront for a brand combining beauty products and distinctive everyday lifestyle items, including 3D-printed lighting, decor and accessories. Built by AkshHQ as a responsive, product-led shopping experience.
+Next.js 16 and React on Node 24 LTS, behind the LovyBee CloudPanel reverse proxy. WooCommerce runs under a separate WordPress site user. This repository prepares a move to Ubuntu 24.04. No server or domain changes are part of this review.
 
-**Current status** — Git-connected Vercel catalogue for review. Commercial hosting and merchant approval are pending. Live purchasing, authenticated accounts, payment, fulfilment and contact delivery are disabled.
+**Start with the [VPS guide](docs/VPS.md), [commerce gates](docs/READINESS.md) and [local evidence](docs/VERIFICATION.md).** The disconnected catalogue is the default. Checkout only reviews selections. There are no live payments, authenticated accounts, shipment creation, indexing or automatic contact delivery in this build.
 
 The December workbook has 21 rows. The local catalogue contains 19 separate listings, 12 in Lifestyle and 7 in Skin care & Beauty. Two records are withheld. Clean photos lead the galleries. Related choices link to distinct listings until grouping is approved. 17 supplied prices support cart estimates and stock remains unconfirmed. The three campaign scenes combine current catalogue photos with a new studio backdrop. Confirm artwork and catalogue rights before commercial launch.
 
@@ -22,60 +21,24 @@ The December workbook has 21 rows. The local catalogue contains 19 separate list
 - Custom product enquiry experience and an image-only 360-degree preview approach for approved assets, without distributing original printable geometry.
 - Optimized WebP product imagery, deliberate responsive typography and layout, metadata and accessible navigation.
 
-## Current implementation
-
-The Next.js App Router, React, TypeScript, Tailwind and Motion site exports portable HTML to `out/`. Node is a build tool. No host, server, DNS changes or payment keys are required to review it. The remote review site may differ from this local work.
-
-- The shop, both full collections and each product have pre-rendered discovery content. Listing filters and search use the URL after hydration. The first photo leads each gallery. A 360° view appears only for an approved frame set. Never ship source geometry.
-- Assign exactly one parent and one matching child slug from `src/config/categories.ts`. Keep each listing independent until grouping is approved. Local carts persist product, choice and quantity only, with integer paise calculations, cross-tab updates and a separate tab-scoped Buy Now selection. Unpriced products cannot be ordered. No shipping, tax, stock reservation, payment or customer record is simulated.
-- Connected mode uses the public Woo Store API. One catalogue refresh runs on navigation, focus, reconnect and about every 20 seconds while visible, with bounded retries. On failure the last discovery list remains visible, offers disappear and purchasing pauses. An empty feed needs investigation. Approval and a clean rebuild are required for structural changes.
-- Home uses Fresh Arrivals only from publication data, then Best Sellers only with at least two qualified products in scope. Otherwise Curated Picks links to default browsing. `woocommerce/lovybee-shelves.php` supplies ordered IDs only. Its 30-day net-unit ranking requires hourly refresh, verified production captures and refund reconciliation. It defaults to no verified sales. Customer reviews are hidden pending consent and redacted assets.
-- `woocommerce/lovybee-contact.php` is an uninstalled server component. The disconnected contact form prepares a message for copying. Email is required, WhatsApp optional. Approval of draft policies, sender, delivery and recipients is outstanding.
-
 ## Local verification
 
-Use Node 22, npm and PHP 8.4 CLI. Browser checks require Python Playwright and Chrome. Run each browser suite immediately after its matching build. Builds replace the same output directory.
+Use Node 24 and npm from the repository root. Use Chrome and Python with Playwright installed for the browser checks. Install PHP CLI for the optional Woo extensions. Use a free unprivileged local port. PowerShell example:
 
-```sh
+```powershell
 npm ci
-npm run dev
-# Stop the development server before production checks
 npm run lint
 npm run typecheck
 npm test
+npm audit
 npm run snapshot
-php woocommerce/shelves-test.php
-php woocommerce/contact-test.php
-php woocommerce/acceptance-test.php
-npm run build:local
-python -X utf8 -B scripts/test-storefront.py local
 npm run build:release
-node scripts/check-public-assets.mjs public
-node scripts/check-public-assets.mjs out
-node scripts/verify-static.mjs
-npm run seo:validate
-python -X utf8 -B scripts/test-storefront.py release
-python -X utf8 -B scripts/check-discovery.py
+npm run test:browser
+npm run test:performance
+$env:PORT = '3100'
+npm start
 ```
 
-The GitHub workflow validates code, offline contracts, snapshot and disconnected export only. There is no deployment step. The CLI payment and delivery checks model expected outcomes with public synthetic inputs. They do not call a provider or validate a real integration.
+The last command runs until stopped. The Next CLI listens only on 127.0.0.1. Open the chosen port locally and check /api/health/. Use npm run dev only for development. The build itself launches a short-lived production server, verifies headers, status codes, redirects, assets and SEO, then stops it. npm run check:server repeats this test. .next/lovybee-http holds measured responses for local analysis only. Never serve that directory or a leftover out/ directory. The Linux artifact uses a separate allowlist.
 
-## Build modes
-
-Supply build inputs through the process environment before invoking npm. See `.env.example`. Never put credentials in this project or public variables.
-
-| Command | Scope |
-| --- | --- |
-| `build:local`, `build:release` | Disconnected catalogue, no indexing, checkout review only |
-| `build:staging` | Explicit staging origin, read-only or isolated checkout handoff, no indexing |
-| `build:production` | Approved structural digest and exact origins required, read-only, indexing independently gated |
-
-For **offline** staging checks set these three process variables temporarily, run `npm run build:staging` and `python -X utf8 -B scripts/test-storefront.py staging`. The test intercepts all external requests. Never publish its output. Clear the variables and finish with `npm run build:release`.
-
-```text
-NEXT_PUBLIC_WOO_CATALOG_MODE=staging-checkout
-NEXT_PUBLIC_WOO_CATALOG_ORIGIN=https://staging.example.test
-LB_STAGING_CONTACT=https://staging.example.test/wp-json/lovybee/v1/contact
-```
-
-See [integration and launch gates](docs/READINESS.md) for the connected snapshot workflow, approval boundaries, provider checks and rollback. The private development notes and customer files stay out of source control and every export.
+Run the PHP files ending in -test.php from woocommerce with PHP CLI. Use npm run build:staging only as described in [readiness](docs/READINESS.md). Rebuild the disconnected release last. npm run build:production requires approved Woo data and separate domain and checkout gates. Keep the server environment free of Woo, Razorpay, mail and courier secrets. Do not upload private documents, backups or source models.

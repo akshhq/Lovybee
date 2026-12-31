@@ -2,7 +2,7 @@
 
 import {motion,useReducedMotion} from "motion/react";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { siteConfig } from "@/config/site";
 import { assetUrl } from "@/lib/assets";
 import { ArrowRight, ChevronLeft, ChevronRight } from "./BrandIcons";
@@ -17,15 +17,23 @@ const scenes = [
 export function HomeHero() {
   const reduce = useReducedMotion();
   const [active, setActive] = useState(0);
+  // Overlapping hidden pictures still look in-viewport to native lazy loading.
+  const [loadRest, setLoadRest] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setLoadRest(true), 1800);
+    return () => window.clearTimeout(timer);
+  }, []);
   const start = useRef<{ x: number; y: number } | null>(null);
   const move = (step: number) =>
     setActive((index) => (index + step + scenes.length) % scenes.length);
 
   return (
     <section
-      aria-label="Lovy Bee collections"
+      aria-label="LovyBee collections"
       aria-roledescription="carousel"
       className={styles.hero}
+      onPointerEnter={() => setLoadRest(true)}
+      onFocus={() => setLoadRest(true)}
       onKeyDown={(event) => {
         if (event.altKey || event.ctrlKey || event.metaKey) return;
         if (event.key === "ArrowLeft") move(-1);
@@ -36,6 +44,7 @@ export function HomeHero() {
         event.preventDefault();
       }}
       onTouchStart={({ touches }) => {
+        setLoadRest(true);
         start.current = touches.length === 1 ? { x: touches[0].clientX, y: touches[0].clientY } : null;
       }}
       onTouchCancel={() => { start.current = null; }}
@@ -50,21 +59,21 @@ export function HomeHero() {
       <div className={styles.track}>
         {scenes.map(({ name, alt }, index) => (
           <div key={name} className={styles.slide} aria-hidden={active !== index}>
-            <picture>
+            {(index === 0 || loadRest || active !== 0) && <picture>
               <source media="(max-width:700px)" srcSet={assetUrl("/images/home/"+name+"-mobile.webp")} />
               <img src={assetUrl("/images/home/"+name+".webp")}
                 srcSet={assetUrl("/images/home/"+name+"-tablet.webp")+" 1296w, "+assetUrl("/images/home/"+name+".webp")+" 2160w"}
                 sizes="100vw" width={2160} height={720} alt={alt} draggable={false}
                 fetchPriority={index === 0 ? "high" : "low"}
                 loading={index === 0 || active === index ? "eager" : "lazy"} />
-            </picture>
+            </picture>}
           </div>
         ))}
       </div>
       <div className={styles.brand}>
         <h1 className={styles.mark}>
-          <img src={assetUrl(siteConfig.brand.logo.src)} alt={siteConfig.brand.name} draggable={false} />
-          <span className="sr-only"> — Skin care &amp; Beauty and Lifestyle</span>
+          <img src={assetUrl(siteConfig.brand.logo.src)} alt={siteConfig.brand.name} width={800} height={800} draggable={false} />
+          <span className="sr-only"> — Skin Care &amp; Beauty and Lifestyle</span>
         </h1>
         <p className={styles.slogan}>{siteConfig.brand.tagline}</p>
         <Link className={`btn ${styles.shop}`} href="/shop/"

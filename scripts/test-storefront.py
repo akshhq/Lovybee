@@ -1,32 +1,51 @@
-"""Local Playwright checks. Serve out/ on loopback, intercept every non-local request."""
-from functools import partial
-from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+"""Exercise the production Next server on loopback. Block or intercept external requests."""
+from contextlib import contextmanager
 from pathlib import Path
+import os
 import re
+import socket
+import subprocess
 import sys
-import threading
+import time
 from urllib.parse import urlsplit, parse_qs
+from urllib.request import urlopen
 from playwright.sync_api import sync_playwright, expect
 
-OUT = Path("out").resolve()
+OUT = Path(".next/lovybee-http").resolve()
 REPORT = Path("private/redesign/browser-checks")
 REPORT.mkdir(exist_ok=True, parents=True)
 STAGE = "https://staging.example.test"
 
 
-class Server(ThreadingHTTPServer):
-    request_queue_size = 128
-
-
-class Handler(SimpleHTTPRequestHandler):
-    def copyfile(self, source, outputfile):
+@contextmanager
+def server_url():
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        port = str(sock.getsockname()[1])
+    base = "http://127.0.0.1:" + port
+    process = subprocess.Popen(
+        ["node", "node_modules/next/dist/bin/next", "start", "--hostname", "127.0.0.1"],
+        env={**os.environ, "PORT": port, "NEXT_TELEMETRY_DISABLED": "1"})
+    try:
+        for _ in range(100):
+            if process.poll() is not None:
+                raise RuntimeError("Next.js stopped before readiness")
+            try:
+                with urlopen(base + "/api/health/", timeout=1) as response:
+                    if response.status == 200:
+                        break
+            except OSError:
+                time.sleep(.2)
+        else:
+            raise RuntimeError("Next.js readiness timed out")
+        yield base
+    finally:
+        process.terminate()
         try:
-            super().copyfile(source,outputfile)
-        except ConnectionError:
-            pass
-
-    def log_message(self, *args):
-        pass
+            process.wait(timeout=15)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            process.wait()
 
 
 def fixture():
@@ -64,7 +83,7 @@ def stage_test(page, base, width):
             return route.fulfill(status=503 if state["fail"] else 202,json={"accepted":not state["fail"]},headers=headers)
         assert route.request.method == "GET"
         if url.path.startswith("/wp-content/uploads/"):
-            return route.fulfill(path=OUT/"images/catalogue"/Path(url.path).name)
+            return route.fulfill(path=Path("public/images/catalogue")/Path(url.path).name)
         params = parse_qs(url.query)
         if url.path == "/checkout-link/":
             handoffs.append(params)
@@ -235,7 +254,7 @@ def check_home_design(page, width):
         const buttons = visible.filter(el => el.tagName === 'BUTTON');
         const distinct = (items, ...props) => new Set(items.map(el =>
             props.map(prop => getComputedStyle(el)[prop]).join('|'))).size;
-        const hero = document.querySelector('section[aria-label="Lovy Bee collections"] a[href="/shop/"]');
+        const hero = document.querySelector('section[aria-label="LovyBee collections"] a[href="/shop/"]');
         const actions = [...document.querySelectorAll('section[aria-labelledby="featured"] article .btn')];
         const cards = [...document.querySelectorAll('section[aria-labelledby="collections"] a')];
         const wordmark = document.querySelector('footer p[aria-hidden="true"]');
@@ -288,7 +307,7 @@ def release_test(page,base,width):
             if url.startswith(base+"/"):
                 links.add(u.path)
                 file=OUT/u.path.lstrip("/")
-                assert (file/"index.html").exists() or file.is_file(),(path,u.path)
+                assert (file/"index.html").exists() or file.is_file() or (Path("public")/u.path.lstrip("/")).is_file(),(path,u.path)
                 if u.fragment:
                     assert page.locator('[id="'+u.fragment+'"]').count(),(path,u.fragment)
             else:
@@ -311,6 +330,9 @@ def release_test(page,base,width):
             fills = page.locator("main article .btn").evaluate_all("els=>els.map(e=>getComputedStyle(e).backgroundColor)")
             assert len(fills)==19 and len(set(fills))==1, (path,width,fills)
             assert page.locator("main article h3 a").evaluate_all("els=>els.every(e=>e.offsetHeight>=44)")
+        if path.startswith("/category/"):
+            expect(page.locator("main article h3 a").first).to_be_visible()
+            expect(page.locator('main > div > a[href*="subcategory="]')).to_have_attribute("href",re.compile("subcategory="+path.split("/")[2]+"$"))
         if path in ["/about/", "/contact/"]:
             summaries=page.locator("main summary")
             assert summaries.count() and summaries.evaluate_all("els=>els.every(e=>e.offsetHeight>=44)")
@@ -327,7 +349,7 @@ def release_test(page,base,width):
                 "els=>els.length && els.every(e=>e.offsetHeight>=44)")
             expect(page.locator('button[aria-label="Open the photo full screen"] img')).to_have_attribute("src",re.compile("-01.webp"))
             assert not page.get_by_text("View 360°",exact=True).count()
-        if path in ["/","/shop/","/lifestyle/","/skin-care-beauty/collection/","/products/spiral-vase-3d-lamp-blue/"]:
+        if path in ["/","/shop/","/lifestyle/","/skin-care-beauty/collection/","/category/acne-patches/","/products/spiral-vase-3d-lamp-blue/"]:
             page.screenshot(path=REPORT/(str(width)+"-"+(path.strip("/").replace("/","-") or "home")+".jpg"),quality=78)
         if not path.startswith("/products/") or path in ["/products/spiral-vase-3d-lamp-blue/","/products/korean-nails-butterfly/"]:
             page.evaluate("async()=>{await Promise.all(document.getAnimations().filter(a=>a.effect.getTiming().iterations===1).map(a=>a.finished.catch(()=>{}))) }")
@@ -356,7 +378,7 @@ def release_test(page,base,width):
     expect(page.locator('button[aria-current=true][aria-label^="Show slide"]')).to_have_attribute("aria-label",re.compile("slide 1"))
     if width<1000:
         touch=page.context.new_cdp_session(page)
-        hero=page.locator('section[aria-label="Lovy Bee collections"]').bounding_box()
+        hero=page.locator('section[aria-label="LovyBee collections"]').bounding_box()
         def drag(dx,dy):
             for step in range(9):
                 point={"x":width*.76+dx*step/8,"y":hero["y"]+hero["height"]*.7+dy*step/8}
@@ -377,7 +399,7 @@ def release_test(page,base,width):
     else:
         nav=page.locator("nav[aria-label=Main]")
         expect(nav.locator("button")).to_have_count(0)
-        for name,count,path in [("Lifestyle",4,"/lifestyle/"),("Skin care & Beauty",2,"/skin-care-beauty/")]:
+        for name,count,path in [("Lifestyle",4,"/lifestyle/"),("Skin Care & Beauty",2,"/skin-care-beauty/")]:
             trigger=nav.get_by_role("link",name=name,exact=True)
             trigger.hover()
             menu_links=nav.locator("ul:visible a")
@@ -608,11 +630,14 @@ def main():
     expect.set_options(timeout=20000)
     mode=sys.argv[1]
     assert mode in ("release","staging","local")
-    with Server(("127.0.0.1",0), partial(Handler,directory=str(OUT))) as server, sync_playwright() as pw:
-        threading.Thread(target=server.serve_forever,daemon=True).start()
-        base="http://127.0.0.1:"+str(server.server_port)
+    with server_url() as base, sync_playwright() as pw:
         browser=pw.chromium.launch(channel="chrome",headless=True)
-        for width in [320,390,430,768,1024,1366,1440]:
+        widths=[320,390,430,768,1024,1366,1440]
+        if len(sys.argv)>2:
+            requested=[int(n) for n in sys.argv[2:]]
+            assert requested and set(requested).issubset(widths)
+            widths=requested
+        for width in widths:
             context=browser.new_context(viewport={"width":width,"height":900},has_touch=width<1000,
                                   reduced_motion="reduce" if width==768 else "no-preference")
             page=context.new_page()
@@ -626,14 +651,12 @@ def main():
                 {"staging":stage_test,"local":local_test,"release":release_test}[mode](page,base,width)
                 assert not errors,errors
             except Exception:
-                server.shutdown()
                 page.screenshot(path=REPORT/f"{mode}-{width}-issue.png")
                 print(page.url,page.locator("main").inner_text()[:500],errors)
                 raise
             finally:
                 context.close()
         browser.close()
-        server.shutdown()
 
 
 if __name__ == "__main__":

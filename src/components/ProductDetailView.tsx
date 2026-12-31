@@ -4,8 +4,9 @@ import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { ProductPurchase } from "./Shopping";
-import { categoryConfigs, collectionHref } from "@/config/categories";
-import { getSubcategoryName } from "@/lib/catalog";
+import { buyingNote } from "@/lib/buying";
+import { categoryConfigs, categoryHref, collectionHref } from "@/config/categories";
+import { getActiveSubcategories, getSubcategoryName } from "@/lib/catalog";
 import { galleryImages, isProductPhoto } from "@/lib/productMedia";
 import type { Product } from "@/types/catalog";
 import { ArrowRight } from "./BrandIcons";
@@ -15,7 +16,11 @@ import { ProductGallery } from "./ProductGallery";
 import { ProductGrid } from "./ProductGrid";
 import styles from "./ProductDetail.module.css";
 
+import type { Offer } from "@/lib/woocommerce";
+import { money } from "@/lib/woocommerce";
+
 interface ProductDetailViewProps {
+  initialOffers?: Record<string,Offer>;
   product: Product;
   relatedProducts: Product[];
   frames: Record<string,string[]>;
@@ -32,9 +37,12 @@ function VariantLink({ product, select }: {
   return null;
 }
 
-export function ProductDetailView({ product, relatedProducts, frames }: ProductDetailViewProps) {
+export function ProductDetailView({ product, relatedProducts, frames, initialOffers }: ProductDetailViewProps) {
   const category = categoryConfigs[product.category];
   const type = getSubcategoryName(product.subcategory);
+  const guide = getActiveSubcategories(product.category).some(c => c.slug === product.subcategory)
+    ? categoryHref(product.subcategory) : collectionHref(product.category,product.subcategory);
+  const note = buyingNote(product);
   const is3D = product.category === "lifestyle";
   const [photo, setPhoto] = useState<{ option?: string; index: number }>();
   const [artworkOpen, setArtworkOpen] = useState(false);
@@ -66,7 +74,7 @@ export function ProductDetailView({ product, relatedProducts, frames }: ProductD
       <Breadcrumbs items={[
         { label: "Home", href: "/" },
         { label: category.name, href: category.href },
-        { label: type, href: collectionHref(product.category, product.subcategory) },
+        { label: type, href: guide },
         { label: product.name },
       ]} />
 
@@ -90,7 +98,7 @@ export function ProductDetailView({ product, relatedProducts, frames }: ProductD
               </p>
             )}
           </header>
-          <ProductPurchase key={variant?.id ?? product.slug} slug={product.slug} option={variant?.id ?? ""}>
+          <ProductPurchase initialOffer={initialOffers?.[`woo-${product.wooId}|${variant?.id ?? ""}`]} key={variant?.id ?? product.slug} slug={product.slug} option={variant?.id ?? ""}>
             {product.relatedChoices && (
               <nav aria-label={product.choiceLabel}>
                 <p className="label mb-2">{product.choiceLabel}</p>
@@ -137,6 +145,12 @@ export function ProductDetailView({ product, relatedProducts, frames }: ProductD
             ) : null}
           </ProductPurchase>
 
+          {initialOffers && product.variants?.length && <ul aria-label="Current store prices">
+            {product.variants.map(v => {
+              const current = initialOffers[`woo-${product.wooId}|${v.id}`];
+              return current?.available ? <li key={v.id}>{v.name} · {money(current.price)} · In stock</li> : null;
+            })}
+          </ul>}
           <p className={styles.summary}>{product.shortDescription}</p>
           {product.keyFeatures.length>0 && (
             <ul className={styles.features}>
@@ -156,6 +170,11 @@ export function ProductDetailView({ product, relatedProducts, frames }: ProductD
                 </dl>
               </details>
             )}
+            <details>
+              <summary>How do I choose?</summary>
+              {note && <p>{note}</p>}
+              <p><Link className="underline" href={guide}>Compare {type}</Link></p>
+            </details>
             {product.usageInfo && <details>
               <summary>Use &amp; care</summary>
               <p>{product.usageInfo}</p>

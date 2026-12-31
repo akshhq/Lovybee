@@ -114,3 +114,7 @@ Desktop.ini
 /docs/SHOPIFY-PILOT.md
 /docs/SHIPKIA-IMPLEMENTATION.md
 /prompt.txt
+
+# Generated Node release artifacts
+/lovybee-*.tar.gz
+/lovybee-*.sha256
