@@ -8,6 +8,10 @@ import { dirname, join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import assert from "node:assert/strict";
 
+import { indexing, snapshot } from "./audit-mode.mjs";
+
+if (process.env.npm_lifecycle_event === "postbuild")
+  assert.equal(indexing, process.env.LB_INDEX_APPROVED === "1", "Index approval differs from compiled build");
 const root = ".next/lovybee-http";
 const socket = createServer();
 socket.listen(0,"127.0.0.1");
@@ -37,8 +41,8 @@ try {
   const manifest=JSON.parse(readFileSync(".next/prerender-manifest.json","utf8"));
   const products=Object.keys(manifest.routes).filter(p=>p.startsWith("/products/"));
   const categories=Object.keys(manifest.routes).filter(p=>p.startsWith("/category/"));
-  if(process.env.LB_VALIDATED_SNAPSHOT){
-    const expected=JSON.parse(process.env.LB_VALIDATED_SNAPSHOT).map(p=>"/products/"+p.slug);
+  if(snapshot){
+    const expected=JSON.parse(snapshot).map(p=>"/products/"+p.slug);
     for(const path of expected)if(!products.includes(path))products.push(path);
   }
   assert(products.length && categories.length,"Missing catalogue routes");
@@ -57,13 +61,17 @@ try {
     if(privatePaths.includes(name)){
       assert.match(r.headers.get("cache-control")||"",/private.*no-store/,path);
     }
-    if(process.env.LB_INDEX_APPROVED!=="1"||privatePaths.includes(name)||["privacy-policy","shipping-returns","terms"].includes(name))
+    if(!indexing||privatePaths.includes(name)||["privacy-policy","shipping-returns","terms"].includes(name))
       assert.match(r.headers.get("x-robots-tag")||"",/noindex/,path);
-    if(process.env.LB_INDEX_APPROVED==="1" && pages.includes(name) &&
+    if(indexing && pages.includes(name) &&
        !privatePaths.includes(name) && !["privacy-policy","shipping-returns","terms"].includes(name))
       assert.doesNotMatch(r.headers.get("x-robots-tag")||"",/noindex/,path);
     const data=await r.text();
-    if(name==="robots.txt"&&process.env.LB_INDEX_APPROVED!=="1")assert.match(data,/Disallow: \/\s/);
+    if(name==="robots.txt" && indexing){
+      assert.match(data,/^Allow: \/\s*$/m);
+      assert.doesNotMatch(data,/^Disallow: \/\s*$/m);
+    }
+    if(name==="robots.txt"&&!indexing)assert.match(data,/Disallow: \/\s/);
     const file=join(root,name,pages.includes(name)?"index.html":"");
     mkdirSync(dirname(file),{recursive:true});
     writeFileSync(file,data);

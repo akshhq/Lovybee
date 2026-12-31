@@ -1,3 +1,5 @@
+import { requireCatalogueApproval } from "./ops/catalogue.mjs";
+
 const basePath = (process.env.NEXT_PUBLIC_BASE_PATH || "").replace(/\/+$/, "");
 
 if(process.env.NEXT_PUBLIC_SITE_URL && process.env.NEXT_PUBLIC_SITE_URL!=="https://lovybee.com")
@@ -18,6 +20,13 @@ for (const key of ["NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION","NEXT_PUBLIC_BING_SITE
 }
 const contact=process.env.LB_VALIDATED_CONTACT;
 if(contact&&(!(production||stage)||contact!==origin+"/wp-json/lovybee/v1/contact"))throw Error("Unapproved contact endpoint");
+
+const catalogue = Boolean(process.env.LB_CATALOGUE_DIGEST);
+if (catalogue) {
+  // Only the validated build wrapper normalizes the approval to 1.
+  requireCatalogueApproval(process.env, process.env.LB_CATALOGUE_DIGEST, "1");
+}
+const allowIndexing = catalogue || (production && process.env.LB_DOMAIN_VALIDATED==="yes" && process.env.LB_INDEX_APPROVED==="1");
 
 /** @type {import("next").NextConfig} */
 const nextConfig = {
@@ -48,7 +57,7 @@ const nextConfig = {
         {key:"Referrer-Policy",value:"strict-origin-when-cross-origin"},
         {key:"Permissions-Policy",value:"camera=(), microphone=(), geolocation=()"},
         {key:"Content-Security-Policy",value:"base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'"},
-        ...(production && process.env.LB_DOMAIN_VALIDATED==="yes" && process.env.LB_INDEX_APPROVED==="1" ? [] : [noIndex]),
+        ...(allowIndexing ? [] : [noIndex]),
       ]},
       ...["account","cart","checkout","wishlist","product","orders","webhooks","api"].map(path=>({
         source:"/"+path+"/:path*", headers:privateHeaders,
@@ -67,7 +76,7 @@ const nextConfig = {
     LOVYBEE_HANDOFF: production&&handoff?"1":"0",
     LOVYBEE_DISCOVERY: process.env.LB_VALIDATED_SNAPSHOT || "",
     LOVYBEE_CONTACT: process.env.LB_VALIDATED_CONTACT || "",
-    LOVYBEE_INDEXING: production&&process.env.LB_DOMAIN_VALIDATED==="yes"&&process.env.LB_INDEX_APPROVED==="1"?"1":"0",
+    LOVYBEE_INDEXING: allowIndexing?"1":"0",
   },
   trailingSlash: true,
   ...(basePath ? { basePath, assetPrefix: basePath } : {}),

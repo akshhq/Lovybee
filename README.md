@@ -4,7 +4,7 @@
 
 Next.js 16 and React on Node 24 LTS, behind the LovyBee CloudPanel reverse proxy. WooCommerce runs under a separate WordPress site user. This repository prepares a move to Ubuntu 24.04. No server or domain changes are part of this review.
 
-**Start with the [VPS guide](docs/VPS.md), [commerce gates](docs/READINESS.md) and [local evidence](docs/VERIFICATION.md).** The disconnected catalogue is the default. Checkout only reviews selections. There are no live payments, authenticated accounts, shipment creation, indexing or automatic contact delivery in this build.
+**Start with the [VPS guide](docs/VPS.md), [commerce gates](docs/READINESS.md) and [local evidence](docs/VERIFICATION.md).** For catalogue-only search use the [manual catalogue release](docs/VPS.md#2-obtain-a-reviewed-release). It exposes 33 public URLs without connecting WooCommerce. The disconnected, non-indexed release remains the default. Checkout only reviews selections. There are no live payments, authenticated accounts, shipment creation, indexing or automatic contact delivery in this build.
 
 The December workbook has 21 rows. The local catalogue contains 19 separate listings, 12 in Lifestyle and 7 in Skin care & Beauty. Two records are withheld. Clean photos lead the galleries. Related choices link to distinct listings until grouping is approved. 17 supplied prices support cart estimates and stock remains unconfirmed. The three campaign scenes combine current catalogue photos with a new studio backdrop. Confirm artwork and catalogue rights before commercial launch.
 

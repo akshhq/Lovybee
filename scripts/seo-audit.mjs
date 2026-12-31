@@ -3,6 +3,8 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, posix } from "node:path";
 
+import { indexing, handoff } from "./audit-mode.mjs";
+
 const args = process.argv.slice(2);
 const modeArg = args.find((a) => a.startsWith("--mode="))?.split("=")[1] ?? "audit";
 const OUT_DIR = ".next/lovybee-http";
@@ -18,7 +20,7 @@ const EXPECT_NOINDEX_PATHS = new Set([
   "/product/",
 ]);
 const ERROR_ROUTES = new Set(["/404.html", "/404/", "/_not-found/"]);
-const SKIP_SITEMAP_CHECK_ALLOW_NOINDEX = process.env.LB_INDEX_APPROVED !== "1";
+const SKIP_SITEMAP_CHECK_ALLOW_NOINDEX = !indexing;
 
 if (!existsSync(OUT_DIR)) {
   console.error(`Missing "${OUT_DIR}/" directory. Run a production build first.`);
@@ -350,7 +352,7 @@ for (const [route, rel] of routes.entries()) {
     };
     visitNode(parsed);
     if (parsed["@graph"]?.some(n=>n["@type"]==="Organization" && n.name!=="LovyBee")) errors.push(route+": wrong organization");
-    if (process.env.NEXT_PUBLIC_WOO_CATALOG_MODE!=="production-handoff" && /"@type":"Offer"/.test(raw)) errors.push(route+": unverified offer");
+    if (!handoff && /"@type":"Offer"/.test(raw)) errors.push(route+": unverified offer");
   }
   for (const id of ["organization","website","logo"]) {
     if (!definedIds.has(SITE_URL+"/#"+id)) errors.push(route+": missing "+id);

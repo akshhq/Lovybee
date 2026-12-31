@@ -13,13 +13,7 @@ id=${1:?Pass a prepared release directory name}
 release=$(realpath -e "$root/releases/$id")
 [[ $release == "$root/releases/$id" && -O "$release" ]]
 test -s "$release/.next/BUILD_ID"
-node - "$release" "$id" <<'NODE'
-const fs=require("node:fs");
-const next=process.argv[2]+"/.next/";
-const meta=JSON.parse(fs.readFileSync(next+"lovybee-release.json","utf8"));
-if(!["release","production"].includes(meta.mode)||meta.commit!==process.argv[3]
-   ||meta.buildId!==fs.readFileSync(next+"BUILD_ID","utf8").trim())process.exit(1);
-NODE
+(cd "$release" && node ops/verify-release.mjs "$id" "${LB_EXPECTED_MODE:-}")
 test -f "$release/node_modules/next/dist/bin/next"
 node "$release/scripts/port.cjs"
 old=""
@@ -34,6 +28,9 @@ start_release(){
   for attempt in {1..30}; do
     if curl -fs --max-time 2 "http://127.0.0.1:$PORT/api/health/" | grep -q '"status":"ok"' &&
        curl -fs --max-time 5 "http://127.0.0.1:$PORT/shop/" -o /dev/null; then
+      if [[ -f $dir/ops/verify-release.mjs ]]; then
+        (cd "$dir" && node ops/verify-release.mjs "${dir##*/}" "" "$PORT") || return 1
+      fi
       ln -s "$dir" "$root/.current-$$" && mv -Tf "$root/.current-$$" "$root/current" || return 1
       pm2 save || return 1
       return 0

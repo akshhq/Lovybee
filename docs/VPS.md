@@ -1,6 +1,6 @@
 # LovyBee operator guide for Ubuntu 24.04 and CloudPanel
 
-**Status — local review only.** The owner must approve the cutover. No command in this guide has been run on the VPS. Keep the existing public host serving until the replacement is verified. The previous Shopify arrangement needs written confirmation of the WooCommerce scope and responsibility for the shared server, subscriptions, maintenance and recovery.
+For an existing installation use [the release procedure](#2-obtain-a-reviewed-release). Skip initial provisioning. Catalogue discovery and live commerce require separate decisions. Confirm the WooCommerce scope, billing, maintenance and recovery responsibilities before commercial activation.
 
 ## 1. Access, capacity and isolation
 
@@ -27,7 +27,15 @@ In [CloudPanel Add Site](https://www.cloudpanel.io/docs/v2/frontend-area/add-sit
 
 ## 2. Obtain a reviewed release
 
-**Preferred** — After GitHub publication is separately authorized, review the existing automatic hosting integration before pushing. In GitHub Actions run **Verify Next.js and prepare offline release** manually from reviewed main. CI uses Ubuntu 24.04, Node 24 and the lockfile. It has read-only repository permissions. It builds a disconnected release, boots a production-only install, and uploads a short-lived artifact. It never connects to the VPS. Check run owner, SHA and green checks. Verify tarball SHA-256 on the trusted operator workstation, record it separately and copy the archive over SSH. The included checksum alone does not authenticate an untrusted download. Reject unknown archives. Do not publish a local Windows build.
+### Existing CloudPanel installation
+
+1. Keep the existing site root, private port, PM2 and runtime settings. Back up the previous helper outside the web root. Replace only `~/lovybee/shared/lovybee-update.sh` with [the reviewed helper](../ops/lovybee-update.sh) using Linux line endings. The old helper rejects searchable releases. As the site user run `bash ~/lovybee/shared/lovybee-update.sh check` and record the current full commit ID and mode.
+2. In **Actions → Verify Next.js and prepare offline release → Run workflow**, choose the reviewed `main` commit. Choose `catalogue` for public catalogue search or `release` for the default closed build. Both use local products with checkout and payments disabled. Pushes and pull requests exercise both archives without publishing them. Only manual runs on main retain the chosen artifact for five days. Neither job accesses the VPS.
+3. Wait for both Ubuntu jobs. Check repository, commit, mode and green checks. Extract the outer ZIP from `lovybee-<mode>-<commit>` on a trusted computer. Verify the inner archive using the matching SHA-256 file. A checksum alone cannot authenticate an untrusted source. Use a new commit per installation because both modes use the same commit-based release directory.
+4. After deployment approval, upload only the intact `.tar.gz` to `~/lovybee/incoming`. Run `bash ~/lovybee/shared/lovybee-update.sh install` and paste the full verified checksum line. Review the proposed ID and mode. Type `ACTIVATE INDEXING` for catalogue or `ACTIVATE` for closed. Switching may briefly interrupt the frontend. Never overwrite a prepared directory.
+5. Recheck with `check` and follow [the discovery checklist](SEO-LAUNCH.md#4-approve-and-publish-discovery-separately). Verify the public host separately since a proxy can add headers. If needed, run `bash ~/lovybee/shared/lovybee-update.sh rollback` with the retained previous ID and confirm its mode. A closed build restores the crawl block.
+
+### Other build options
 
 **Alternative read-only GitHub build** — use a separate trusted Ubuntu builder, or the Node site user off-peak only after resource review. If using an SSH deploy key, provision it later on that builder only, no write access. The artifact route requires no VPS deploy key. Do not replace an existing key. Use an interactive passphrase and authorized agent when possible.
 
@@ -143,7 +151,7 @@ curl -fsS https://lovybee.com/robots.txt
 curl -fsS https://lovybee.com/sitemap.xml
 ```
 
-Require 301/308 to the expected HTTPS address, no TLS errors, 200 health, private no-store checkout, noindex and no public App Port. Probe the 19 current product URLs plus account, filters and cart in a fresh browser. Repeat after each release. Keep the store and storefront on separate host-only cookies, with no shared domain cookie. Check exact CORS and no-store at both application and edge. Monitor every 5 minutes from an approved external monitor plus the private health probe. Alert on failed responses, 5xx, restarts, low disk, slow checkout, mail failure, pending payment or shipment reconciliation and missing backups.
+Require 301/308 to the expected HTTPS address, no TLS errors, 200 health, private no-store and noindex on checkout, the intended homepage indexing state and no public App Port. Probe the 19 current product URLs plus account, filters and cart in a fresh browser. Repeat after each release. Keep the store and storefront on separate host-only cookies, with no shared domain cookie. Check exact CORS and no-store at both application and edge. Monitor every 5 minutes from an approved external monitor plus the private health probe. Alert on failed responses, 5xx, restarts, low disk, slow checkout, mail failure, pending payment or shipment reconciliation and missing backups.
 
 ## 5. Backup and restore
 
@@ -187,7 +195,7 @@ Review replacements, scrub customers and provider options before any network acc
 
 ## 6. Rollback and troubleshooting
 
-Set the previous trusted full SHA and reload the Node user environment. Run `bash "$LB_ROOT/releases/$previous/ops/activate.sh" "$previous"`. Confirm PM2 status, health, pages and noindex. A code rollback cannot reverse money movement. Close Woo checkout independently, suspend courier sync and mail on any ordering incident. Preserve evidence, reconcile and obtain approval. Revert only the affected vhost or DNS entries from the saved record when authorized. Keep the previous host until TTLs have expired and acceptance is complete.
+Set the previous trusted full SHA and reload the Node user environment. Run `bash "$LB_ROOT/releases/$previous/ops/activate.sh" "$previous"`. Confirm PM2 status, health, pages and the restored indexing mode. A code rollback cannot reverse money movement. Close Woo checkout independently, suspend courier sync and mail on any ordering incident. Preserve evidence, reconcile and obtain approval. Revert only the affected vhost or DNS entries from the saved record when authorized. Keep the previous host until TTLs have expired and acceptance is complete.
 
 | Symptom | First checks |
 |---|---|

@@ -11,9 +11,12 @@ Use [Node 24 and the dedicated site process](VPS.md). Preserve the matching buil
 | Build | Discovery | Commerce |
 | --- | --- | --- |
 | Local / release | Local rows, noindex, no advertised sitemap | Catalogue and local selections only |
+| Catalogue | Reviewed local rows, 33 canonical URLs, search enabled | Offline selection only, no Woo or payment connection |
 | Isolated staging | Noindex, no sitemap entries | Intercepted rehearsal or separately approved staging only |
 | Production read | Approved Woo discovery snapshot. Indexing needs separate approval | Live reads, no hosted handoff |
 | Production handoff | Same independent indexing gate | Handoff needs domain and merchant approval. Only matched, currently purchasable offers qualify |
+
+For catalogue-only indexing choose `catalogue` in [the manual release workflow](VPS.md#2-obtain-a-reviewed-release). To reproduce offline, set `NEXT_PUBLIC_SITE_URL=https://lovybee.com` and set `LB_RELEASE_APPROVED`, `LB_DOMAIN_VALIDATED` and `LB_INDEX_APPROVED` to `yes` for `npm run build:catalogue` only. Leave Woo, form and handoff inputs unset. Before revising the digest in `ops/catalogue.mjs`, review `npm run snapshot`, the approved listings and the expected counts in `ops/verify-release.mjs`. Recheck either build with `npm run check:server` without build inputs.
 
 `scripts/build-mode.mjs` verifies the structural digest, domain, mode and approvals. `next.config.mjs` fixes the origin and gates header and metadata output. Do not set internal build flags yourself. With the gate closed, all pages carry noindex and the HTTP header, robots keeps the launch crawl fence and the sitemap XML contains zero entries. Do not submit this file. A crawl prohibition cannot remove an already indexed page. For an incident, use the owner's removals tools and an approved crawlable noindex response or a real 404/410. [Google noindex guidance](https://developers.google.com/search/docs/crawling-indexing/block-indexing)
 

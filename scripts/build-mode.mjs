@@ -1,9 +1,10 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { snapshot,validate } from "./snapshot.mjs";
+import { requireCatalogueApproval } from "../ops/catalogue.mjs";
 const mode=process.argv[2], prod=mode==="production",stage=mode==="staging";
-if(!["local","release","staging","production"].includes(mode))throw Error("Unknown build mode");
-const env={...process.env,NEXT_PUBLIC_WOO_MODE:"",NEXT_PUBLIC_WOO_TEST_ORIGIN:"",NEXT_PUBLIC_WOO_TEST_MAP:"",
+if(!["local","release","catalogue","staging","production"].includes(mode))throw Error("Unknown build mode");
+const env={...process.env,LB_CATALOGUE_DIGEST:"",NEXT_PUBLIC_WOO_MODE:"",NEXT_PUBLIC_WOO_TEST_ORIGIN:"",NEXT_PUBLIC_WOO_TEST_MAP:"",
   NEXT_PUBLIC_BASE_PATH:"",NEXT_PUBLIC_WOO_CATALOG_MODE:"",NEXT_PUBLIC_WOO_CATALOG_ORIGIN:"",
   NEXT_PUBLIC_ALLOW_INDEXING:"0",LB_INDEX_APPROVED:"0",LB_HANDOFF_APPROVED:prod?process.env.LB_HANDOFF_APPROVED??"":"",LB_VALIDATED_CONTACT:"",LB_VALIDATED_SNAPSHOT:""};
 const origin=process.env.NEXT_PUBLIC_WOO_CATALOG_ORIGIN;
@@ -28,6 +29,11 @@ if(prod||stage){
 const remote=prod||(stage&&origin!=="https://staging.example.test");
 const rows=await snapshot(remote?origin:undefined);
 const digest=validate(rows);
+if(mode==="catalogue"){
+  requireCatalogueApproval(process.env,digest);
+  env.LB_CATALOGUE_DIGEST=digest;
+  env.LB_INDEX_APPROVED=env.NEXT_PUBLIC_ALLOW_INDEXING="1";
+}
 if(remote){
   if(digest!==env.LB_APPROVED_DIGEST)throw Error("Review the structural change with npm run snapshot -- --woo first");
   if(prod && env.LB_INDEX_APPROVED==="1" && new Set(rows.map(p=>p.category)).size!==2)
