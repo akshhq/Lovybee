@@ -1,20 +1,20 @@
 .catalogue[data-theme="3d"], .opening[data-theme="3d"], .listing[data-theme="3d"] {
-  --base: #30201b;
-  --halo: #965938;
-  --light: #fff9e9;
+  --base: #32191a;
+  --halo: #995421;
+  --light: var(--color-paper);
   --accent: var(--color-glow);
-  --paper: #fffcf7;
-  --tint: #f6eadb;
-  --ink: #3c291f;
+  --paper: var(--color-surface);
+  --tint: var(--color-paper-deep);
+  --ink: var(--color-ink);
   --strong: var(--color-bronze);
 }
 
 .catalogue[data-theme="beauty"], .opening[data-theme="beauty"], .listing[data-theme="beauty"] {
-  --base: #f8e2e4;
-  --halo: #e5d9ea;
+  --base: var(--color-blush);
+  --halo: #ffd4c7;
   --light: var(--color-plum);
   --accent: var(--color-berry);
-  --paper: #fffafa;
+  --paper: var(--color-surface);
   --tint: var(--color-blush);
   --ink: var(--color-plum);
   --strong: var(--color-berry);
@@ -22,7 +22,7 @@
 
 .opening {
   margin-block: 0 1.5rem;
-  background: radial-gradient(ellipse at 50% 34%, var(--halo), var(--base) 72%);
+  background: var(--art-fine-lines) right top / var(--edge) auto no-repeat, radial-gradient(ellipse at 50% 36%,var(--halo),var(--base) 74%);
   color: var(--light);
   padding-block: clamp(24px, 4vh, 64px) clamp(36px, 6vh, 84px);
   text-align: center;
@@ -230,7 +230,7 @@
 }
 .listing h1 {color:var(--strong);}
 .catalogue { max-width:88rem; margin:clamp(1.4rem,3vw,3rem) auto 0; }
-.catalogue[data-shop="all"] { --purchase-color:var(--color-berry); --strong:var(--color-berry); --tint:var(--color-blush); }
+.catalogue[data-shop="all"] { --strong:var(--color-berry); --tint:var(--color-blush); }
 .catalogue[data-gallery=true] { max-width:96rem; margin-top:1.45rem; }
 .grid {
   display:grid;
@@ -250,7 +250,7 @@
 @media(max-width:760px){.grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:1.1rem .7rem;}}
 @media(min-width:981px){.stage{padding-block:clamp(24px,3vw,42px) 20px;}}
 .introCopy { max-width:54ch; text-wrap:balance; padding-inline:1rem; margin:.8rem auto 0; line-height:1.5; }
-.opening { background-image:var(--paper-contours),radial-gradient(ellipse at 50% 36%,var(--halo),var(--base) 74%); background-size:440px,cover; }
+
 .card img { background:white; }
 .card[data-offset="0"] > a { box-shadow: 0 28px 38px -21px #36201c55; }
 .productLink { padding:0 1.25rem; border:1px solid; border-radius:var(--radius-pill); text-decoration:none; }

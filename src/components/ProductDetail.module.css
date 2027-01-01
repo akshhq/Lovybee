@@ -1,8 +1,8 @@
 .page {
-  --tone:#40281d;
+  --tone:var(--color-ink);
   --accent:var(--color-bronze);
-  --wash:#f7ecdf;
-  --line:#754f3238;
+  --wash:var(--color-paper-deep);
+  --line:var(--color-line);
   color:var(--tone);
   max-width:88rem;
   margin:auto;
@@ -53,7 +53,7 @@
 .selection {margin-left:.5rem;font:600 var(--text-ui) var(--font-sans);letter-spacing:0;text-transform:none;color:var(--tone);}
 .stage {
   position:relative; aspect-ratio:1; width:100%; overflow:hidden;
-  background:white; border-radius:var(--radius-card);
+  background:white; box-shadow:var(--shadow-tile); border-radius:var(--radius-card);
   box-shadow:0 0 0 1px var(--line),0 14px 32px -21px #542c2040;
 }
 .photo,.turntable,.lightbox img {touch-action:pan-y pinch-zoom;user-select:none;}
@@ -77,7 +77,7 @@
 .arrows button {pointer-events:auto;}
 .counter {
   position:absolute;bottom:1rem;right:1rem;border-radius:var(--radius-pill);
-  background:#291b18cc;color:white;font:500 var(--text-caption) var(--font-mono);padding:.4rem .7rem;pointer-events:none;
+  background:#281526d9;color:white;font:500 var(--text-caption) var(--font-mono);padding:.4rem .7rem;pointer-events:none;
 }
 .strip {margin-top:.85rem;}
 .thumbnails {display:flex;gap:.8rem;overflow-x:auto;padding:6px;margin:-6px;scrollbar-width:thin;scroll-snap-type:x proximity;}
@@ -93,7 +93,7 @@
 .artwork summary {padding-block:1rem;cursor:pointer;}
 .lightbox {margin:auto;max-width:100%;max-height:100%;width:100%;height:100dvh;background:transparent;color:var(--tone);}
 :global(html):has(.lightbox[open]) {overflow:hidden;}
-.lightbox::backdrop {background:#18100ff2;}
+.lightbox::backdrop {background:#190f19f2;}
 .lightbox[open] {display:grid;place-items:center;}
 .lightbox img {max-width:96vw;max-height:78dvh;object-fit:contain;border-radius:var(--radius-tile);}
 .lightbox > button {position:absolute;top:1rem;right:1rem;}

@@ -1,0 +1,69 @@
+/* Reusable paint layers. Backgrounds stay behind links, galleries and focus rings. */
+:root {
+  --wash-panel: linear-gradient(120deg,var(--color-surface),var(--color-paper-deep));
+  --wash-rose: radial-gradient(ellipse at 72% 45%,#fffdfa,#ffefee 46%,var(--color-blush));
+  --wash-plum: radial-gradient(ellipse at 88% 35%,#412038,transparent 66%),var(--color-ink);
+  --art-coral-corner: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 360'%3E%3Cdefs%3E%3ClinearGradient id='c' x2='.6' y2='1'%3E%3Cstop stop-color='%23e39a73'/%3E%3Cstop offset='1' stop-color='%23d94e35'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='%23f4b59e' opacity='.62' d='M0 0H337C301 118 177 38 151 163S56 249 0 334Z'/%3E%3Cpath fill='url(%23c)' d='M0 0H274C235 91 122 17 96 155S41 248 0 292Z'/%3E%3Cpath fill='none' stroke='%23ffe3c7' stroke-width='2.3' d='M242 0C209 59 65 21 69 146Q72 206 0 231'/%3E%3C/svg%3E");
+  --art-gold-pool: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 480'%3E%3Cpath fill='%23fbd69c' d='M0 0C24 111 245 66 254 204S93 354 0 460Z'/%3E%3Cpath fill='%23f1b04d' d='M0 69C41 145 203 92 208 213S54 295 0 427Z'/%3E%3Cpath fill='none' stroke='%23fff1cf' stroke-width='3' d='M0 114C56 159 158 135 163 214S60 268 0 342'/%3E%3C/svg%3E");
+  --art-peach-pool: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 500'%3E%3Cpath fill='%23f8b99f' d='M300 0C255 89 114 6 95 152S-8 336 118 396S247 401 300 500Z'/%3E%3Cpath fill='%23e77b5b' d='M300 38C279 79 129 35 121 177S36 299 144 364S270 370 300 415Z'/%3E%3Cpath fill='none' stroke='%23ffe6c3' stroke-width='2' d='M300 73C271 111 169 51 159 201S99 293 185 341S257 332 300 379'/%3E%3C/svg%3E");
+  --art-fine-lines: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 300'%3E%3Cg fill='none' stroke='%23de8649' stroke-width='1.8' opacity='.65'%3E%3Cpath id='a' d='M204 -30C194 142 315 8 380 116'/%3E%3Cuse href='%23a' x='-16' y='13'/%3E%3Cuse href='%23a' x='-32' y='26'/%3E%3Cuse href='%23a' x='-48' y='39'/%3E%3Cuse href='%23a' x='-64' y='52'/%3E%3C/g%3E%3Cg fill='%23de8649' opacity='.56' transform='rotate(-24 312 200)'%3E%3Cellipse cx='284' cy='196' rx='4' ry='9'/%3E%3Cellipse cx='302' cy='208' rx='4' ry='9'/%3E%3Cellipse cx='320' cy='199' rx='4' ry='9'/%3E%3C/g%3E%3C/svg%3E");
+  --art-dark-lines: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 300'%3E%3Cg fill='none' stroke='%23955468' stroke-width='1.8' opacity='.65'%3E%3Cpath id='a' d='M204 -30C194 142 315 8 380 116'/%3E%3Cuse href='%23a' x='-16' y='13'/%3E%3Cuse href='%23a' x='-32' y='26'/%3E%3Cuse href='%23a' x='-48' y='39'/%3E%3Cuse href='%23a' x='-64' y='52'/%3E%3C/g%3E%3Cg fill='%23955468' opacity='.56' transform='rotate(-24 312 200)'%3E%3Cellipse cx='284' cy='196' rx='4' ry='9'/%3E%3Cellipse cx='302' cy='208' rx='4' ry='9'/%3E%3Cellipse cx='320' cy='199' rx='4' ry='9'/%3E%3C/g%3E%3C/svg%3E");
+  --art-sprig: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 290'%3E%3Cg fill='none' stroke='%23df9259' stroke-width='2'%3E%3Cpath id='b' d='M-25 231C153 216 132 102 28 89L0 82'/%3E%3Cuse href='%23b' x='12' y='-9'/%3E%3Cuse href='%23b' x='24' y='-18'/%3E%3Cuse href='%23b' x='36' y='-27'/%3E%3Cpath d='M37 22Q83 56 83 154T197 248'/%3E%3C/g%3E%3Cg fill='%23df9259'%3E%3Cpath id='l' d='M39 24Q44 6 12 1Q16 22 39 24Z'/%3E%3Cuse href='%23l' transform='translate(57 -11) rotate(48)'/%3E%3Cuse href='%23l' transform='translate(24 40) rotate(-8)'/%3E%3Cuse href='%23l' transform='translate(62 126) rotate(-65)'/%3E%3Cuse href='%23l' transform='translate(91 148) rotate(72)'/%3E%3Cuse href='%23l' transform='translate(80 208) rotate(-50)'/%3E%3C/g%3E%3C/svg%3E");
+
+  --dark-decoration: var(--art-dark-lines) right top / clamp(17rem,33vw,34rem) auto no-repeat;
+}
+body {
+  --sunlight: #ffe1ba;
+  --petal: #fbd9d1;
+  background:
+    radial-gradient(ellipse 65% 46% at 100% 44%,var(--petal),transparent) center top / 100% 75rem repeat-y,
+    radial-gradient(ellipse 65% 46% at 0% 51%,var(--sunlight),transparent) center top / 100% 88rem repeat-y,
+    linear-gradient(164deg,var(--color-paper),#fff1ed 52%,var(--color-paper));
+}
+body:has(main :is(section,article)[data-theme="beauty"],main [data-shop="beauty"]) {
+  --sunlight:#ffe6d7;
+  --petal:#ffd8e3;
+}
+body:has(main [data-shop="lifestyle"],main article[data-theme="3d"]) {
+  --sunlight:#ffdda9;
+  --petal:#fae3cf;
+}
+main {
+  --edge: clamp(9rem,24vw,25rem);
+  --pool: clamp(7rem,17vw,20rem);
+  background:
+    var(--art-fine-lines) right top / var(--edge) auto no-repeat,
+    var(--art-sprig) left bottom / var(--pool) auto no-repeat;
+}
+main:has(.campaign-paper) {background:none;}
+.campaign-paper {
+  display:flow-root;
+  background:
+    var(--art-coral-corner) left top / var(--edge) auto no-repeat,
+    var(--art-fine-lines) right top / var(--edge) auto no-repeat,
+    var(--art-peach-pool) right 34% / var(--pool) auto no-repeat,
+    var(--art-gold-pool) left 43% / var(--pool) auto no-repeat,
+    var(--art-fine-lines) right 53% / var(--edge) auto no-repeat,
+    var(--art-sprig) left 64% / calc(var(--pool) * .72) auto no-repeat,
+    var(--art-peach-pool) right 76% / var(--pool) auto no-repeat,
+    var(--art-gold-pool) left bottom -4rem / calc(var(--pool) * .68) auto no-repeat,
+    radial-gradient(ellipse 38% 18% at 96% 0%,#ffdfa5,transparent);
+}
+@media (max-width: 700px) {
+  main { --edge: 34vw; --pool: 26vw; }
+  .campaign-paper {background-size: 27vw auto, 37vw auto, 22vw auto, 30vw auto, 42vw auto, 25vw auto, 25vw auto, 19vw auto, auto;}
+}
+@media (min-width: 768px) {
+  footer.on-dark { --dark-decoration: var(--art-dark-lines) right top / 23vw auto no-repeat; }
+}
+footer.on-dark, .on-dark[role="dialog"] {
+  background:var(--dark-decoration),var(--wash-plum);
+}
+nav[aria-label="Buying guides"] a {
+  border-color:var(--color-coral);
+  color:var(--color-ink);
+  background: #fff5eceb;
+}
+nav[aria-label="Buying guides"] a:is(:hover,:focus-visible) {
+  background:var(--color-terracotta); color:white;
+}

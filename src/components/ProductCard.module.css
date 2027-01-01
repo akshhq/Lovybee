@@ -6,10 +6,10 @@
   align-self:stretch;
   min-width:0;
   overflow:hidden;
-  background:white;
+  background:var(--color-surface);
   border:1px solid color-mix(in srgb,var(--card-accent) 11%,transparent);
   border-radius:var(--radius-card);
-  box-shadow:0 3px 6px #38201a04,0 14px 30px -18px #38201a2e;
+  box-shadow:var(--shadow-tile);
   transition:box-shadow .22s ease;
 }
 .card[data-category="skin-care-beauty"] { --card-accent:var(--color-berry); }
@@ -46,7 +46,7 @@
 }
 @media(prefers-reduced-motion:reduce) { .card,.visual img{transition:none;} .card:hover .visual img{transform:none;} }
 
-.imageLink {background:#f5ede7;}
+.imageLink {background:var(--color-paper-deep);}
 @media(prefers-reduced-motion:no-preference){
   .imageLink {transform:perspective(480px) rotateY(var(--tilt,0deg));transition:transform .18s ease-out,scale .18s ease-out;}
   .imageLink:active {scale:.965;transition-duration:.09s;}

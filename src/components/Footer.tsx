@@ -13,6 +13,23 @@ function scrollToTop() {
   window.scrollTo({top:0, behavior:reduced ? "instant" : "smooth"});
 }
 
+function WebsiteCredit() {
+  return (
+    <span className="block font-sans text-caption font-normal normal-case tracking-normal text-paper/65">
+      Website by{" "}
+      <a
+        href="https://aksh.is-a.dev/akshhq.html"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="AkshHQ Studio Portfolio (opens in a new tab)"
+        className="inline-block py-1 underline decoration-current/40 underline-offset-4 transition-colors hover:text-glow focus-visible:text-glow"
+      >
+        AkshHQ
+      </a>
+    </span>
+  );
+}
+
 export function Footer() {
   const { products } = useCatalog();
   const shelves = footerShelves(new Set(products.map((p) => p.subcategory)));
@@ -148,6 +165,7 @@ export function Footer() {
                 Terms of Use
               </Link>
             </p>
+            <WebsiteCredit />
           </div>
           <button
             type="button"
@@ -161,7 +179,7 @@ export function Footer() {
       </div>
 
       {/* Desktop footer */}
-      <div className="lamp-room hidden pb-6 md:block">
+      <div className="hidden pb-6 md:block">
         <div className="mx-auto max-w-[88rem] px-5 pt-12 sm:px-8 lg:pt-16">
           <div className="grid gap-8 lg:grid-cols-12">
             <div className="lg:col-span-4">
@@ -230,8 +248,9 @@ export function Footer() {
           </div>
 
           <div className="label mt-10 flex flex-col gap-3 border-t border-white/10 pt-6 text-paper/85 sm:flex-row sm:justify-between">
-            <p>
+            <p className="flex items-center gap-4">
               © {siteConfig.copyrightYear} {siteConfig.brand.name}
+              <span className="border-l border-white/20 pl-4"><WebsiteCredit /></span>
             </p>
             <p>
               <Link href="/contact/" className="underline underline-offset-4">
@@ -243,7 +262,7 @@ export function Footer() {
 
         <p
           aria-hidden="true"
-          className="layered layered-blush pointer-events-none mt-6 select-none whitespace-nowrap text-center font-display text-display leading-[1.08] tracking-[-0.04em] opacity-45"
+          className="layered layered-blush pointer-events-none mt-6 select-none whitespace-nowrap text-center font-display text-[clamp(3rem,12vw,10rem)] leading-[1.08] tracking-[-0.04em] opacity-85"
         >
           LovyBee
         </p>

@@ -260,7 +260,8 @@ def check_home_design(page, width):
         const wordmark = document.querySelector('footer p[aria-hidden="true"]');
         return {
             buttons: distinct(buttons, 'backgroundColor','color','fontSize','fontWeight','borderRadius','borderWidth'),
-            sizes: distinct(text, 'fontSize'), colors: distinct(text, 'color'), radii: distinct(visible, 'borderRadius'),
+            sizes: distinct(text.filter(el => el !== wordmark), 'fontSize'),
+            colors: distinct(text, 'color'), radii: distinct(visible, 'borderRadius'),
             hero: rect(hero).width, height: rect(hero).height,
             cards: actions.map(el => rect(el).width),
             fills: distinct([hero, ...actions], 'backgroundColor'),
@@ -277,7 +278,7 @@ def check_home_design(page, width):
         for positions in (metrics['headings'], metrics['links']):
             assert len(positions) == 2 and abs(positions[0] - positions[1]) < 1, metrics
     if width >= 768:
-        assert 0 < metrics['wordmark'] <= 64, metrics
+        assert abs(metrics['wordmark'] - min(width * 0.12, 160)) < 1, metrics
 
 
 def release_test(page,base,width):
@@ -312,7 +313,7 @@ def release_test(page,base,width):
                     assert page.locator('[id="'+u.fragment+'"]').count(),(path,u.fragment)
             else:
                 external.add(url)
-                assert u.scheme=="https" and u.hostname=="www.instagram.com",u.hostname
+                assert u.scheme=="https" and (u.hostname=="www.instagram.com" or url=="https://aksh.is-a.dev/akshhq.html"),url
         content=page.locator("body").inner_text()
         assert not re.search(r"\b(demo|preview|LBHS1|LBGNSH|Sample Customer|Test store)\b",content,re.I),path
         assert "enquiry bag" not in content.lower()

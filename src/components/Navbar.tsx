@@ -274,7 +274,7 @@ export function Navbar() {
             animate={{ opacity: 1, clipPath: "circle(150% at 93% 36px)" }}
             exit={{ opacity: 0, clipPath: "circle(0% at 93% 36px)" }}
             transition={{ duration: reduce ? 0 : .4, ease: AGENCY_EASE }}
-            className="on-dark pointer-events-auto fixed inset-0 z-30 overflow-y-auto bg-plum/98 px-5 pb-12 pt-24 backdrop-blur-3xl sm:px-8 lg:hidden"
+            className="on-dark pointer-events-auto fixed inset-0 z-30 overflow-y-auto bg-ink/98 px-5 pb-12 pt-24 backdrop-blur-3xl sm:px-8 lg:hidden"
           >
             <button type="button" className="absolute right-5 top-5 btn btn-glow" onClick={closeAll}>Close <X/></button>
             <nav aria-label="Mobile" className="mx-auto max-w-2xl">

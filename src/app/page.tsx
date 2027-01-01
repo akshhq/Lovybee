@@ -1,3 +1,4 @@
+import { HomeHero } from "@/components/HomeHero";
 import { CategoryLinks } from "@/components/CategoryLinks";
 import { JsonLd } from "@/components/JsonLd";
 import { StorefrontHome } from "@/components/StorefrontHome";
@@ -24,8 +25,11 @@ export default function HomePage() {
 
   return (
     <>
-      <StorefrontHome />
-      <CategoryLinks />
+      <HomeHero />
+      <div className="campaign-paper">
+        <StorefrontHome />
+        <CategoryLinks />
+      </div>
       <JsonLd
         data={buildCollectionJsonLd({
           name: homeTitle,

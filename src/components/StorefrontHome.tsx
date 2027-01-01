@@ -4,7 +4,6 @@ import Link from "next/link";
 import { ArrowRight } from "@/components/BrandIcons";
 import { ProductCard } from "@/components/ProductCard";
 import { ProductShelf } from "./ProductShelf";
-import { HomeHero } from "@/components/HomeHero";
 import { CategoryIcon } from "./CategoryIcon";
 import { getActiveSubcategories } from "@/lib/catalog";
 import { collectionHref, orderedCategories } from "@/config/categories";
@@ -56,75 +55,69 @@ export function StorefrontHome() {
   const categories = getActiveSubcategories("all",products);
 
   return (
-    <div className={styles.home}>
-      <HomeHero />
+    <div className={styles.content}>
       <CatalogueStatus/>
+      <section aria-labelledby="collections">
+        <h2 id="collections">Shop the collections</h2>
+        <div className={styles.collections}>
+          {orderedCategories.map((category) => (
+            <Link key={category.slug} href={category.href} className={styles.collection} data-theme={category.theme}>
+              <img
+                src={assetUrl(collectionArt[category.slug])}
+                alt="" width={category.theme==="beauty"?1254:1440} height={category.theme==="beauty"?1254:720} loading="lazy"
+              />
+              <h3>{category.name}</h3>
+              <span>Explore <ArrowRight /></span>
+            </Link>
+          ))}
+        </div>
+      </section>
 
-      <div className={styles.content}>
-        <section aria-labelledby="collections">
-          <h2 id="collections">Shop the collections</h2>
-          <div className={styles.collections}>
-            {orderedCategories.map((category) => (
-              <Link key={category.slug} href={category.href} className={styles.collection} data-theme={category.theme}>
-                <img
-                  src={assetUrl(collectionArt[category.slug])}
-                  alt="" width={category.theme==="beauty"?1254:1440} height={category.theme==="beauty"?1254:720} loading="lazy"
-                />
-                <h3>{category.name}</h3>
-                <span>Explore <ArrowRight /></span>
+      {arrivals.length > 0 && (
+        <section aria-labelledby="arrivals">
+          <div className={styles.sectionHead}>
+            <h2 id="arrivals">Fresh Arrivals</h2>
+            <Link href="/shop/?shelf=arrivals">View All Arrivals <ArrowRight /></Link>
+          </div>
+          <div className={styles.picks}>
+            {arrivals.slice(0,4).map(p => <ProductCard key={p.id} product={p}/>)}
+          </div>
+        </section>
+      )}
+
+
+      <ProductShelf/>
+
+      {categories.length > 0 && (
+        <section aria-labelledby="types">
+          <h2 id="types">Shop by Category</h2>
+          <nav className={styles.shortcuts} aria-labelledby="types">
+            {categories.map(({ slug, name, category }) => (
+              <Link key={slug} href={collectionHref(category, slug)} data-type={slug}>
+                <span><CategoryIcon slug={slug}/></span>
+                {name}
               </Link>
             ))}
-          </div>
+          </nav>
         </section>
+      )}
 
+      <ReviewGallery/>
 
-
-        {arrivals.length > 0 && (
-          <section aria-labelledby="arrivals">
-            <div className={styles.sectionHead}>
-              <h2 id="arrivals">Fresh Arrivals</h2>
-              <Link href="/shop/?shelf=arrivals">View All Arrivals <ArrowRight /></Link>
-            </div>
-            <div className={styles.picks}>
-              {arrivals.slice(0,4).map(p => <ProductCard key={p.id} product={p}/>)}
-            </div>
-          </section>
-        )}
-
-
-        <ProductShelf/>
-
-        {categories.length > 0 && (
-          <section aria-labelledby="types">
-            <h2 id="types">Shop by Category</h2>
-            <nav className={styles.shortcuts} aria-labelledby="types">
-              {categories.map(({ slug, name, category }) => (
-                <Link key={slug} href={collectionHref(category, slug)} data-type={slug}>
-                  <span><CategoryIcon slug={slug}/></span>
-                  {name}
-                </Link>
-              ))}
-            </nav>
-          </section>
-        )}
-
-        <ReviewGallery/>
-
-        <section className={styles.custom} aria-labelledby="custom">
-          <img
-            src={assetUrl("/images/catalogue/lamp-white-02.webp")}
-            alt="White spiral vase table lamp" loading="lazy"
-          />
-          <div>
-            <p className="label">Custom 3D printing</p>
-            <h2 id="custom">Your idea, <span>in three dimensions.</span></h2>
-            <p>Share a sketch, a reference or a few words about your idea. Tell us the size, quantity and deadline so we can explore what’s possible.</p>
-            <Link className="btn btn-glow" href="/contact/?type=custom">
-              Request a custom print <span className="btn-disc"><ArrowRight /></span>
-            </Link>
-          </div>
-        </section>
-      </div>
+      <section className={styles.custom} aria-labelledby="custom">
+        <img
+          src={assetUrl("/images/catalogue/lamp-white-02.webp")}
+          alt="White spiral vase table lamp" loading="lazy"
+        />
+        <div>
+          <p className="label">Custom 3D printing</p>
+          <h2 id="custom">Your idea, <span>in three dimensions.</span></h2>
+          <p>Share a sketch, a reference or a few words about your idea. Tell us the size, quantity and deadline so we can explore what’s possible.</p>
+          <Link className="btn btn-glow" href="/contact/?type=custom">
+            Request a custom print <span className="btn-disc"><ArrowRight /></span>
+          </Link>
+        </div>
+      </section>
     </div>
   );
 }

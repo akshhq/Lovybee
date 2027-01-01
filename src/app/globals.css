@@ -1,19 +1,27 @@
 @import "tailwindcss";
+@import "./atmosphere.css";
 
-/* Porcelain and soft rose with warm bronze for Lifestyle. */
+/* Paper, plum ink, warm copper and rose. Darken small text and controls for contrast. */
 @theme static {
-  --color-paper: #fffaf6;
-  --color-paper-deep: #f4eae3;
-  --color-ink: #26151e;
-  --color-ink-soft: #624b55;
-  --color-glow: #f6cf98;
-  --color-blush: #f8e4e7;
-  --color-berry: #963953;
-  --color-plum: #492537;
-  --color-bronze: #75432a;
-  --color-lilac: #eee4ec;
-  --color-violet: #70405d;
-  --color-line: #62372b26;
+  --color-paper: #fff5ec;
+  --color-paper-deep: #fbe6db;
+  --color-surface: #fffdf9;
+  --color-ink: #281526;
+  --color-ink-soft: #534048;
+  --color-charcoal: #30242a;
+  --color-glow: #f4bf58;
+  --color-blush: #fce1df;
+  --color-peach: #f8c9ae;
+  --color-coral: #d84632;
+  --color-terracotta: #c63a25;
+  --color-berry: #a52e23;
+  --color-plum: #7c2638;
+  --color-bronze: #773718;
+  --color-lilac: #f2e2ec;
+  --color-violet: #701f42;
+  --color-line: #78312930;
+  --shadow-tile: 0 3px 6px #62251d07, 0 12px 26px -12px #772f2236;
+  --shadow-float: 0 14px 32px -10px #47202b35;
 
   /* Shared storefront type scale, from captions to campaign headlines. */
   --text-caption: .75rem;
@@ -109,8 +117,8 @@
     position: fixed;
     inset: 0;
     pointer-events: none;
-    z-index: 30;
-    opacity: 0.014;
+    z-index: 0;
+    opacity: .042;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
   }
 
@@ -181,7 +189,7 @@
 
   .bezel-inner {
     border-radius: var(--radius-card);
-    background-color: #ffffff;
+    background-color: var(--color-surface);
     box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.85);
     overflow: hidden;
   }
@@ -213,7 +221,7 @@
 
   .bezel-inner-sm {
     border-radius: var(--radius-tile);
-    background-color: #ffffff;
+    background-color: var(--color-surface);
     box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.85);
     overflow: hidden;
   }
@@ -250,8 +258,8 @@
   }
 
   .btn {
-    --btn-bg: var(--color-berry);
-    --btn-fg: var(--color-paper);
+    --btn-bg: var(--color-terracotta);
+    --btn-fg: white;
     --btn-bg-hover: var(--color-plum);
     --disc-bg: rgba(255, 255, 255, 0.14);
     --disc-fg: var(--color-paper);
@@ -325,7 +333,7 @@
 
   .on-dark .btn-line {
     --btn-bg: rgba(255, 255, 255, 0.08);
-    --btn-fg: var(--color-paper);
+    --btn-fg: white;
     --btn-bg-hover: rgba(255, 255, 255, 0.15);
     --disc-bg: rgba(255, 255, 255, 0.12);
     --disc-fg: var(--color-paper);
@@ -344,11 +352,11 @@
   }
 
   .btn-blush {
-    --btn-bg: var(--color-berry);
-    --btn-fg: #ffffff;
+    --btn-bg: var(--color-terracotta);
+    --btn-fg: var(--color-surface);
     --btn-bg-hover: var(--color-plum);
     --disc-bg: rgba(255, 255, 255, 0.18);
-    --disc-fg: #ffffff;
+    --disc-fg: var(--color-surface);
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.25),
       0 14px 28px -14px rgba(118, 48, 67, 0.35);
@@ -378,7 +386,7 @@
   /* ───────── Thematic Rooms ───────── */
 
   .lamp-room {
-    background-color: #35201a;
+    background-color: var(--color-ink);
     background-image: radial-gradient(
       62% 56% at 74% 34%,
       rgba(210, 146, 88, 0.18),
@@ -388,7 +396,7 @@
   }
 
   .blush-room {
-    background-color: #f8e4e7;
+    background-color: var(--color-blush);
     background-image: radial-gradient(
       58% 54% at 24% 28%,
       rgba(237, 222, 234, 0.8),
@@ -403,8 +411,8 @@
     border:1px solid var(--color-line);
     accent-color:var(--color-berry);
     width: 100%;
-    background-color: #ffffff;
-    border-radius: 1rem;
+    background-color: var(--color-surface);
+    border-radius: var(--radius-control);
     padding: 0.8rem 1rem;
     font-size: var(--text-body);
     min-width: 0;
@@ -422,7 +430,7 @@
   }
   .field:focus {
     outline: none;
-    background-color: #ffffff;
+    background-color: var(--color-surface);
     box-shadow:
       0 0 0 2px var(--color-berry),
       0 8px 20px -12px rgba(118, 48, 67, 0.25);
@@ -443,33 +451,6 @@
       transition: none;
     }
   }
-}
-/* A continuous wave on warm paper. The two edge washes fade toward the products. */
-:root {
-  --paper-contours: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='900' viewBox='0 0 1200 900'%3E%3Cg fill='none' stroke='%23a36b54' stroke-opacity='.095' stroke-width='1.1'%3E%3Cpath d='M0 216C206 106 282 130 534 280S994 326 1200 216M0 232C206 122 298 142 534 286S994 342 1200 232M0 255C206 145 314 154 534 292S994 365 1200 255'/%3E%3Cpath d='M0 736C263 839 380 747 645 619S937 633 1200 736M0 749C263 852 394 765 645 632S937 646 1200 749M0 767C263 870 412 783 645 649S937 664 1200 767'/%3E%3C/g%3E%3C/svg%3E");
-}
-body {
-  --sunlight: #f7e6d2;
-  --petal: #f6e3e3;
-  background-color: var(--color-paper);
-  background-image: var(--paper-contours),
-    radial-gradient(ellipse 62% 32% at 0% 32%, var(--sunlight), transparent 100%),
-    radial-gradient(ellipse 55% 36% at 100% 62%, var(--petal), transparent 100%),
-    linear-gradient(175deg, var(--color-paper), #fffdf9 48%, var(--color-paper));
-  background-size: max(100%, 52rem) auto, 100% 90rem, 100% 90rem, 100% 100%;
-  background-position: center top;
-  background-repeat: repeat-y;
-}
-body:has(main [data-theme="beauty"]:is(section,article), main [data-shop="beauty"]) {
-  --sunlight: #f2e8ef;
-  --petal: #f9e4e6;
-}
-body:has(main [data-shop="lifestyle"], main article[data-theme="3d"]):not(:has(main [data-shop="beauty"])) {
-  --sunlight: #f3dfca;
-  --petal: #f6e8d9;
-}
-footer.on-dark {
-  background: radial-gradient(ellipse at 100% 100%, #482c30, transparent 70%), #271b1b;
 }
 html { scroll-padding-top: 6.5rem; }
 body :is(a,button,summary,input,select,textarea):focus-visible {
