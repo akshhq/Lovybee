@@ -28,7 +28,7 @@ test("test configuration refuses production, ambiguous mapping, credentials and 
  assert.equal(testStore("test-checkout-link",origin,JSON.stringify({...mapping,[keyFor(white)]:mapping[keyFor(blue)]}),fixtures),null);
  for(const n of [0,-1,1.5,100,Infinity])assert.equal(validQuantity(n),false);
 });
-test("tokenless read and multi-line hosted checkout send only verified IDs and quantities",async t=>{
+test("tokenless read and multi-line quote use only verified IDs and quantities",async t=>{
  const mock=t.mock.method(globalThis,"fetch",async (url:string,init:RequestInit)=>{
   assert.equal(init.method,"GET");assert.equal(init.credentials,"omit");assert.equal(init.redirect,"error");assert.equal(init.body,undefined);
   const u=new URL(url);assert.equal(u.origin,origin);
@@ -37,26 +37,16 @@ test("tokenless read and multi-line hosted checkout send only verified IDs and q
   assert.equal(u.searchParams.get("parent"),"100");
   const id=Number(u.searchParams.get("include"));return Response.json([variant(id,id===102?"SPIRAL-BLUE":"SPIRAL-WHITE")]);
  });
- const q=await quoteCart(config,[{...blue,quantity:2},{...white,quantity:1}],true);
+ const q=await quoteCart(config,[{...blue,quantity:2},{...white,quantity:1}]);
  assert.equal(q.subtotal.paise,120000);
- const u=new URL(q.checkoutUrl!);assert.equal(u.origin,origin);assert.equal(u.pathname,"/checkout-link/");assert.equal(u.searchParams.get("products"),"102:2,103:1");
- assert.deepEqual([...u.searchParams.keys()],["products"]);
+ assert.deepEqual(Object.values(q.offers).map(o=>o.id),[102,103]);
  assert.equal(mock.mock.callCount(),4);
  assert.throws(()=>money({paise:-1}));
-});
-test("optional coupons are sent only to hosted checkout and never reduce the local quote",async t=>{
- const mock=t.mock.method(globalThis,"fetch",async(url:string)=>Response.json(url.endsWith("/products/100")?parent:[variant(102,"SPIRAL-BLUE")]));
- const items=[{...blue,quantity:1}];
- for(const code of ["1&products=123","invalid code","x".repeat(65)])await assert.rejects(quoteCart(config,items,true,code));
- assert.equal(mock.mock.callCount(),0);
- const q=await quoteCart(config,items,true,"TEST-10");
- assert.deepEqual(Object.fromEntries(new URL(q.checkoutUrl!).searchParams),{products:"102:1",coupon:"TEST-10"});
- assert.equal(q.subtotal.paise,40000);
 });
 test("reject stock, price, parent and identity mismatches; reject bad quantity before making requests",async t=>{
  let item=variant(102,"SPIRAL-BLUE"), parentData=parent;
  const mock=t.mock.method(globalThis,"fetch",async(url:string)=>Response.json(url.endsWith("/products/100")?parentData:[item]));
- for(const q of [0,100,1.5])await assert.rejects(quoteCart(config,[{...blue,quantity:q}],true));
+ for(const q of [0,100,1.5])await assert.rejects(quoteCart(config,[{...blue,quantity:q}]));
  await assert.rejects(quoteCart(config,[{...blue,quantity:1},{...blue,quantity:1}]));
  assert.equal(mock.mock.callCount(),0);
  for(const patch of [
@@ -69,8 +59,8 @@ test("reject stock, price, parent and identity mismatches; reject bad quantity b
  }
  item={...variant(102,"SPIRAL-BLUE"),is_in_stock:false};
  assert.equal((await readOffer(config,blue))?.available,false);
- await assert.rejects(quoteCart(config,[{...blue,quantity:1}],true));
- item=variant(102,"SPIRAL-BLUE");await assert.rejects(quoteCart(config,[{...blue,quantity:6}],true));
+ await assert.rejects(quoteCart(config,[{...blue,quantity:1}]));
+ item=variant(102,"SPIRAL-BLUE");await assert.rejects(quoteCart(config,[{...blue,quantity:6}]));
  parentData={...parent,slug:"different"};await assert.rejects(readOffer(config,blue));
  parentData={...parent,variations:[{id:102,attributes:[{name:"Colour",value:"Wrong"}]}]};await assert.rejects(readOffer(config,blue));
 });
@@ -83,6 +73,6 @@ test("reject malformed, oversized, redirected or non-JSON product responses",asy
 });
 test("block unknown checkout domains and duplicate Woo identities before network access",async()=>{
   const lines=[{...blue,quantity:1},{...white,quantity:1}];
-  await assert.rejects(quoteCart({...config,origin:"https://store.lovybee.com.invalid"},lines,true),/origin/);
-  await assert.rejects(quoteCart({...config,mapping:{...mapping,[keyFor(white)]:mapping[keyFor(blue)]}},lines,true),/Ambiguous/);
+  await assert.rejects(quoteCart({...config,origin:"https://store.lovybee.com.invalid"},lines),/origin/);
+  await assert.rejects(quoteCart({...config,mapping:{...mapping,[keyFor(white)]:mapping[keyFor(blue)]}},lines),/Ambiguous/);
 });

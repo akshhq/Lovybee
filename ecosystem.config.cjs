@@ -19,6 +19,6 @@ module.exports = {
     exp_backoff_restart_delay: 1000,
     kill_timeout: 30000,
     time: true,
-    env: { NODE_ENV: "production", PORT: port, NEXT_TELEMETRY_DISABLED: "1" },
+    env: { NODE_ENV: "production", PORT: port, NEXT_TELEMETRY_DISABLED: "1", LB_CONTACT_ENABLED: process.env.LB_CONTACT_ENABLED === "yes" ? "yes" : "no" },
   }],
 };

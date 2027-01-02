@@ -79,8 +79,8 @@ test("runtime checkout builds only from fresh SKU and exact numeric identity",as
     if(url.searchParams.get("type")==="variation")response=[blue];
     return new Response(JSON.stringify(response),{headers:{"Content-Type":"application/json"}});
   };
-  const q=await quoteCart(snap.shop,[{slug:"woo-101",option:"",quantity:2},{slug:"woo-201",option:"202",quantity:1}],true);
-  assert.equal(q.subtotal.paise,219700);assert.equal(new URL(q.checkoutUrl!).searchParams.get("products"),"101:2,202:1");assert.equal(calls.length,3);
+  const q=await quoteCart(snap.shop,[{slug:"woo-101",option:"",quantity:2},{slug:"woo-201",option:"202",quantity:1}]);
+  assert.equal(q.subtotal.paise,219700);assert.deepEqual(Object.values(q.offers).map(o=>o.id),[101,202]);assert.equal(calls.length,3);
  }finally{globalThis.fetch=old;}
 });
 

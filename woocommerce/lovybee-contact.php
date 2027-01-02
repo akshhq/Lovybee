@@ -41,11 +41,19 @@ function lovybee_contact_submit($request) {
     set_transient($rate,$count+1,600);
     $key = 'lb_mail_'.hash_hmac('sha256',json_encode($data),wp_salt());
     if (!get_transient($key)) {
-        // Only a verified, durable, idempotent server queue may return true.
-        try { $ok = apply_filters('lovybee_accept_contact',false,$data,$key); }
-        catch (Throwable $e) { return $fail(503); }
-        if ($ok!==true) return $fail(503);
-        set_transient($key,1,3600);
+        // Atomic option insertion prevents overlapping identical submissions while SMTP is in flight.
+        // The lock contains no customer data. On a crashed PHP worker, manually check delivery before
+        // clearing the specific orphan lock; never automatically repeat an ambiguous delivery.
+        $lock = $key . '_sending';
+        if (!add_option($lock,time(),'',false)) return $fail(409);
+        try {
+            if (!get_transient($key)) {
+                $ok = apply_filters('lovybee_accept_contact',false,$data,$key);
+                if ($ok!==true) return $fail(503);
+                set_transient($key,1,3600);
+            }
+        } catch (Throwable $e) { return $fail(503); }
+        finally { delete_option($lock); }
     }
     return new WP_REST_Response(['accepted'=>true],202);
 }

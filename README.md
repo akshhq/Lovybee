@@ -17,9 +17,15 @@ The December workbook has 21 rows. The local catalogue contains 19 separate list
 - Shared curved collection galleries with flat reduced motion, filtered listings with linkable filters, and a photo-first product layout. The gallery sits left on desktop and above the details on phones.
 - Editorial selections use Curated Picks. Fresh Arrivals requires a separate list of eligible WooCommerce IDs. Reviews stay hidden until permission, redaction and transcripts are complete.
 - Product discovery through search and filters, individual product galleries and variant selection.
-- A persistent local cart and wishlist, with quantity controls, move to cart, line totals and a separate Buy Now review. Checkout and account access require approved WooCommerce configuration.
+- A persistent local cart and wishlist, with quantity controls, move to cart, line totals and a separate Buy Now review. With separately approved WooCommerce and Razorpay configuration, guest checkout collects contact and delivery details on LovyBee, sends them securely to WooCommerce and opens Razorpay Standard Checkout as an in-page modal; bank or UPI authentication may require a separate step. Card details are not collected by LovyBee. See the [same-site checkout guide](docs/NATIVE-CHECKOUT.md). Account access requires approved WooCommerce configuration.
 - Custom product enquiry experience and an image-only 360-degree preview approach for approved assets, without distributing original printable geometry.
 - Optimized WebP product imagery, deliberate responsive typography and layout, metadata and accessible navigation.
+
+## Exchange-rate display and development data
+
+The catalogue and priced product details offer optional USD, EUR, GBP, AED, CAD and AUD reference estimates beside the authoritative INR price. Rates from [Frankfurter](https://frankfurter.dev/) are fetched from its public v2 endpoint only when a non-INR currency is explicitly selected; the selection and one-hour cache apply to the current storefront session. Rates reflect official daily reference data, not transaction rates. Missing or invalid rates leave INR intact. Filters, cart, checkout, WooCommerce, Razorpay, schema and merchant feeds remain INR only.
+
+For an isolated sample catalogue, run `npm run mock:products` and open http://127.0.0.1:3199/. The loopback-only read-only endpoint `/api/mock-products` uses [DummyJSON](https://dummyjson.com/docs/products) beauty, skin-care, fragrances and home-decoration categories. It shows sample titles, values and stock without importing them into the actual storefront. All items are mock-only and non-purchasable, with no payment, fulfilment, account or live product operations. No API keys or private data are required, and production builds never import the mock tool.
 
 ## Local verification
 
@@ -42,3 +48,7 @@ npm start
 The last command runs until stopped. The Next CLI listens only on 127.0.0.1. Open the chosen port locally and check /api/health/. Use npm run dev only for development. The build itself launches a short-lived production server, verifies headers, status codes, redirects, assets and SEO, then stops it. npm run check:server repeats this test. .next/lovybee-http holds measured responses for local analysis only. Never serve that directory or a leftover out/ directory. The Linux artifact uses a separate allowlist.
 
 Run the PHP files ending in -test.php from woocommerce with PHP CLI. Use npm run build:staging only as described in [readiness](docs/READINESS.md). Rebuild the disconnected release last. npm run build:production requires approved Woo data and separate domain and checkout gates. Keep the server environment free of Woo, Razorpay, mail and courier secrets. Do not upload private documents, backups or source models.
+
+### Mailcow contact and transactional email
+
+The support and orders addresses and hello alias are configured for the site. Follow [the Mailcow deployment and test guide](docs/MAILCOW.md) to activate forms without opening checkout, and separately approve WooCommerce order mail. Credentials remain private on Woo; local builds never contact Mailcow by default.

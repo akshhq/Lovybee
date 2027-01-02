@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { AnalyticsPreferencesButton } from "@/components/GoogleAnalytics";
 import { ArrowUpRight } from "@/components/BrandIcons";
 import { footerPageLinks, footerShelves } from "@/config/navigation";
 import { siteConfig } from "@/config/site";
@@ -11,6 +12,10 @@ function scrollToTop() {
   document.getElementById("storefront-home")?.focus({preventScroll:true});
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   window.scrollTo({top:0, behavior:reduced ? "instant" : "smooth"});
+}
+
+function SupportEmail() {
+  return <a href={`mailto:${siteConfig.contact.email}`} className="block break-all py-1 underline underline-offset-4 hover:text-glow">{siteConfig.contact.email}</a>;
 }
 
 function WebsiteCredit() {
@@ -165,6 +170,8 @@ export function Footer() {
                 Terms of Use
               </Link>
             </p>
+            <SupportEmail />
+            <AnalyticsPreferencesButton />
             <WebsiteCredit />
           </div>
           <button
@@ -252,7 +259,9 @@ export function Footer() {
               © {siteConfig.copyrightYear} {siteConfig.brand.name}
               <span className="border-l border-white/20 pl-4"><WebsiteCredit /></span>
             </p>
-            <p>
+            <p className="flex flex-wrap gap-4">
+              <SupportEmail />
+            <AnalyticsPreferencesButton />
               <Link href="/contact/" className="underline underline-offset-4">
                 Customer support
               </Link>

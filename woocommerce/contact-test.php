@@ -7,6 +7,8 @@ function wp_salt(){return 'isolated';}
 function add_action(...$args){}
 function add_filter(...$args){}
 function set_transient($key,$v,$ttl){$GLOBALS['cache'][$key]=$v;}
+function add_option($key,$value,$deprecated,$autoload){if(isset($GLOBALS['locks'][$key]))return false;$GLOBALS['locks'][$key]=$value;return true;}
+function delete_option($key){unset($GLOBALS['locks'][$key]);}
 function get_transient($key){return $GLOBALS['cache'][$key]??false;}
 function apply_filters(...$args){$GLOBALS['calls']++;return $GLOBALS['accept'];}
 class WP_REST_Response {function __construct(public $data,public $status){}}
@@ -27,7 +29,9 @@ function check($status,$changes=[],$origin=LOVYBEE_CONTACT_ORIGIN){
 check(403,[],'https://invalid.example');
 check(422,['email'=>'']);check(422,['phone'=>'123']);check(422,['website'=>'spam']);
 check(400,['recipient'=>'x']);check(413,['message'=>str_repeat('x',17000)]);
-check(503); $accept=true;check(202);check(202);
+check(503);
+if (!empty($GLOBALS['locks'])) throw new Exception("lock released after failed send");
+$accept=true;check(202);check(202);
 if($calls!==2)throw new Exception("duplicate");
 check(202);check(202);check(429);
 echo "PASS $checks contact checks including retry and deduplication\n";

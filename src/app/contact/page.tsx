@@ -29,7 +29,7 @@ const contactFaq = [
   },
   {
     question: "How can I reach LovyBee directly?",
-    answer: `You can message LovyBee on Instagram (${siteConfig.social.instagramHandle}) or use the enquiry form on this page.`,
+    answer: `You can message LovyBee on Instagram (${siteConfig.social.instagramHandle}) or email ${siteConfig.contact.email}. You can also use the enquiry form on this page.`,
   },
 ];
 
@@ -56,13 +56,15 @@ export default function ContactPage() {
     ...(siteConfig.contact.email
       ? [
           {
-            label: "Email",
+            label: "Customer support",
             value: siteConfig.contact.email,
             href: `mailto:${siteConfig.contact.email}`,
             external: false,
           },
         ]
       : []),
+    { label: "Website orders", value: siteConfig.contact.ordersEmail, href: `mailto:${siteConfig.contact.ordersEmail}`, external: false },
+    { label: "General & collaborations", value: siteConfig.contact.helloEmail, href: `mailto:${siteConfig.contact.helloEmail}`, external: false },
     ...(siteConfig.contact.phone
       ? [
           {

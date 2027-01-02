@@ -12,7 +12,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "optimize-images": "python scripts/optimize-images.py",
-    "test": "npx tsc --ignoreConfig --types node --module commonjs --target es2022 --esModuleInterop --skipLibCheck --outDir .test-dist src/lib/catalog.test.ts src/lib/woocommerce.test.ts src/lib/live-catalog.test.ts && node --test scripts/catalogue-release.test.mjs scripts/snapshot.test.mjs scripts/merchant-feed.test.mjs .test-dist/lib/catalog.test.js .test-dist/lib/woocommerce.test.js .test-dist/lib/live-catalog.test.js && node -e \"require('fs').rmSync('.test-dist', { recursive: true, force: true })\"",
+    "test": "npx tsc --ignoreConfig --types node --module commonjs --target es2022 --esModuleInterop --skipLibCheck --outDir .test-dist src/lib/catalog.test.ts src/lib/woocommerce.test.ts src/lib/live-catalog.test.ts src/lib/analytics.test.ts src/lib/exchange-rates.test.ts src/lib/native-checkout.test.ts && node --test scripts/catalogue-release.test.mjs scripts/snapshot.test.mjs scripts/merchant-feed.test.mjs scripts/mock-products.test.mjs .test-dist/lib/catalog.test.js .test-dist/lib/woocommerce.test.js .test-dist/lib/live-catalog.test.js .test-dist/lib/analytics.test.js .test-dist/lib/exchange-rates.test.js .test-dist/lib/native-checkout.test.js && node -e \"require('fs').rmSync('.test-dist', { recursive: true, force: true })\"",
     "merchant:prepare": "node scripts/merchant-feed.mjs",
     "snapshot": "node scripts/snapshot.mjs",
     "build:production": "node scripts/build-mode.mjs production",
@@ -27,6 +27,7 @@
     "check:server": "node scripts/audit-server.mjs",
     "check:assets": "node scripts/check-public-assets.mjs public && node scripts/scan-release.mjs",
     "test:browser": "python scripts/test-storefront.py release",
+    "mock:products": "node scripts/mock-products.mjs",
     "test:performance": "python scripts/check-discovery.py"
   },
   "dependencies": {

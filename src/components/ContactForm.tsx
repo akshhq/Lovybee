@@ -1,9 +1,10 @@
 "use client";
 
 import { ArrowRight, ArrowUpRight } from "@/components/BrandIcons";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { flushSync } from "react-dom";
 import { siteConfig } from "@/config/site";
+import { assetUrl } from "@/lib/assets";
 import { useCatalog } from "./LiveCatalog";
 
 
@@ -55,7 +56,18 @@ function EnquiryFields({custom,subject}:{custom:boolean;subject:string}){
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [statusMessage, setStatusMessage] = useState("");
 
-  const endpoint = siteConfig.contact.formEndpoint.trim();
+  const [endpoint, setEndpoint] = useState<string>(siteConfig.contact.formEndpoint.trim());
+  useEffect(() => {
+    if (siteConfig.contact.formEndpoint) return;
+    const controller = new AbortController();
+    void fetch(assetUrl("/api/contact-status/"), {cache:"no-store", signal:controller.signal})
+      .then(response => response.ok ? response.json() : null)
+      .then(data => {
+        if (data?.enabled === true) setEndpoint("https://store.lovybee.com/wp-json/lovybee/v1/contact");
+      })
+      .catch(() => { /* Keep the direct-email fallback available. */ });
+    return () => controller.abort();
+  }, []);
   const formEnabled = !!endpoint;
 
 
@@ -137,6 +149,7 @@ function EnquiryFields({custom,subject}:{custom:boolean;subject:string}){
 
       setStatus("success");
       setStatusMessage("Your enquiry was received.");
+      setDraft("");
       setForm(initialState);
       setErrors({});
     } catch {
@@ -156,7 +169,7 @@ function EnquiryFields({custom,subject}:{custom:boolean;subject:string}){
           <h2 className="mt-4 font-display text-lead text-ink">{printing?"Request a custom product":"Get in touch"}</h2>
         </div>
 
-        {!formEnabled && <p className="text-ink-soft">Prepare your enquiry here, then copy it into an Instagram message. Nothing is sent automatically.</p>}
+        {!formEnabled && <p className="text-ink-soft">Prepare your enquiry here, then open your email app or copy it into an Instagram message. Nothing is sent automatically.</p>}
         <p id="contact-help" className="text-sm text-ink-soft">Email is required. Your WhatsApp number is optional.</p>
         <form method="post" onSubmit={handleSubmit} onChange={()=>{setCopied(false);setDraft("");setStatus("idle");}} noValidate className="space-y-5">
           <input hidden name="website" autoComplete="off" tabIndex={-1} aria-hidden="true"/>
@@ -303,6 +316,7 @@ function EnquiryFields({custom,subject}:{custom:boolean;subject:string}){
               try{await navigator.clipboard.writeText(draft);setCopied(true);}
               catch{document.querySelector<HTMLTextAreaElement>("textarea[readonly]")?.select();}
             }}>{copied?"Copied":"Copy message"}</button>
+            <a className="btn btn-blush" href={`mailto:${siteConfig.contact.email}?subject=${encodeURIComponent("LovyBee enquiry")}&body=${encodeURIComponent(draft)}`}>Open email <ArrowUpRight/></a>
             <a className="btn btn-blush" href={siteConfig.social.instagramUrl} target="_blank" rel="noopener noreferrer">Open Instagram <ArrowUpRight/></a>
           </div>}
         </form>

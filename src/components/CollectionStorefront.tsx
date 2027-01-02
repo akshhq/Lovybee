@@ -6,6 +6,7 @@ import { mainPhoto } from "@/lib/productMedia";
 import type { PrimaryCategorySlug } from "@/types/catalog";
 import { CollectionGallery } from "./CollectionGallery";
 import { ProductShelf } from "./ProductShelf";
+import { CurrencySelector } from "./CurrencyDisplay";
 import home from "@/app/home.module.css";
 import styles from "./Collection.module.css";
 
@@ -34,7 +35,7 @@ export function CollectionStorefront({ categorySlug }: { categorySlug: PrimaryCa
             return <CollectionGallery key={params} items={items} collectionHref={href}/>;
           }}/>
       </section>
-      <div className={home.content}><ProductShelf collection={categorySlug}/></div>
+      <div className={home.content}><CurrencySelector/><ProductShelf collection={categorySlug}/></div>
     </>
   );
 }

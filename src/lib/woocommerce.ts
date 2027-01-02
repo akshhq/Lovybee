@@ -7,7 +7,7 @@ export type Money = { paise: number };
 export type Mapping = { id: number; parentId: number; sku: string; attributes?: string };
 export type WooSettings = { origin: string; mapping: Record<string, Mapping>; products?: Record<string,Product> };
 export type Offer = { price: Money; regularPrice?: Money; available: boolean; id: number; max: number };
-export type Quote = { subtotal: Money; fingerprint: string; offers: Record<string, Offer>; checkoutUrl?: string };
+export type Quote = { subtotal: Money; fingerprint: string; offers: Record<string, Offer> };
 export const keyFor = (p: Pick) => p.slug + "|" + p.option;
 export function validPick(p: Pick, products?: Record<string,Product>): boolean {
   if (!p || typeof p.slug !== "string" || typeof p.option !== "string") return false;
@@ -123,13 +123,12 @@ export async function readOffer(shop:WooSettings,p:Pick):Promise<Offer|undefined
   }
   return parseOffer(shop,p,m,await get<ProductResponse>(shop,"products/"+m.id));
 }
-export async function quoteCart(shop:WooSettings,lines:Line[],checkout=false,coupon=""):Promise<Quote> {
+export async function quoteCart(shop:WooSettings,lines:Line[]):Promise<Quote> {
   const fixtureOrigin=process.env.NODE_ENV==="production"
     ? process.env.NEXT_PUBLIC_WOO_CATALOG_ORIGIN : "https://staging.example.test";
   if(shop.origin!=="https://store.lovybee.com"&&shop.origin!=="https://staging.lovybee.com"&&
      (!fixtureOrigin||shop.origin!==fixtureOrigin))
     throw Error("Unexpected store origin");
-  if(coupon&&!/^[A-Za-z0-9_-]{1,64}$/.test(coupon))throw Error("Invalid coupon");
   if(!lines.length||lines.length>40||new Set(lines.map(keyFor)).size!==lines.length
     ||lines.some(l=>!validPick(l,shop.products)||!validQuantity(l.quantity)||!shop.mapping[keyFor(l)]))throw Error("Invalid cart");
   const ids=lines.map(l=>shop.mapping[keyFor(l)].id);
@@ -145,14 +144,6 @@ export async function quoteCart(shop:WooSettings,lines:Line[],checkout=false,cou
     offers[keyFor(l)]=offer;
   }
   const fingerprint=resolved.map(({l,offer})=>keyFor(l)+":"+offer!.id+":"+l.quantity+":"+offer!.price.paise).sort().join(",");
-  const result:Quote={subtotal:{paise},fingerprint,offers};
-  if(checkout){
-    // Official WooCommerce shareable checkout link; no prices, tokens, private IDs or customer details.
-    const url=new URL("/checkout-link/",shop.origin);
-    url.searchParams.set("products",resolved.map(({l,offer})=>offer!.id+":"+l.quantity).join(","));
-    if(coupon)url.searchParams.set("coupon",coupon);
-    result.checkoutUrl=url.href;
-  }
-  return result;
+  return {subtotal:{paise},fingerprint,offers};
 }
 export function accountLink(shop:WooSettings){return new URL("/my-account/",shop.origin).href;}

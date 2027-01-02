@@ -26,7 +26,9 @@ function scan(path){
     const data=readFileSync(file,"utf8");
     for(const [name,re] of Object.entries(patterns)){
       if(name==="fixture"&&process.env.NEXT_PUBLIC_WOO_CATALOG_MODE?.startsWith("staging-"))continue;
-      if(re.test(data))failures.add(name+" in "+entry.name);
+      // Exactly these public business mailboxes are permitted; customer addresses remain forbidden.
+      const candidate = name==="customer" ? data.replace(/(?<![a-z0-9._+@-])(?:support|orders|hello)@lovybee\.com(?![a-z0-9_+@-]|\.[a-z0-9._+-])/gi,"") : data;
+      if(re.test(candidate))failures.add(name+" in "+entry.name);
     }
   }
 }

@@ -1,3 +1,4 @@
+import { siteConfig } from "@/config/site";
 import { PolicyPage } from "@/components/PolicyPage";
 import {buildPageMetadata} from "@/lib/seo";
 
@@ -20,7 +21,7 @@ export default function ShippingReturns(){
       </section>
       <section className="space-y-2 leading-relaxed">
         <h2 className="font-display text-2xl">Support &amp; grievances</h2>
-        <p>Describe the issue and how we can reach you. Please leave out payment credentials and identity documents.</p>
+        <p>Email <a className="underline break-all" href={`mailto:${siteConfig.contact.email}`}>{siteConfig.contact.email}</a> describing the issue and how we can reach you. Please leave out payment credentials and identity documents.</p>
       </section>
     </PolicyPage>
   );

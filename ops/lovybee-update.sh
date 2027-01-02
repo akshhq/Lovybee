@@ -51,6 +51,13 @@ runtime="$LB_ROOT/shared/runtime.env"
 line=$(grep -E '^export PORT=[1-9][0-9]{3,4}$' "$runtime") || stop "Missing saved app port."
 [[ $line =~ ^export\ PORT=([1-9][0-9]{3,4})$ ]] || stop "Ambiguous port."
 export PORT="${BASH_REMATCH[1]}"
+# Optional non-secret contact flag, parsed rather than sourcing arbitrary code.
+export LB_CONTACT_ENABLED=no
+if grep -q '^export LB_CONTACT_ENABLED=' "$runtime"; then
+  contact=$(grep -E '^export LB_CONTACT_ENABLED=(yes|no)$' "$runtime") || stop "Invalid contact flag."
+  [[ $contact =~ ^export\ LB_CONTACT_ENABLED=(yes|no)$ ]] || stop "Ambiguous contact flag."
+  export LB_CONTACT_ENABLED="${BASH_REMATCH[1]}"
+fi
 (( PORT >= 1024 && PORT <= 65535 )) || stop "Invalid port."
 check_worker() {
   local expected=$1 daemon pid mode

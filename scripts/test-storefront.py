@@ -67,13 +67,57 @@ def fixture():
 def stage_test(page, base, width):
     lamp, options = fixture()
     handoffs = []
-    state = {"fail": False,"empty":False}
+    state = {"fail": False,"empty":False,"cart":[],"coupon":"","paid":False,"prepared":False}
+    token="synthetic.cart.token.123456789"
+    def cart_body():
+        subtotal=sum(int(next(v["prices"]["price"] for v in options if v["id"]==item["id"]))*item["quantity"] for item in state["cart"])
+        return {"items":state["cart"],"needs_shipping":True,
+                "totals":{"currency_code":"INR","currency_minor_unit":2,"total_price":str(subtotal+5000),
+                          "total_shipping":"5000","total_tax":"0","total_discount":"0"},
+                "shipping_rates":[{"package_id":0,"shipping_rates":[{"rate_id":"flat_rate:1","name":"Standard delivery","price":"5000","currency_code":"INR","currency_minor_unit":2,"selected":True}]}]}
+
 
     def intercept(route):
         url = urlsplit(route.request.url)
         if route.request.url.startswith(base+"/"):
             return route.continue_()
+        if url.netloc=="checkout.razorpay.com" and url.path=="/v1/checkout.js":
+            return route.fulfill(status=200,content_type="application/javascript",body="""window.Razorpay=class {constructor(o){this.o=o}on(){}open(){let d=document.createElement('dialog');d.innerHTML='<h2>Isolated payment popup</h2><button>Simulate unconfirmed payment</button>';document.body.append(d);d.showModal();d.querySelector('button').onclick=()=>{d.close();d.remove();this.o.handler({razorpay_payment_id:'pay_Synthetic123',razorpay_order_id:'order_Synthetic123',razorpay_signature:'a'.repeat(64)})}}};""")
         assert route.request.url.startswith(STAGE+"/")
+        method=route.request.method
+        if url.path.startswith("/wp-json/wc/store/v1/cart") or url.path=="/wp-json/wc/store/v1/checkout" or url.path.startswith("/wp-json/lovybee/v1/payment"):
+            headers={"Access-Control-Allow-Origin":base,"Access-Control-Allow-Headers":"content-type,cart-token","Access-Control-Allow-Methods":"GET,POST,OPTIONS","Access-Control-Expose-Headers":"Cart-Token","Cart-Token":token}
+            if method=="OPTIONS":
+                return route.fulfill(status=204,headers=headers)
+            assert not route.request.headers.get("cookie")
+            body=route.request.post_data_json if method=="POST" else {}
+            if url.path=="/wp-json/lovybee/v1/payment-status":
+                return route.fulfill(json={"available":True},headers=headers)
+            if url.path.startswith("/wp-json/wc/store/v1/cart"):
+                if url.path.endswith("/cart") and not route.request.headers.get("cart-token"):
+                    state["cart"]=[]
+                elif url.path.endswith("/add-item"):
+                    assert body["id"] in [202,203] and body["quantity"]>0
+                    state["cart"].append(body)
+                elif url.path.endswith("/update-customer"):
+                    assert body["shipping_address"]["postcode"]=="110001"
+                elif url.path.endswith("/apply-coupon"):
+                    state["coupon"]=body["code"]
+                return route.fulfill(json=cart_body(),headers=headers)
+            if url.path.endswith("/checkout"):
+                assert body["expected_total"]==cart_body()["totals"]["total_price"]
+                assert body["payment_method"]=="razorpay" and body["create_account"] is False
+                handoffs.append(body["expected_total"])
+                return route.fulfill(json={"order_id":14,"order_key":"wc_order_Synthetic123","customer_id":0,"payment_method":"razorpay","status":"pending"},headers=headers)
+            assert body["order_id"]==14 and body["order_key"]=="wc_order_Synthetic123"
+            if body["action"]=="prepare":
+                state["prepared"]=True
+                return route.fulfill(json={"key":"rzp_"+"test_"+"synthetic12345","provider_order":"order_Synthetic123","amount":int(handoffs[-1]),"currency":"INR"},headers=headers)
+            if body["action"]=="verify":
+                assert body["provider_order"]=="order_Synthetic123"
+                return route.fulfill(json={"status":"pending"},headers=headers)
+            return route.fulfill(json={"status":"captured" if state["paid"] else "pending","amount":int(handoffs[-1]),"currency":"INR"},headers=headers)
+
         if url.path=="/wp-json/lovybee/v1/contact":
             headers={"Access-Control-Allow-Origin":base,"Access-Control-Allow-Headers":"content-type","Access-Control-Allow-Methods":"POST"}
             if route.request.method=="OPTIONS":
@@ -106,7 +150,7 @@ def stage_test(page, base, width):
     go("/shop/")
     expect(button("Retry")).to_be_visible()
     expect(page.locator("main article")).to_have_count(19)
-    expect(button("Buy Now")).to_have_count(0)
+    expect(button("Buy now")).to_have_count(0)
     state["empty"]=False
     go("/")
     page.get_by_role("link",name="View All Arrivals").click()
@@ -142,9 +186,10 @@ def stage_test(page, base, width):
     page.screenshot(path=REPORT/f"{width}-cart-panel.jpg",quality=80)
     panel.get_by_role("button",name="Close",exact=True).click()
     button("Blue").click()
-    with page.expect_response(STAGE+"/checkout-link/**"):
-        button("Buy now").click()
-    assert handoffs==[{"products":["202:1"]}],handoffs
+    button("Buy now").click()
+    expect(page).to_have_url(base+"/checkout/?buy=1")
+    expect(page.locator("main")).to_contain_text("Blue")
+    assert not handoffs
     go("/cart/")
     expect(page.locator("main output")).to_have_text("2")
     expect(page.locator("main")).to_contain_text("White")
@@ -154,29 +199,41 @@ def stage_test(page, base, width):
     page.screenshot(path=REPORT/f"{width}-cart-filled.jpg",quality=80)
     button("Decrease quantity").click()
     page.get_by_role("link",name="Proceed to checkout").click()
-    expect(button("Continue to secure checkout")).to_be_enabled()
+    expect(button("Calculate delivery and total")).to_be_enabled()
     expect(page.locator("main")).to_contain_text("White")
     page.screenshot(path=REPORT/f"{width}-review.jpg",quality=80)
-    # Price changes invalidate the reviewed subtotal. No navigation until rechecked.
+    for name,value in [("First name","Synthetic"),("Last name","Visitor"),("Email address","visitor@example.test"),("Mobile number","9876543210"),("Address","12 Fixture Street"),("City","New Delhi"),("PIN code","110001")]:
+        page.get_by_label(name,exact=True).fill(value)
+    page.get_by_label("State / Union Territory").select_option("DL")
+    # Price mismatch must prevent the server checkout and refresh the reviewed price.
     options[1]["prices"]=dict(lamp["prices"],price="50000")
-    button("Continue to secure checkout").click()
-    expect(page.locator("main")).to_contain_text("price or selection changed")
-    assert len(handoffs)==1
-    page.reload()
+    button("Calculate delivery and total").click()
     expect(page.locator("main")).to_contain_text("1,000.00")
+    assert not handoffs
     options[1]["is_in_stock"]=False
-    button("Continue to secure checkout").click()
+    button("Calculate delivery and total").click()
     expect(button("Retry cart")).to_be_visible()
-    assert len(handoffs)==1
+    assert not handoffs
     options[1]["is_in_stock"]=True
     button("Retry cart").click()
     page.get_by_label("Coupon code (optional)").fill("TEST-10")
-    with page.expect_response(STAGE+"/checkout-link/**"):
-        button("Continue to secure checkout").click()
-    assert handoffs[1:]==[{"products":["203:2"],"coupon":["TEST-10"]}],handoffs
+    button("Calculate delivery and total").click()
+    expect(page.get_by_text("Total to pay (INR)")).to_be_visible()
+    expect(page.locator("main")).to_contain_text("1,050.00")
+    page.get_by_role("checkbox",name=re.compile("I agree")).check()
+    page.get_by_role("button",name=re.compile("Pay .* with Razorpay")).click()
+    expect(page.locator("dialog[open]")).to_contain_text("Isolated payment popup")
+    expect(page).to_have_url(base+"/checkout/")
+    assert state["prepared"] and state["coupon"]=="TEST-10" and handoffs==["105000"],handoffs
+    button("Simulate unconfirmed payment").click()
+    expect(page.locator("main")).to_contain_text("Payment is not yet confirmed")
+    assert not page.get_by_role("heading",name="Payment confirmed").count()
+    state["paid"]=True
+    button("Check payment status").click()
+    expect(page.get_by_role("heading",name="Payment confirmed")).to_be_visible()
+    expect(page).to_have_url(base+"/checkout/")
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     go("/cart/")
-    button("Remove").click()
     expect(page.locator("main")).to_contain_text("cart is empty")
     go("/wishlist/")
     expect(page.locator("main")).to_contain_text("White")
@@ -198,7 +255,7 @@ def stage_test(page, base, width):
     expect(button("Retry")).to_be_visible()
     expect(page.locator("main article")).to_have_count(1)
     expect(page.locator("main article")).not_to_contain_text("499.00")
-    expect(button("Buy Now")).to_have_count(0)
+    expect(button("Buy now")).to_have_count(0)
     page.context.set_offline(False)
     expect(button("Retry")).not_to_be_visible()
     expect(page.locator("main article")).to_have_count(1)
@@ -223,7 +280,7 @@ def local_test(page,base,width):
     button=lambda name:page.get_by_role("button",name=name,exact=True)
     page.goto(base+"/products/spiral-vase-3d-lamp-blue/")
     button("Increase quantity").click()
-    button("Buy now").click()
+    button("Review order").click()
     expect(page.locator("main")).to_contain_text("Payment temporarily unavailable")
     expect(page.locator("main")).to_contain_text("998.00")
     assert not page.locator("main input").count()
@@ -313,11 +370,11 @@ def release_test(page,base,width):
                     assert page.locator('[id="'+u.fragment+'"]').count(),(path,u.fragment)
             else:
                 external.add(url)
-                assert u.scheme=="https" and (u.hostname=="www.instagram.com" or url=="https://aksh.is-a.dev/akshhq.html"),url
+                assert (u.scheme=="mailto" and u.path in ["support@lovybee.com","orders@lovybee.com","hello@lovybee.com"]) or (u.scheme=="https" and (u.hostname=="www.instagram.com" or url=="https://aksh.is-a.dev/akshhq.html")),url
         content=page.locator("body").inner_text()
         assert not re.search(r"\b(demo|preview|LBHS1|LBGNSH|Sample Customer|Test store)\b",content,re.I),path
         assert "enquiry bag" not in content.lower()
-        assert not page.get_by_role("button",name="Continue to secure checkout").count()
+        assert not page.get_by_role("button",name=re.compile("Pay .* with Razorpay")).count()
     routes=sorted("/"+f.parent.relative_to(OUT).as_posix().strip(".")+"/" for f in OUT.rglob("index.html"))
     routes=[("/" if p=="//" else p) for p in routes if not p.startswith("/_not-found/")]
     assert len([p for p in routes if p.startswith("/products/")])==19
@@ -577,12 +634,12 @@ def release_test(page,base,width):
     button("Increase quantity").click()
     expect(page.locator("main output")).to_have_text("2")
     expect(page.locator("main")).to_contain_text("998.00")
-    page.get_by_role("link",name="Proceed to checkout").click()
+    page.get_by_role("link",name="Review order").click()
     expect(page.locator("main")).to_contain_text("Payment temporarily unavailable")
     expect(page.locator("main")).to_contain_text("998.00")
     expect(page.locator("main input")).to_have_count(0)
     go("/products/spiral-vase-3d-lamp-blue/")
-    button("Buy now").click()
+    button("Review order").click()
     expect(page.locator("main")).to_contain_text("Qty 1")
     go("/cart/")
     expect(page.locator("main output")).to_have_text("2")

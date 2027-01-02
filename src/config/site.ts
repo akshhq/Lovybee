@@ -35,7 +35,9 @@ export const siteConfig = {
       "Orders placed on Amazon or Flipkart are handled by that marketplace. For order status, shipping, replacements or returns, use their support.",
   },
   contact: {
-    email: "", // Optional: e.g. "hello@lovybee.co.in"
+    email: "support@lovybee.com",
+    ordersEmail: "orders@lovybee.com",
+    helloEmail: "hello@lovybee.com",
     phone: "", // Optional: e.g. "+91 ..."
     whatsappNumber: "", // Optional: digits with country code, e.g. "9198XXXXXXXX"
     whatsappMessage: "Hi LovyBee! I have a question about one of your products.",

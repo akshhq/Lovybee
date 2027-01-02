@@ -48,15 +48,27 @@ add_filter('rest_pre_dispatch', static function($result, $server, $request) {
 // Do not send any mail, including administrative mail, until a sink/sender is approved.
 add_filter('pre_wp_mail', static function($result) {
     return lovybee_store_mode() !== 'closed' && defined('LOVYBEE_MAIL_APPROVED')
-        && LOVYBEE_MAIL_APPROVED === true ? $result : false;
+        && LOVYBEE_MAIL_APPROVED === true
+        && (wp_get_environment_type() !== 'production' || (function_exists('lovybee_orders_mail_ready') && lovybee_orders_mail_ready())) ? $result : false;
 }, PHP_INT_MAX);
 
-// Only catalogue reads need cross-origin access. Never share account/session cookies.
+// Catalogue reads remain public. Native guest checkout is separately gated,
+// uses Woo Cart-Token (never session cookies), and permits only exact routes.
+function lovybee_native_cors_route(string $route,string $method): bool {
+    if (!function_exists('lovybee_native_enabled') || !lovybee_native_enabled()) return false;
+    if (preg_match('#^/(?:wc/store/v1/cart|lovybee/v1/payment-status)/?$#D',$route))
+        return in_array($method,['GET','OPTIONS'],true);
+    if (preg_match('#^/(?:wc/store/v1/(?:cart/(?:add-item|update-customer|apply-coupon|select-shipping-rate)|checkout)|lovybee/v1/payment)/?$#D',$route))
+        return in_array($method,['POST','OPTIONS'],true);
+    return false;
+}
 add_filter('rest_pre_serve_request', static function($served, $response, $request) {
     $route = $request->get_route();
-    if (!preg_match('#^/(?:wc/store/|lovybee/v1/shelves(?:/|$))#', $route)) return $served;
+    if (!preg_match('#^/(?:wc/store/|lovybee/v1/(?:shelves|payment(?:-status)?)(?:/|$))#', $route)) return $served;
     header_remove('Access-Control-Allow-Origin');
     header_remove('Access-Control-Allow-Credentials');
+    header_remove('Access-Control-Allow-Headers');
+    header_remove('Access-Control-Expose-Headers');
     header('Cache-Control: private, no-store, max-age=0');
     header('Vary: Origin', false);
     $allowed = wp_get_environment_type() === 'production' ? 'https://lovybee.com' : 'https://staging.lovybee.com';
@@ -65,6 +77,11 @@ add_filter('rest_pre_serve_request', static function($served, $response, $reques
         header('Access-Control-Allow-Origin: '.$allowed);
         header('Access-Control-Allow-Methods: GET, OPTIONS');
         header('Access-Control-Expose-Headers: X-WP-TotalPages');
+    } elseif ($request->get_header('origin') === $allowed && lovybee_native_cors_route($route,$request->get_method())) {
+        header('Access-Control-Allow-Origin: '.$allowed);
+        header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
+        header('Access-Control-Allow-Headers: Content-Type, Cart-Token');
+        header('Access-Control-Expose-Headers: Cart-Token');
     }
     return $served;
 }, PHP_INT_MAX, 3);

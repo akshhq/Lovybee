@@ -23,7 +23,7 @@ export default function TermsPage() {
         <p>
           Saving an item does not reserve stock. Where online ordering is available, WooCommerce
           checks availability and confirms the final amount at checkout. For tracking, use the
-          private order status link if your confirmation includes one. Contact LovyBee for help.
+          private order status link if your confirmation includes one. Contact <a className="underline break-all" href={`mailto:${siteConfig.contact.email}`}>{siteConfig.contact.email}</a> for help.
         </p>
       </section>
 

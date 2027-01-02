@@ -7,6 +7,7 @@ import { filterProducts, getActiveSubcategories } from "@/lib/catalog";
 import { selectShelves } from "@/lib/shelves";
 import type { PrimaryCategorySlug, Product } from "@/types/catalog";
 import { CatalogueStatus, useCatalog } from "./LiveCatalog";
+import { CurrencySelector } from "./CurrencyDisplay";
 import { ProductCard } from "./ProductCard";
 import styles from "./Collection.module.css";
 import { FilterBar, FilterMenu } from "./FilterBar";
@@ -168,6 +169,7 @@ export function CatalogExplorer({lockedCategory,renderGallery}:Props) {
         </fieldset>)}
       </FilterMenu>}
     </FilterBar>}
+    {showPrices && !renderGallery && <CurrencySelector/>}
     {active && <div className={styles.resultsLine}>
       {arrivals&&<span>Fresh Arrivals</span>}
       {activeCategory&&<span>{orderedCategories.find(c=>c.slug===category)?.name}</span>}

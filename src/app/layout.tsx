@@ -1,4 +1,7 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
+import { CurrencyProvider } from "@/components/CurrencyDisplay";
+import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 import "@fontsource/young-serif/latin-400.css";
 import "@fontsource-variable/hanken-grotesk/index.css";
 import "@fontsource/dm-mono/latin-400.css";
@@ -93,16 +96,17 @@ export default function RootLayout({
         </a>
 
         <MotionProvider>
-          <LiveCatalogProvider><ShoppingProvider>
+          <CurrencyProvider><LiveCatalogProvider><ShoppingProvider>
             <Navbar />
             <main id="main-content" className="flex-1">
               {children}
             </main>
             <Footer />
-          </ShoppingProvider></LiveCatalogProvider>
+          </ShoppingProvider></LiveCatalogProvider></CurrencyProvider>
         </MotionProvider>
 
         <JsonLd data={rootJsonLd} />
+        <Suspense fallback={null}><GoogleAnalytics /></Suspense>
       </body>
     </html>
   );

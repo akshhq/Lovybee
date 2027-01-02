@@ -206,3 +206,7 @@ Set the previous trusted full SHA and reload the Node user environment. Run `bas
 | Store unavailable or CORS | Check TLS, exact frontend origin, WordPress permalinks, public Store API response type, OPTIONS and blocked redirects. Do not add wildcard credentials. |
 | Wrong price, cart or payment | Stop checkout. Verify SKU, variation and quantity limits, currency, session, coupon, stock and price recheck. Confirm capture in Woo and Razorpay. Never mark paid from a redirect. |
 | No email or dispatch | Check guard, sink, scheduled actions and verified paid state. Search by merchant order reference before retry. Never create a second shipment to fix uncertain sync. |
+
+## Native checkout (separate merchant acceptance)
+
+The offline catalogue/release stays closed. After merchant approval, use [native checkout installation and staging acceptance](NATIVE-CHECKOUT.md) to install the Woo-side adapter on its own site. Do not upload PHP plugin source to the public Next document root. Do not enable payment or dispatch solely because a frontend build passed.
