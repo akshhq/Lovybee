@@ -12,6 +12,15 @@ function lovybee_contact_origin() {
     return $origin === $expected ? $origin : '';
 }
 
+// Readiness probe: reveals no config, credentials, user data or SMTP details.
+function lovybee_contact_status($request) {
+    $origin = lovybee_contact_origin();
+    if (!$origin || $request->get_header('origin') !== $origin)
+        return new WP_REST_Response(['enabled'=>false],403);
+    $enabled = function_exists('lovybee_contact_mail_ready') && lovybee_contact_mail_ready();
+    return new WP_REST_Response(['enabled'=>$enabled],200);
+}
+
 function lovybee_contact_submit($request) {
     $fail = static fn($code) => new WP_REST_Response(['accepted'=>false], $code);
     $origin = lovybee_contact_origin();
@@ -59,19 +68,23 @@ function lovybee_contact_submit($request) {
 }
 add_action('rest_api_init',static function(){
     register_rest_route('lovybee/v1','/contact',[
-        'methods'=>'POST','permission_callback'=>'__return_true','callback'=>'lovybee_contact_submit',
+        ['methods'=>'GET','permission_callback'=>'__return_true','callback'=>'lovybee_contact_status'],
+        ['methods'=>'POST','permission_callback'=>'__return_true','callback'=>'lovybee_contact_submit']
     ]);
 });
 add_filter('rest_pre_serve_request',static function($served,$result,$request){
     if ($request->get_route()!=='/lovybee/v1/contact') return $served;
     header_remove('Access-Control-Allow-Origin');
     header_remove('Access-Control-Allow-Credentials');
-    header('Cache-Control: no-store');
+    header_remove('Access-Control-Allow-Methods');
+    header_remove('Access-Control-Allow-Headers');
+    header_remove('Access-Control-Expose-Headers');
+    header('Cache-Control: private, no-store, max-age=0');
     header('Vary: Origin',false);
     $origin=lovybee_contact_origin();
     if ($origin && $request->get_header('origin')===$origin) {
         header('Access-Control-Allow-Origin: '.$origin);
-        header('Access-Control-Allow-Methods: POST, OPTIONS');
+        header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
         header('Access-Control-Allow-Headers: Content-Type');
     }
     return $served;

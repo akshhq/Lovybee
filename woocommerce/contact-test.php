@@ -4,6 +4,7 @@ define('ABSPATH',__DIR__);
 define('LOVYBEE_CONTACT_ORIGIN','https://staging.lovybee.com');
 function wp_get_environment_type(){return 'staging';}
 function wp_salt(){return 'isolated';}
+function lovybee_contact_mail_ready(){return $GLOBALS['ready']??false;}
 function add_action(...$args){}
 function add_filter(...$args){}
 function set_transient($key,$v,$ttl){$GLOBALS['cache'][$key]=$v;}
@@ -19,7 +20,17 @@ class Request {
 }
 require __DIR__.'/lovybee-contact.php';
 $valid=['name'=>'Synthetic Visitor','email'=>'person@example.test','enquiryType'=>'General','message'=>'Product question'];
-$accept=false;$calls=0;$checks=0;
+$accept=false;$calls=0;$checks=0;$ready=false;
+function status_check($ready, $origin, $code, $enabled) {
+    $GLOBALS['ready']=$ready;
+    $res=lovybee_contact_status(new Request([], $origin));
+    if ($res->status!==$code || $res->data!==['enabled'=>$enabled] || $GLOBALS['calls']!==0)
+        throw new Exception('readiness probe must not send mail');
+    $GLOBALS['checks']++;
+}
+status_check(false,LOVYBEE_CONTACT_ORIGIN,200,false);
+status_check(true,LOVYBEE_CONTACT_ORIGIN,200,true);
+status_check(true,'https://invalid.example',403,false);
 function check($status,$changes=[],$origin=LOVYBEE_CONTACT_ORIGIN){
     global $valid,$checks;
     $res=lovybee_contact_submit(new Request($changes+$valid,$origin));

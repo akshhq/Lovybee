@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowRight, ArrowUpRight } from "@/components/BrandIcons";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { siteConfig } from "@/config/site";
 import { assetUrl } from "@/lib/assets";
@@ -55,6 +55,7 @@ function EnquiryFields({custom,subject}:{custom:boolean;subject:string}){
   const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({});
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [statusMessage, setStatusMessage] = useState("");
+  const submitting = useRef(false);
 
   const [endpoint, setEndpoint] = useState<string>(siteConfig.contact.formEndpoint.trim());
   useEffect(() => {
@@ -62,8 +63,17 @@ function EnquiryFields({custom,subject}:{custom:boolean;subject:string}){
     const controller = new AbortController();
     void fetch(assetUrl("/api/contact-status/"), {cache:"no-store", signal:controller.signal})
       .then(response => response.ok ? response.json() : null)
-      .then(data => {
-        if (data?.enabled === true) setEndpoint("https://store.lovybee.com/wp-json/lovybee/v1/contact");
+      .then(async data => {
+        if (data?.enabled !== true) return;
+        // A frontend release alone cannot enable live delivery. The Woo-side
+        // registration, exact origin and SMTP configuration must also be ready.
+        const url = "https://store.lovybee.com/wp-json/lovybee/v1/contact";
+        const ready = await fetch(url, {
+          cache:"no-store", credentials:"omit", redirect:"error",
+          referrerPolicy:"no-referrer", signal:AbortSignal.any([controller.signal,AbortSignal.timeout(8000)]),
+          headers:{Accept:"application/json"},
+        });
+        if (ready.ok && (await ready.json()).enabled === true && !controller.signal.aborted) setEndpoint(url);
       })
       .catch(() => { /* Keep the direct-email fallback available. */ });
     return () => controller.abort();
@@ -99,7 +109,7 @@ function EnquiryFields({custom,subject}:{custom:boolean;subject:string}){
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (status === "submitting") return;
+    if (submitting.current || status === "submitting") return;
     if (!validate()) {
       const first = e.currentTarget.querySelector<HTMLElement>('[aria-invalid="true"]');
       first?.focus({preventScroll:true});
@@ -119,6 +129,7 @@ function EnquiryFields({custom,subject}:{custom:boolean;subject:string}){
       return;
     }
     const trap=new FormData(e.currentTarget).get("website");
+    submitting.current = true;
     setStatus("submitting");
     setStatusMessage("");
 
@@ -156,6 +167,8 @@ function EnquiryFields({custom,subject}:{custom:boolean;subject:string}){
       setDraft([form.enquiryType,form.fullName.trim(),form.email.trim(),form.phone.trim(),message].filter(Boolean).join("\n"));
       setStatus("error");
       setStatusMessage("Delivery could not be confirmed. Retry or copy your message below.");
+    } finally {
+      submitting.current = false;
     }
   };
 
@@ -277,7 +290,7 @@ function EnquiryFields({custom,subject}:{custom:boolean;subject:string}){
             {errors.message && <p id="message-error" role="alert" className={errorClass}>{errors.message}</p>}
           </div>
 
-          {printing && <fieldset className="grid gap-4 sm:grid-cols-2">
+          {printing && <fieldset disabled={status==="submitting"} className="grid gap-4 sm:grid-cols-2">
             <legend className="label mb-3">Project details</legend>
             <label>Approximate dimensions<input className="field mt-1" maxLength={120} placeholder="Length × width × height" value={form.dimensions} onChange={e=>setForm({...form,dimensions:e.target.value})}/></label>
             <div>

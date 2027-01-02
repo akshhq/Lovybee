@@ -38,16 +38,20 @@ try:
         for width in (390,768,1440):
             page=browser.new_page(viewport={"width":width,"height":900})
             messages=[]
-            state={"fail":False}
+            state={"fail":False,"ready":False}
             def intercept(route):
                 req=route.request
                 if req.url.startswith(base+"/"):
                     route.continue_()
                 elif req.url==ENDPOINT:
-                    headers={"Access-Control-Allow-Origin":base,"Access-Control-Allow-Methods":"POST, OPTIONS",
+                    headers={"Access-Control-Allow-Origin":base,"Access-Control-Allow-Methods":"GET, POST, OPTIONS",
                              "Access-Control-Allow-Headers":"Content-Type"}
                     if req.method=="OPTIONS":
                         route.fulfill(status=204,headers=headers)
+                        return
+                    if req.method=="GET":
+                        assert not req.headers.get("cookie")
+                        route.fulfill(status=200,json={"enabled":state["ready"]},headers=headers)
                         return
                     assert req.method=="POST" and not req.headers.get("cookie")
                     payload=req.post_data_json
@@ -58,7 +62,12 @@ try:
                 else:
                     route.abort()
             page.route("**/*",intercept)
-            page.goto(base+"/contact/?type=custom",wait_until="domcontentloaded")
+            with page.expect_response(lambda res: res.url==ENDPOINT and res.request.method=="GET"):
+                page.goto(base+"/contact/?type=custom",wait_until="domcontentloaded")
+            expect(page.get_by_role("button",name="Prepare message")).to_be_visible()
+            assert not messages
+            state["ready"]=True
+            page.reload(wait_until="domcontentloaded")
             send=page.get_by_role("button",name="Send message")
             expect(send).to_be_visible(timeout=45000)
             for address in ("support@lovybee.com","hello@lovybee.com","orders@lovybee.com"):
@@ -89,11 +98,16 @@ try:
                 page.locator("#fullName").fill("Synthetic Visitor")
                 page.locator("#email").fill("visitor@example.test")
                 page.locator("#message").fill("A synthetic request for testing.")
-                send.click()
+                before=len(messages)
+                if kind=="General":
+                    # Two submit events in the same turn must produce one request.
+                    page.locator("#enquiryType").evaluate("e=>{e.form.requestSubmit();e.form.requestSubmit()}")
+                else:
+                    send.click()
                 expect(page.locator("main")).to_contain_text("Your enquiry was received.")
-                assert messages[-1]["enquiryType"]==kind
+                assert messages[-1]["enquiryType"]==kind and len(messages)==before+1
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
-            print(f"PASS {width}px: all 5 form types, public mailbox links, validation, rejection, fallback, retry, success and overflow.",flush=True)
+            print(f"PASS {width}px: all 5 form types, backend readiness, public mailbox links, validation, rejection, fallback, retry, success and overflow.",flush=True)
             page.close()
         browser.close()
 finally:
