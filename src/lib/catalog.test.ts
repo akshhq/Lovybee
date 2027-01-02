@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { searchCases } from "./search-cases.test";
+import { safeMarketplaceUrl } from "./marketplaces";
 import { existsSync } from "node:fs";
 import { galleryImages, isProductPhoto } from "./productMedia";
 import { getTurntableFrames } from "./turntable";
@@ -193,4 +194,14 @@ test("metadata cannot grant indexing by page override",()=>{
   const org=buildRootJsonLd()["@graph"][0];
   assert.equal(org.name,"LovyBee");
   assert.equal(org["@id"],"https://lovybee.com/#organization");
+});
+
+
+test("marketplace destinations accept only explicit HTTPS product URLs on the intended domains", () => {
+  const amazon = "https://www.amazon.in/item/dp/B012345678";
+  const flipkart = "https://www.flipkart.com/item/p/itm123abc";
+  assert.equal(safeMarketplaceUrl(amazon, "amazon"), amazon);
+  assert.equal(safeMarketplaceUrl(flipkart, "flipkart"), flipkart);
+  for(const url of [undefined, "", "javascript:alert(1)", "https://www.amazon.in.evil.test/dp/B012345678", "http://amazon.in/dp/B012345678", "https://amazon.in/s?k=lovybee", "https://www.amazon.in:8443/dp/B012345678", "https://user@amazon.in/dp/B012345678", flipkart]) assert.equal(safeMarketplaceUrl(url, "amazon"), undefined);
+  for(const url of [undefined, "", "https://flipkart.com/search?q=lovybee", "https://flipkart.com.evil.test/item/p/itm123abc", amazon]) assert.equal(safeMarketplaceUrl(url, "flipkart"), undefined);
 });

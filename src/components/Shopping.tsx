@@ -389,7 +389,7 @@ export function CardPurchase({slug,option,href,hasChoices}:Pick & {href:string;h
     </Link>}
   </div>;
 }
-export function ProductPurchase({slug,option,children,initialOffer}:{slug:string;option:string;children:ReactNode;initialOffer?:Offer}){
+export function ProductPurchase({slug,option,children,initialOffer,marketplace}:{slug:string;option:string;children:ReactNode;initialOffer?:Offer;marketplace?:ReactNode}){
   const {ready,busy,lines,change,store,catalog,lookup}=useShop();
   const [qty,setQty]=useState(1),[failed,setFailed]=useState(false);
   const item={slug,option},mapped=!!store?.mapping[keyFor(item)];
@@ -443,8 +443,10 @@ export function ProductPurchase({slug,option,children,initialOffer}:{slug:string
         <button className={styles.addItem} disabled={locked||qty+existing>max} onClick={()=>change(item,qty,true)}>
           <Icon heart={false}/> Add to cart
         </button>
+        {marketplace}
         <button className={styles.primary} aria-busy={buying} disabled={locked||qty>max} onClick={buyNow}>{buying?"Checking…":disconnected?"Review order":"Buy now"}</button>
       </div>}
+      {!(checkout&&available) && marketplace}
       <SaveChoice slug={slug} option={option}/>
       {disconnected&&available&&<p className={styles.availability}>Review order opens a summary. Payment is currently unavailable.</p>}
       {!loading && (!checkout||!available) && <p className={styles.availability}>This item is currently unavailable for purchase.</p>}

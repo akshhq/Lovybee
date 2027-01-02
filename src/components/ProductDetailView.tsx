@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { ProductPurchase } from "./Shopping";
+import { MarketplaceButtons } from "./MarketplaceButtons";
 import { buyingNote } from "@/lib/buying";
 import { categoryConfigs, categoryHref, collectionHref } from "@/config/categories";
 import { getActiveSubcategories, getSubcategoryName } from "@/lib/catalog";
@@ -98,7 +99,9 @@ export function ProductDetailView({ product, relatedProducts, frames, initialOff
               </p>
             )}
           </header>
-          <ProductPurchase initialOffer={initialOffers?.[`woo-${product.wooId}|${variant?.id ?? ""}`]} key={variant?.id ?? product.slug} slug={product.slug} option={variant?.id ?? ""}>
+          <ProductPurchase initialOffer={initialOffers?.[`woo-${product.wooId}|${variant?.id ?? ""}`]} key={variant?.id ?? product.slug} slug={product.slug} option={variant?.id ?? ""} marketplace={
+            <MarketplaceButtons amazonUrl={variant ? variant.amazonUrl : product.amazonUrl} flipkartUrl={variant ? variant.flipkartUrl : product.flipkartUrl} />
+          }>
             {product.relatedChoices && (
               <nav aria-label={product.choiceLabel}>
                 <p className="label mb-2">{product.choiceLabel}</p>

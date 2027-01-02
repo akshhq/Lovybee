@@ -1,0 +1,18 @@
+.marketplace {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem;
+  grid-column:1/-1; min-width:0;
+}
+.marketButton {
+  position:relative; height:3.375rem; min-width:0; width:100%; box-sizing:border-box;
+  display:flex; align-items:center; justify-content:center; padding:.5rem 1.6rem .5rem .5rem;
+  color:var(--market-ink); background:var(--market-wash);
+  border:1px solid var(--market-border); border-radius:var(--radius-pill);
+  text-decoration:none; transition:background-color .18s,border-color .18s;
+}
+.marketButton[data-marketplace="amazon"] { --market-wash:#fff8ee; --market-border:#e3ad69; --market-ink:#50310b; }
+.marketButton[data-marketplace="flipkart"] { --market-wash:#f0f6ff; --market-border:#91b4e6; --market-ink:#154579; }
+.marketButton .logo { width:6.25rem; max-width:100%; height:1.7rem; object-fit:contain; }
+.arrow { position:absolute; right:.6rem; width:1rem; height:1rem; }
+.marketButton:hover { border-color:var(--market-ink); background:var(--color-surface); }
+.marketButton:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+@media(prefers-reduced-motion:reduce) { .marketButton { transition:none; } }

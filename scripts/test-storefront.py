@@ -370,7 +370,7 @@ def release_test(page,base,width):
                     assert page.locator('[id="'+u.fragment+'"]').count(),(path,u.fragment)
             else:
                 external.add(url)
-                assert (u.scheme=="mailto" and u.path in ["support@lovybee.com","orders@lovybee.com","hello@lovybee.com"]) or (u.scheme=="https" and (u.hostname=="www.instagram.com" or url=="https://aksh.is-a.dev/akshhq.html")),url
+                assert (u.scheme=="mailto" and u.path in ["support@lovybee.com","orders@lovybee.com","hello@lovybee.com"]) or (u.scheme=="https" and (u.hostname=="www.instagram.com" or url in ["https://aksh.is-a.dev/akshhq.html","https://www.amazon.in/","https://www.flipkart.com/"])),url
         content=page.locator("body").inner_text()
         assert not re.search(r"\b(demo|preview|LBHS1|LBGNSH|Sample Customer|Test store)\b",content,re.I),path
         assert "enquiry bag" not in content.lower()
@@ -385,6 +385,7 @@ def release_test(page,base,width):
         if path == "/":
             check_home_design(page, width)
         if path == "/shop/":
+            expect(page.get_by_role("group", name="Marketplace websites")).to_have_count(0)
             fills = page.locator("main article .btn").evaluate_all("els=>els.map(e=>getComputedStyle(e).backgroundColor)")
             assert len(fills)==19 and len(set(fills))==1, (path,width,fills)
             assert page.locator("main article h3 a").evaluate_all("els=>els.every(e=>e.offsetHeight>=44)")
@@ -403,6 +404,21 @@ def release_test(page,base,width):
         if path in ["/terms/", "/privacy-policy/", "/shipping-returns/"]:
             expect(page.locator('nav[aria-label="Related policies and support"] a')).to_have_count(3)
         if path.startswith("/products/"):
+            group=page.get_by_role("group", name="Marketplace websites")
+            expect(group).to_have_count(1)
+            a=group.get_by_role("link",name="Amazon (opens in a new tab)",exact=True)
+            f=group.get_by_role("link",name="Flipkart (opens in a new tab)",exact=True)
+            expect(a).to_have_attribute("href","https://www.amazon.in/")
+            expect(f).to_have_attribute("href","https://www.flipkart.com/")
+            for link in [a,f]:
+                expect(link).to_have_attribute("target","_blank")
+                expect(link).to_have_attribute("rel","noopener noreferrer")
+                assert link.locator("img").evaluate("img=>img.complete && img.naturalWidth>0")
+            dims=[link.bounding_box() for link in [a,f]]
+            assert abs(dims[0]["width"]-dims[1]["width"])<1.1 and dims[0]["height"]==dims[1]["height"] and dims[0]["y"]==dims[1]["y"],(path,width,dims)
+            direct=page.get_by_role("button",name="Review order",exact=True)
+            if direct.count():
+                assert dims[0]["y"]+dims[0]["height"]<=direct.bounding_box()["y"],(path,width)
             assert page.locator('main nav[aria-label="Breadcrumb"] a').evaluate_all(
                 "els=>els.length && els.every(e=>e.offsetHeight>=44)")
             expect(page.locator('button[aria-label="Open the photo full screen"] img')).to_have_attribute("src",re.compile("-01.webp"))
